@@ -44,6 +44,9 @@ producer on another host waits one network round trip for each signature.
   only, so every restart needs a new KES key and a new operational certificate
   (see [If the agent restarts](#if-the-agent-restarts)).
 
+[Remove the single points of failure](#remove-the-single-points-of-failure)
+adds an agent on each producer and a shared database, which closes both gaps.
+
 ### What a contested slot looks like
 
 Every producer of the pool leads the same slots, so at each leader slot every
@@ -505,6 +508,320 @@ certificate, use one above it; if it did not, use the previous certificate's
 counter again.
 
 Plan agent upgrades and host reboots for a gap between leader slots.
+
+<br>
+
+***
+
+## Remove the single points of failure
+
+With one agent, the agent host is a single point of failure, and a restart
+loses the key. To remove both, run an agent on each producer and give the
+agents a shared store: a PostgreSQL database that holds the slot guard and
+the KES key, sealed with [age](https://age-encryption.org). Patroni keeps one
+copy of that database on each producer and promotes the other copy when the
+current primary fails.
+
+| Host | Runs |
+| --- | --- |
+| Producer A | Dingo, a KES agent, PostgreSQL with Patroni, an etcd member |
+| Producer B | Dingo, a KES agent, PostgreSQL with Patroni, an etcd member |
+| A third, always-on host | An etcd member only. It holds no key and runs no database. |
+
+Patroni needs three etcd members so that two can still agree on a leader when
+one host is down. The third host is only a witness: a small VPS or a home
+server will do.
+
+The two producers must have the same CPU architecture and the same PostgreSQL
+major version. PostgreSQL copies its data files byte for byte between them,
+which works only between like machines. Keep the database on the producers
+themselves: every signature first writes a guard row, and with the primary on
+the same host that write costs one local commit plus one round trip to the
+other producer.
+
+How it behaves, measured with both producers on one local network and the
+witness at another site:
+
+| Event | What happens |
+| --- | --- |
+| Normal signing | 5 to 14 ms per signature, guard write included. |
+| An agent restarts | It loads the installed key from the database within seconds. No new key or certificate. |
+| The primary database fails and stays down | Signing is refused for 30 to 50 seconds, until Patroni promotes the other copy, then resumes. The promoted copy still refuses a different header for every slot already signed. |
+| A whole producer goes down: Dingo, agent, database and etcd member | Same as above: the other producer signs again once its database is promoted. |
+| The failed database comes back | It rejoins as the standby by itself. |
+| The third host is down | Nothing changes. |
+| Both databases are down | Signing is refused. No signature is ever given without a guard write. |
+
+When one producer's agent stops, that producer signs through the other agent:
+`shelleyKesAgentAddresses` is a failover list (see
+[Step H.5](#step-h5---point-each-producer-at-both-agents)).
+
+A refused signature costs the block at that slot. It never produces a second
+block.
+
+With producers at different sites, every signature also waits one round trip
+between them, for the guard write to reach the standby. Keep that round trip
+well under the producers' 900 ms sign timeout; a few tens of milliseconds is
+comfortable.
+
+### Step H.1 - Run etcd on the three hosts
+
+Run etcd on a private network between the hosts, such as WireGuard or
+Tailscale. Its client and peer ports carry no authentication in this setup,
+and anyone who can write to etcd can change which database Patroni treats as
+the primary, which could bring back a copy that lacks recent guard rows.
+Allow ports `2379` and `2380` from the three hosts only, with a firewall or
+your private network's access rules.
+
+⚠️ On each of the three hosts. Replace `NAME` with `a`, `b` or `w`, `MY_IP`
+with the host's own address, and the three addresses in `--initial-cluster`.
+Use `linux-arm64` in place of `linux-amd64` on ARM.
+
+```
+cd ~
+wget https://github.com/etcd-io/etcd/releases/download/v3.6.17/etcd-v3.6.17-linux-amd64.tar.gz
+tar -xzf etcd-v3.6.17-linux-amd64.tar.gz
+sudo install etcd-v3.6.17-linux-amd64/etcd etcd-v3.6.17-linux-amd64/etcdctl /usr/local/bin/
+sudo mkdir -p /var/lib/etcd && sudo chown $USER /var/lib/etcd
+sudo tee /etc/systemd/system/etcd.service > /dev/null <<EOT
+[Unit]
+Description=etcd for Patroni
+After=network-online.target
+[Service]
+User=$USER
+ExecStart=/usr/local/bin/etcd --name NAME --data-dir /var/lib/etcd \
+  --listen-peer-urls http://MY_IP:2380 --initial-advertise-peer-urls http://MY_IP:2380 \
+  --listen-client-urls http://MY_IP:2379,http://127.0.0.1:2379 --advertise-client-urls http://MY_IP:2379 \
+  --initial-cluster a=http://PRODUCER_A_IP:2380,b=http://PRODUCER_B_IP:2380,w=http://WITNESS_IP:2380 \
+  --initial-cluster-token kes-agent-pg --initial-cluster-state new
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+EOT
+sudo systemctl daemon-reload
+sudo systemctl enable --now etcd
+```
+
+Once all three are up, `etcdctl endpoint health --cluster` lists three healthy
+members.
+
+### Step H.2 - Run PostgreSQL with Patroni on both producers
+
+⚠️ On both producers. These commands are for Debian 13 with PostgreSQL 18
+from the [PostgreSQL apt repository](https://www.postgresql.org/download/linux/debian/).
+
+```
+sudo apt install postgresql-18 patroni python3-etcd
+sudo systemctl disable --now postgresql
+```
+
+Patroni runs the database from now on; the distribution's own cluster stays
+stopped.
+
+The agents connect with `sslmode=verify-full`, so the database needs a TLS
+certificate. Use the CA from Step 2, and issue one certificate per producer
+with the producer's address, `127.0.0.1` and `localhost` as names: Patroni's
+own replication connections go to the local address and verify the name too.
+
+```
+cd ~/kes-agent/pool/tls
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+  -keyout pg.key -subj "/CN=pg" -out pg.csr
+openssl x509 -req -in pg.csr -CA ca.crt -CAkey ca.key -days 825 -out pg.crt \
+  -extfile <(printf "subjectAltName=IP:MY_IP,IP:127.0.0.1,DNS:localhost")
+sudo install -d -o postgres -m 0700 /etc/patroni/tls
+sudo install -o postgres -m 0600 pg.key /etc/patroni/tls/
+sudo install -o postgres -m 0644 pg.crt ca.crt /etc/patroni/tls/
+```
+
+Write `/etc/patroni/config.yml`. Use `a` or `b` as `name`, the host's own
+address for `MY_IP`, your private network's range in `pg_hba` (Tailscale's is
+shown), and the same two new passwords on both producers:
+
+```
+scope: kes-agent
+name: a
+
+restapi:
+  listen: MY_IP:8008
+  connect_address: MY_IP:8008
+
+etcd3:
+  hosts: PRODUCER_A_IP:2379,PRODUCER_B_IP:2379,WITNESS_IP:2379
+
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10
+    maximum_lag_on_failover: 1048576
+    synchronous_mode: true
+    postgresql:
+      use_pg_rewind: true
+      parameters:
+        wal_level: replica
+        wal_log_hints: "on"
+        ssl: "on"
+        ssl_cert_file: /etc/patroni/tls/pg.crt
+        ssl_key_file: /etc/patroni/tls/pg.key
+        ssl_ca_file: /etc/patroni/tls/ca.crt
+  initdb:
+    - encoding: UTF8
+    - locale: C
+    - data-checksums
+  pg_hba:
+    - local all all peer
+    - hostssl replication replicator 100.64.0.0/10 scram-sha-256
+    - hostssl replication replicator 127.0.0.1/32 scram-sha-256
+    - hostssl all all 100.64.0.0/10 scram-sha-256
+    - hostssl all all 127.0.0.1/32 scram-sha-256
+
+postgresql:
+  listen: MY_IP,127.0.0.1:5433
+  connect_address: MY_IP:5433
+  data_dir: /var/lib/postgresql/18/patroni
+  bin_dir: /usr/lib/postgresql/18/bin
+  pgpass: /var/lib/postgresql/18/patroni.pgpass
+  authentication:
+    superuser:
+      username: postgres
+      password: "<superuser password>"
+    replication:
+      username: replicator
+      password: "<replication password>"
+      sslmode: verify-full
+      sslrootcert: /etc/patroni/tls/ca.crt
+    rewind:
+      username: postgres
+      password: "<superuser password>"
+      sslmode: verify-full
+      sslrootcert: /etc/patroni/tls/ca.crt
+```
+
+- `synchronous_mode: true` makes each commit wait until the other producer
+  has it, so a promoted copy never lacks a guard row the agents relied on.
+  With one producer down, Patroni lets the survivor commit alone.
+- `locale: C` keeps sorting the same on both hosts whatever their C library.
+- Port `5433` leaves the distribution's default port free.
+
+```
+sudo chown postgres: /etc/patroni/config.yml && sudo chmod 0600 /etc/patroni/config.yml
+sudo systemctl enable --now patroni
+```
+
+Start producer A first, then producer B. `patronictl -c /etc/patroni/config.yml
+list` then shows one `Leader` and one `Sync Standby` that is `streaming`, with
+lag `0`.
+
+### Step H.3 - Create the agents' database
+
+⚠️ On the producer that `patronictl list` shows as `Leader`. Pick a password
+for the agents' role.
+
+```
+sudo -u postgres psql -p 5433 -c "CREATE ROLE kesagent LOGIN PASSWORD '<agent password>'"
+sudo -u postgres psql -p 5433 -c "CREATE DATABASE kes_agent OWNER kesagent"
+sudo -u postgres psql -p 5433 -c "ALTER ROLE kesagent SET synchronous_commit = on"
+```
+
+`synchronous_commit = on` is PostgreSQL's default; setting it on the role keeps
+the guard writes synchronous even if the server default is changed later. The
+agent creates its own tables at first start.
+
+### Step H.4 - Run an agent on each producer
+
+Both agents share three things: the age identity that seals the KES key, the
+TLS server key, and the list of allowed producers.
+
+⚠️ On producer A. Create the age identity with
+[`age-keygen`](https://github.com/FiloSottile/age), and a server certificate
+that names both producers:
+
+```
+B=$HOME/kes-agent/pool
+age-keygen -o $B/age-identity.txt && chmod 0600 $B/age-identity.txt
+cd $B/tls
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+  -keyout tls.key -subj "/CN=kes-agent" -out tls.csr
+openssl x509 -req -in tls.csr -CA ca.crt -CAkey ca.key -days 825 -out tls.crt \
+  -extfile <(printf "subjectAltName=IP:PRODUCER_A_IP,IP:PRODUCER_B_IP")
+```
+
+`age-keygen` prints the public key (`age1…`) for `age_recipients` below. Copy
+`config.yaml`, `age-identity.txt`, `tls/tls.crt`, `tls/tls.key`,
+`tls/client-ca.crt` and `tls/ca.crt` to the same paths on producer B, keeping
+mode `0600` on the keys. Producers pin one server key for every agent address,
+so both agents must present the same key. Compute the new server pin as in
+Step 2.3. If your user ID differs between the hosts, fix the socket paths in
+producer B's copy of `config.yaml`.
+
+⚠️ On both producers. In the agent's `config.yaml` from Step 3, set
+`attested_listen_address` to the host's own address, remove `guard_file`, and
+add the store:
+
+```
+kes_agent:
+  # ... as in Step 3, without guard_file
+  store:
+    type: postgres
+    dsn_env: KESAGENT_PG_DSN
+    age_recipients: ["<age1… from age-keygen>"]
+    age_identity_file: /home/YOUR_USER/kes-agent/pool/age-identity.txt
+```
+
+Put the DSN, listing both databases, in `~/kes-agent/pool/env` with mode
+`0600`, as one line:
+
+```
+KESAGENT_PG_DSN=postgres://kesagent:<agent password>@PRODUCER_A_IP:5433,PRODUCER_B_IP:5433/kes_agent?sslmode=verify-full&sslrootcert=/home/YOUR_USER/kes-agent/pool/tls/ca.crt&target_session_attrs=read-write&pool_min_idle_conns=1
+```
+
+- `target_session_attrs=read-write` makes the agent use whichever host is the
+  primary, and move when Patroni promotes the other.
+- `pool_min_idle_conns=1` keeps a connection open between leader slots, so a
+  signature does not wait for a new TLS connection.
+
+Add `EnvironmentFile=%h/kes-agent/pool/env` to the `[Service]` section of the
+unit from Step 4, then run `systemctl --user daemon-reload` and
+`systemctl --user restart bursa-kes-agent`.
+
+Do the restart in a gap between leader slots. The agent reads the store only
+at startup and seals a key only when it stages one, so restarting onto the
+store drops the key it held, and no producer can sign until a new one is
+installed. Stage, issue and install a new key (Step 5) on producer A straight
+away, using the counter rule in [If the agent restarts](#if-the-agent-restarts).
+Within ten seconds producer B's agent logs
+`loaded installed KES key from the shared key store`, and its `info` shows
+`has_active_key: true`.
+
+The database starts without the slots the old guard file recorded. That is
+safe: those slots are in the past, and producers only ask to sign the current
+slot.
+
+### Step H.5 - Point each producer at both agents
+
+⚠️ On each block producer, in a gap between leader slots. In
+`/etc/dingo/dingo.yaml`, replace `shelleyKesAgentAddress` with the list, the
+producer's own agent first:
+
+```
+shelleyKesAgentAddresses:
+  - "PRODUCER_A_IP:7000"
+  - "PRODUCER_B_IP:7000"
+shelleyKesAgentServerSpkiSha256: "<the shared server pin>"
+```
+
+On producer B, list `PRODUCER_B_IP` first. Copy the new `node.cert` and restart
+Dingo. Dingo signs through the first agent that admits it and moves to the next
+when a signature fails on the link.
+
+### Check the failover
+
+In a gap between leader slots, stop Patroni on the primary with
+`sudo systemctl stop patroni`. Within 30 to 50 seconds `patronictl list` on the
+other producer shows it as `Leader`, and both agents sign again. Start Patroni
+again: the old primary rejoins as `Sync Standby`.
 
 <br>
 
