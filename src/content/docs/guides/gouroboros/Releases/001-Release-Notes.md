@@ -10,6 +10,7 @@ description: gOuroboros Release Notes
 ☑️ Select a version below to view the full release notes.
 
 - Version: v0.224.4 - *[View Release Notes](../v0-224-4)*
+  * Fixed transaction decoding to accept valid indefinite-length arrays, distinguish transactions with three or four components for transaction type detection including Dijkstra, and reject malformed arrays. Fixed Alonzo and Babbage UTxO RPC output to omit `Datum` when no datum hash or inline datum exists, matching cardano-node behavior.
 - Version: v0.224.2 - *[View Release Notes](../v0-224-2)*
 - Version: v0.224.1 - *[View Release Notes](../v0-224-1)*
 - Version: v0.224.0 - *[View Release Notes](../v0-224-0)*
