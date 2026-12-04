@@ -87,7 +87,8 @@ count on one producer at a leader slot that the pool still filled.
   `900ms`.
 - Clocks synchronised with NTP on every host. The agent refuses a header for a
   slot more than 5 seconds ahead of its own clock.
-- `openssl`, `jq` and `cardano-cli`.
+- `openssl`, `jq` and `cardano-cli`, and `age` for the redundant setup in
+  [Remove the single points of failure](#remove-the-single-points-of-failure).
 
 <br>
 
@@ -344,7 +345,7 @@ with your cold key.
 `--out` refuses to overwrite a file.
 
 ```
-mkdir -p $HOME/kes-agent/pool/rotations/$(date -u +%Y%m%d) && cd $_
+mkdir -p $HOME/kes-agent/pool/rotations/$(date -u +%Y%m%dT%H%M%S) && cd $_
 $HOME/kes-agent/bin/bursa kes-agent control --config $HOME/kes-agent/pool/config.yaml \
   --profile pool gen-staged-key --out kes.vkey
 ```
@@ -358,12 +359,29 @@ Copy `kes.vkey` to your cold environment. Use the KES period from the agent's
 `current_period`.
 
 The counter must be one above the counter of the last certificate the pool
-forged a block with. `cardano-cli` reads it from `node.counter`, so check what
-that file holds first:
+forged a block with: a block whose counter is two or more above the chain's is
+rejected, and the agent does not check this for you. `cardano-cli` uses the
+value in `node.counter` and then adds one to the file, so check what it holds
+first:
 
 ```
 jq -r .description node.counter
 ```
+
+If it is not one above the counter on chain, for example because you issued a
+certificate the pool never forged with, set it. Replace `N` with the on-chain
+counter plus one:
+
+```
+cardano-cli conway node new-counter \
+  --cold-verification-key-file node.vkey \
+  --counter-value N \
+  --operational-certificate-issue-counter-file node.counter
+```
+
+The on-chain counter is the operational certificate number in the pool's
+latest block on any explorer, or the `opcert_counter` your producer logs at
+startup once the pool has forged with it.
 
 ⚠️ On your air-gapped machine.
 
@@ -506,7 +524,8 @@ makes no blocks. `info` shows `has_active_key: false`.
 Repeat Step 5 straight away, then copy the new `node.cert` to every producer and
 restart them. For the counter: if the pool forged a block with the previous
 certificate, use one above it; if it did not, use the previous certificate's
-counter again.
+counter again, which means setting `node.counter` back with `new-counter` (see
+Step 5.2).
 
 Plan agent upgrades and host reboots for a gap between leader slots.
 
@@ -571,7 +590,9 @@ Run etcd on a private network between the hosts, such as WireGuard or
 Tailscale. Its client and peer ports carry no authentication in this setup,
 and anyone who can write to etcd can change which database Patroni treats as
 the primary, which could bring back a copy that lacks recent guard rows.
-Allow ports `2379` and `2380` from the three hosts only, with a firewall or
+Allow ports `2379` and `2380` from the three hosts only, and Patroni's REST
+API (`8008`, no authentication by default) and PostgreSQL (`5433`) from the
+two producers only, with a firewall or
 your private network's access rules.
 
 ⚠️ On each of the three hosts. Replace `NAME` with `a`, `b` or `w`, `MY_IP`
@@ -633,6 +654,7 @@ own replication connections go to the local address and verify the name too.
 ⚠️ On producer A, which holds the CA from Step 2. Replace the two addresses:
 
 ```
+umask 077
 cd ~/kes-agent/pool/pki
 for p in a:PRODUCER_A_IP b:PRODUCER_B_IP; do
   n=${p%%:*} ip=${p#*:}
@@ -761,7 +783,20 @@ agent creates its own tables at first start.
 ### Step H.4 - Run an agent on each producer
 
 Both agents share three things: the age identity that seals the KES key, the
-TLS server key, and the list of allowed producers.
+TLS server key, and the list of allowed producers. Do this step and Step H.5 in
+one sitting, in a gap between leader slots: both change the server pin and
+`node.cert`.
+
+These steps assume the agent from Steps 1 to 5 runs on producer A, with the CA
+in `~/kes-agent/pool/pki`. If it runs on a host of its own, copy that
+directory's `ca.crt`, `ca.key` and `ca.srl` to producer A, and stop and disable
+that agent (`systemctl --user disable --now bursa-kes-agent`) before you restart
+the agents onto the store below. An old agent left running keeps its key and
+its own guard, and could sign a different header for a slot the new agents have
+signed.
+
+⚠️ On producer B. Install Bursa (Step 1), create the unit from Step 4 and
+`mkdir -p $HOME/kes-agent/pool/state`. Do not start it yet.
 
 ⚠️ On producer A. Create the age identity with
 [`age-keygen`](https://github.com/FiloSottile/age), and a server certificate
@@ -821,8 +856,9 @@ Add `EnvironmentFile=%h/kes-agent/pool/env` to the `[Service]` section of the
 unit from Step 4, then run `systemctl --user daemon-reload` and
 `systemctl --user restart bursa-kes-agent`.
 
-Do the restart in a gap between leader slots. The agent reads the store only
-at startup and seals a key only when it stages one, so restarting onto the
+Do the restart in a gap between leader slots, and start producer B's agent.
+The agent reads its store settings only at startup and seals a key only when
+it stages one, so restarting onto the
 store drops the key it held, and no producer can sign until a new one is
 installed. Stage, issue and install a new key (Step 5) on producer A straight
 away, using the counter rule in [If the agent restarts](#if-the-agent-restarts).
