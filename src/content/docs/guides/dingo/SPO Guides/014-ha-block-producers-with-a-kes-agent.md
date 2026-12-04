@@ -613,9 +613,14 @@ members.
 from the [PostgreSQL apt repository](https://www.postgresql.org/download/linux/debian/).
 
 ```
-sudo apt install postgresql-18 patroni python3-etcd
+sudo apt update && sudo apt install -y postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+sudo apt install -y postgresql-18 patroni python3-etcd
 sudo systemctl disable --now postgresql
 ```
+
+The second line adds the PostgreSQL apt repository; Debian 13's own archive
+has no PostgreSQL 18.
 
 Patroni runs the database from now on; the distribution's own cluster stays
 stopped.
@@ -625,16 +630,34 @@ certificate. Use the CA from Step 2, and issue one certificate per producer
 with the producer's address, `127.0.0.1` and `localhost` as names: Patroni's
 own replication connections go to the local address and verify the name too.
 
+⚠️ On producer A, which holds the CA from Step 2. Replace the two addresses:
+
 ```
-cd ~/kes-agent/pool/tls
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
-  -keyout pg.key -subj "/CN=pg" -out pg.csr
-openssl x509 -req -in pg.csr -CA ca.crt -CAkey ca.key -days 825 -out pg.crt \
-  -extfile <(printf "subjectAltName=IP:MY_IP,IP:127.0.0.1,DNS:localhost")
-sudo install -d -o postgres -m 0700 /etc/patroni/tls
-sudo install -o postgres -m 0600 pg.key /etc/patroni/tls/
-sudo install -o postgres -m 0644 pg.crt ca.crt /etc/patroni/tls/
+cd ~/kes-agent/pool/pki
+for p in a:PRODUCER_A_IP b:PRODUCER_B_IP; do
+  n=${p%%:*} ip=${p#*:}
+  openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out pg-$n.key
+  openssl req -new -key pg-$n.key -subj "/CN=pg-$n" -out pg-$n.csr
+  printf "subjectAltName=IP:$ip,IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\n" > pg-$n.ext
+  openssl x509 -req -in pg-$n.csr -CA ca.crt -CAkey ca.key -CAserial ca.srl \
+    -days 825 -sha256 -extfile pg-$n.ext -out pg-$n.crt
+done
 ```
+
+Copy `pg-b.key`, `pg-b.crt` and `ca.crt` to producer B, keeping mode `0600`
+on the key.
+
+⚠️ On each producer, in the directory that holds its files. On producer A
+that is `~/kes-agent/pool/pki`; use `pg-b` in place of `pg-a` on producer B.
+
+```
+sudo install -d -o postgres -m 0755 /etc/patroni/tls
+sudo install -o postgres -m 0600 pg-a.key /etc/patroni/tls/pg.key
+sudo install -o postgres -m 0644 pg-a.crt /etc/patroni/tls/pg.crt
+sudo install -o postgres -m 0644 ca.crt /etc/patroni/tls/ca.crt
+```
+
+The agents read `/etc/patroni/tls/ca.crt` too, to verify the database.
 
 Write `/etc/patroni/config.yml`. Use `a` or `b` as `name`, the host's own
 address for `MY_IP`, your private network's range in `pg_hba` (Tailscale's is
@@ -711,9 +734,14 @@ sudo chown postgres: /etc/patroni/config.yml && sudo chmod 0600 /etc/patroni/con
 sudo systemctl enable --now patroni
 ```
 
-Start producer A first, then producer B. `patronictl -c /etc/patroni/config.yml
-list` then shows one `Leader` and one `Sync Standby` that is `streaming`, with
-lag `0`.
+Start producer A first, then producer B. Then check the cluster:
+
+```
+sudo -u postgres patronictl -c /etc/patroni/config.yml list
+```
+
+It shows one `Leader` and one `Sync Standby` that is `streaming`, with lag
+`0`. The rest of this guide calls this command `patronictl list`.
 
 ### Step H.3 - Create the agents' database
 
@@ -741,18 +769,22 @@ that names both producers:
 
 ```
 B=$HOME/kes-agent/pool
-age-keygen -o $B/age-identity.txt && chmod 0600 $B/age-identity.txt
-cd $B/tls
-openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
-  -keyout tls.key -subj "/CN=kes-agent" -out tls.csr
-openssl x509 -req -in tls.csr -CA ca.crt -CAkey ca.key -days 825 -out tls.crt \
-  -extfile <(printf "subjectAltName=IP:PRODUCER_A_IP,IP:PRODUCER_B_IP")
+umask 077
+age-keygen -o $B/age-identity.txt
+cd $B/pki
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out shared.key
+openssl req -new -key shared.key -subj "/CN=KES agent" -out shared.csr
+printf "subjectAltName=IP:PRODUCER_A_IP,IP:PRODUCER_B_IP\nextendedKeyUsage=serverAuth\nkeyUsage=critical,digitalSignature\nbasicConstraints=critical,CA:FALSE\n" > shared.ext
+openssl x509 -req -in shared.csr -CA ca.crt -CAkey ca.key -CAserial ca.srl \
+  -days 825 -sha256 -extfile shared.ext -out shared.crt
+chmod 0644 shared.crt
+cp -p shared.crt shared.key $B/tls/
 ```
 
-`age-keygen` prints the public key (`age1…`) for `age_recipients` below. Copy
-`config.yaml`, `age-identity.txt`, `tls/tls.crt`, `tls/tls.key`,
-`tls/client-ca.crt` and `tls/ca.crt` to the same paths on producer B, keeping
-mode `0600` on the keys. Producers pin one server key for every agent address,
+`age-keygen` prints the public key (`age1…`) for `age_recipients` below. The
+running agent keeps using its old key until it restarts. Copy `config.yaml`,
+`age-identity.txt`, `tls/shared.crt`, `tls/shared.key` and `tls/client-ca.crt`
+to the same paths on producer B, keeping mode `0600` on the keys. Producers pin one server key for every agent address,
 so both agents must present the same key. Compute the new server pin as in
 Step 2.3. If your user ID differs between the hosts, fix the socket paths in
 producer B's copy of `config.yaml`.
@@ -763,7 +795,9 @@ add the store:
 
 ```
 kes_agent:
-  # ... as in Step 3, without guard_file
+  # ... as in Step 3, without guard_file, and with:
+  attested_tls_cert_file: /home/YOUR_USER/kes-agent/pool/tls/shared.crt
+  attested_tls_key_file: /home/YOUR_USER/kes-agent/pool/tls/shared.key
   store:
     type: postgres
     dsn_env: KESAGENT_PG_DSN
@@ -775,7 +809,7 @@ Put the DSN, listing both databases, in `~/kes-agent/pool/env` with mode
 `0600`, as one line:
 
 ```
-KESAGENT_PG_DSN=postgres://kesagent:<agent password>@PRODUCER_A_IP:5433,PRODUCER_B_IP:5433/kes_agent?sslmode=verify-full&sslrootcert=/home/YOUR_USER/kes-agent/pool/tls/ca.crt&target_session_attrs=read-write&pool_min_idle_conns=1
+KESAGENT_PG_DSN=postgres://kesagent:<agent password>@PRODUCER_A_IP:5433,PRODUCER_B_IP:5433/kes_agent?sslmode=verify-full&sslrootcert=/etc/patroni/tls/ca.crt&target_session_attrs=read-write&pool_min_idle_conns=1
 ```
 
 - `target_session_attrs=read-write` makes the agent use whichever host is the
