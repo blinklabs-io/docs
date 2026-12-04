@@ -402,17 +402,18 @@ Copy `node.cert` to every producer.
 [Check Block Schedule](/guides/dingo/spo-guides/011-check-block-schedule/)).
 
 In `/etc/dingo/dingo.yaml`, remove `shelleyKesKey`, set the new certificate,
-and add the agent:
+and add the agent. Replace `DINGO_HOME` with the full path that
+`echo $DINGO_HOME` prints, where `vrf.skey` and the new `node.cert` are:
 
 ```
 blockProducer: true
-shelleyVrfKey: "/home/YOUR_USER/vrf.skey"
-shelleyOperationalCertificate: "/home/YOUR_USER/node.cert"
+shelleyVrfKey: "DINGO_HOME/vrf.skey"
+shelleyOperationalCertificate: "DINGO_HOME/node.cert"
 shelleyKesAgentAddress: "AGENT_IP:7000"
 shelleyKesAgentProfile: "pool"
 shelleyKesAgentServerSpkiSha256: "<the agent's server pin>"
-shelleyKesAgentClientCertFile: "/home/YOUR_USER/kes-agent-client/client.crt"
-shelleyKesAgentClientKeyFile: "/home/YOUR_USER/kes-agent-client/client.key"
+shelleyKesAgentClientCertFile: "DINGO_HOME/kes-agent-client/client.crt"
+shelleyKesAgentClientKeyFile: "DINGO_HOME/kes-agent-client/client.key"
 shelleyKesAgentSignTimeout: 900ms
 ```
 
