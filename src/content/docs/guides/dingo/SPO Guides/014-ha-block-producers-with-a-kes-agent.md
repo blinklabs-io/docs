@@ -46,17 +46,26 @@ producer on another host waits one network round trip for each signature.
 
 ### What a contested slot looks like
 
-When two producers lead the same slot, both build a block, and both ask the
-agent to sign it. The agent signs the first and refuses the second with
-`a different header was already signed for this slot`. The producer whose
-header was refused does not retry, logs the refusal at `ERROR` as
-`forge check failed`, adds one to
-`cardano_node_metrics_Forge_could_not_forge_int` and
-`dingo_kes_agent_sign_failure_total`, and carries on with later slots. Its
-block is never sent to peers.
+Every producer of the pool leads the same slots, so at each leader slot every
+producer builds a block and asks the agent to sign its header. What happens
+next depends on whether the blocks are the same:
 
-This is expected. If you alert on `could_not_forge`, expect one count on one
-producer for each slot in which the pool's producers race each other.
+- **The same block.** Producers that are in sync with each other usually build
+  the same block: the same parent and the same transactions, so the same
+  header. The agent signs a header it has already signed for that slot again,
+  so every producer gets a signature, logs `block produced successfully`, and
+  sends the same block to its peers. Peers see one block.
+- **Different blocks**, for example when the producers' mempools differ. The
+  agent signs the first header and refuses the others with
+  `a different header was already signed for this slot`. A producer whose
+  header was refused does not retry, logs the refusal at `ERROR` as
+  `forge check failed`, adds one to
+  `cardano_node_metrics_Forge_could_not_forge_int` and
+  `dingo_kes_agent_sign_failure_total`, and carries on with later slots. Its
+  block is never sent to peers.
+
+Both are expected. If you alert on `could_not_forge`, expect an occasional
+count on one producer at a leader slot that the pool still filled.
 
 <br>
 
@@ -454,10 +463,18 @@ At the pool's next leader slot:
 
 - The block is on chain, and its operational certificate counter is the new
   one.
-- On the winning producer, `dingo_kes_agent_sign_success_total` goes up by one.
-- On each other producer that led the slot, `forge check failed` is logged with
+- On every producer whose header the agent signed,
+  `dingo_kes_agent_sign_success_total` and
+  `cardano_node_metrics_Forge_forged_int` go up by one, and the log shows
+  `block produced successfully` with the block's hash. When the producers built
+  the same block, they all log the same hash.
+- On a producer whose header was refused, `forge check failed` is logged with
   `a different header was already signed for this slot`, and
   `dingo_kes_agent_sign_failure_total` goes up by one.
+
+`dingo_kes_agent_sign_latency_seconds` shows how long each signature took: a
+few milliseconds for a producer on the agent host, and about one network round
+trip for the others.
 
 <br>
 
