@@ -75,9 +75,35 @@ functions:
 | `MaxBlocksPerRange` | `WithMaxBlocksPerRange` | Blocks per range | `2,161` blocks |
 | `MaxRangeBytes` | `WithMaxRangeBytes` | Cumulative encoded bytes per range | `214,205,235` bytes |
 | `RangeTimeout` | `WithRangeTimeout` | Total range lifetime | `36 hours 3 minutes` |
+| `BlockPreDecodeFunc` | `WithBlockPreDecodeFunc` | Callback before typed decoding | Not set |
 
 `NewConfig` applies these defaults. A zero field or zero option argument selects
 the corresponding default; the zero value does not disable the safeguard.
+
+### Inspect blocks before typed decoding
+
+`BlockPreDecodeFunc` accepts a callback with the type
+`BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`. The client
+decodes the wrapper block first, then passes the wrapper block type and raw
+block CBOR to the callback before it performs typed era decoding or submits the
+block to the pipeline.
+
+If the callback returns an error, the client fails the enclosing Block Fetch
+request and does not decode or deliver that block. The client invokes the
+callback for ordinary block deliveries and for every block that it expands
+from a compressed delivery.
+
+```go
+preDecode := func(ctx blockfetch.CallbackContext, blockType uint, raw []byte) error {
+	log.Printf("block type %d, raw CBOR length %d", blockType, len(raw))
+	_ = ctx
+	return nil // Return an application error to reject the request.
+}
+
+config := blockfetch.NewConfig(
+	blockfetch.WithBlockPreDecodeFunc(preDecode),
+)
+```
 
 The client counts every complete encoded `MsgBlock` message in the range:
 
