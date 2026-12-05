@@ -72,7 +72,7 @@ import (
 )
 
 func newBlockFetchConfig() (blockfetch.Config, error) {
-var preDecode blockfetch.BlockPreDecodeFunc = func(
+	var preDecode blockfetch.BlockPreDecodeFunc = func(
 	ctx blockfetch.CallbackContext,
 	blockType uint,
 	rawCBOR []byte,
