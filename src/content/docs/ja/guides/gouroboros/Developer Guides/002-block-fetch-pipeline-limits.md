@@ -65,13 +65,13 @@ Block Fetch は、両端を含む各範囲に 3 つの累積上限を適用し�
 
 `BlockPreDecodeFunc` は、クライアントが受信したブロックを、ラップされたブロックのエンベロープをデコードした後、型付きの era デコードまたはパイプラインへの送信を行う前に検査するための任意のコールバックです。コールバックの型は `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error` で、`CallbackContext`、ラップされたブロックの型、raw CBOR を受け取ります。`WithBlockPreDecodeFunc` で設定します。
 
-コールバックがエラーを返すと、クライアントはそのエラーで対象のリクエストを失敗させ、そのブロックを型付きデコードもパイプラインへの送信も行いません。コールバックは通常のブロック配信で実行され、圧縮された配信から展開された各ブロックでも同じように実行されます。
+コールバックがエラーを返すと、クライアントはそのエラーで対象のリクエストを失敗させ、そのブロックを型付きデコードもパイプラインへの送信も行いません。クライアントは、通常のブロック配信と、圧縮された配信から展開した各ブロックに対してコールバックを呼び出します。
 
 ```go
 cfg, err := blockfetch.NewConfig(
 	blockfetch.WithBlockPreDecodeFunc(
 		func(ctx blockfetch.CallbackContext, blockType uint, rawCbor []byte) error {
-			fmt.Printf("block type=%d, raw CBOR bytes=%d\\n", blockType, len(rawCbor))
+			fmt.Printf("block type=%d, raw CBOR bytes=%d\n", blockType, len(rawCbor))
 			_ = ctx
 			if len(rawCbor) == 0 {
 				return errors.New("application rejected empty block CBOR")
