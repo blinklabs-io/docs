@@ -377,7 +377,7 @@ Set `kes_agent.store` to keep every profile's KES period floor and signed slot r
 | Configuration path | Purpose | Default or requirement |
 | --- | --- | --- |
 | `kes_agent.store.type` | Selects where the agent keeps each profile's slot guard. | Defaults to `file`, which uses each profile's `guard_file`. Set `postgres` to use a shared PostgreSQL database, or `sqlite` to use a single-host SQLite file. Bursa rejects other values. |
-| `kes_agent.store.path` | Specifies the SQLite database file path. | Required when `type` is `sqlite`. Use a real filesystem path; Bursa rejects `:memory:`, paths beginning with `file:`, and paths containing `?`. |
+| `kes_agent.store.path` | Specifies the SQLite database file path. | Configure this field when `type` is `sqlite`. Use a real filesystem path; Bursa rejects `:memory:`, paths beginning with `file:`, and paths containing `?`. |
 | `kes_agent.store.dsn_env` | Names an environment variable that contains the PostgreSQL connection string. | Required when `type` is `postgres`; the named variable must contain a nonempty value. Bursa rejects this field with the `file` or `sqlite` store. A non-loopback database host requires `sslmode=verify-full`. |
 | `kes_agent.store.age_recipients` | Lists the age recipients that the agent uses to seal each staged KES signing key before storing it in the shared store. | Set together with `age_identity_file`, and only when `type` is `postgres` or `sqlite`. |
 | `kes_agent.store.age_identity_file` | Specifies the file of age identities that the agent uses to unseal the installed KES key. | Set together with `age_recipients`, and only when `type` is `postgres` or `sqlite`. On Unix, Bursa refuses a file that grants group or other access. |
@@ -385,9 +385,9 @@ Set `kes_agent.store` to keep every profile's KES period floor and signed slot r
 
 With the `postgres` or `sqlite` store, leave `guard_file` unset at the top level and in every profile. Bursa refuses startup when a guard file is set next to the shared store rather than ignoring it, including an incompatible per-profile guard file with the `sqlite` store.
 
-For the `sqlite` store, `path` is required and must identify a filesystem path. Bursa rejects `:memory:`, `file:` paths, and paths containing `?`. Bursa creates the SQLite file with owner-only access. At startup, Bursa refuses an existing database file that has group or other access, is a symlink, or is not a regular file, including a FIFO. Bursa applies the same checks to existing `-wal`, `-shm`, and `-journal` side files. These checks keep the guard state and any sealed key protected from other users and processes.
+For the `sqlite` store, configure `path` as a filesystem path. Bursa rejects `:memory:`, `file:` paths, and paths containing `?`. Bursa creates the SQLite file with owner-only access. At startup, Bursa refuses an existing database file that has group or other access, is a symlink, or is not a regular file, including a FIFO. Bursa applies the same checks to existing `-wal`, `-shm`, and `-journal` side files. These checks keep the guard state and any sealed key protected from other users and processes.
 
-Without `age_recipients` and `age_identity_file`, the shared store keeps only the slot guard and the agent keeps its KES key in memory only. With both settings, PostgreSQL stores the sealed installed key for replicas to unseal, while SQLite stores it in its file and reloads it after a restart. The age pair works with both shared store types, and the identity file must remain owner-only.
+Without `age_recipients` and `age_identity_file`, the shared store keeps only the slot guard and the agent keeps its KES key in memory only. With both settings, PostgreSQL stores the sealed installed key for replicas to unseal, while SQLite stores it in its file and reloads it after a restart. The age pair works with both shared store types.
 
 A zero or unset `network_magic` preserves the existing scope, so existing period floors, signed-slot records, and shared KES keys continue to apply. Adding or changing `network_magic` after shared records exist makes Bursa use a new empty scope for that profile identity. The affected profile starts without the previous period floor, signed-slot record, or shared keys, so Bursa cannot reuse those records. All replicas for the affected profile must use the same value.
 
@@ -424,7 +424,7 @@ kes_agent:
     age_identity_file: /etc/bursa/kes-agent/age-identity.txt
 ```
 
-Concurrent installs for the same SQLite file are serialized. One install succeeds; another fails unless it installs the same operational certificate. `drop-key` remains local: it removes the agent's in-memory copy without removing the stored key, so a restart can load the stored installed key again. Use PostgreSQL when multiple replicas must share a store, and keep the same network scope and `network_magic` value on every replica for a profile.
+Concurrent installs for the same SQLite file are serialized. One install succeeds; another fails unless it installs the same operational certificate. `drop-key` remains local: it removes the agent's in-memory copy without removing the stored key, so a restart can load the stored installed key again.
 
 ### Migrate socket permissions
 
