@@ -580,6 +580,8 @@ kes_agent:
   agent write. The agent creates it, readable by its owner only.
 - The agent refuses `guard_file` together with a store: the file holds the
   slot guard from now on.
+- See [Shared store](/guides/bursa/009-configuration-reference/#shared-store)
+  in the Bursa configuration reference for the path and file rules.
 
 In a gap between leader slots, restart the agent with
 `systemctl --user restart bursa-kes-agent`. The agent seals a key only when it
