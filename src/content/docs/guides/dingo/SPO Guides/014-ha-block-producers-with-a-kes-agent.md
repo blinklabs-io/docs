@@ -13,7 +13,7 @@ slot and refuses any other header for that slot, so the pool never signs two
 different blocks for one slot, even when every producer is a slot leader at
 once.
 
-The guide covers Dingo v0.94.2 and Bursa v0.29.0, run with `systemd` on Linux.
+The guide covers Dingo v0.94.2 and Bursa v0.30.0, run with `systemd` on Linux.
 
 ⚠️ Check the [Recommended Network Compatibility](/guides/dingo/spo-guides/000-spo-guide/) table before you run a Dingo block producer on a network.
 
@@ -25,7 +25,7 @@ The guide covers Dingo v0.94.2 and Bursa v0.29.0, run with `systemd` on Linux.
 
 | Part | Holds | Does |
 | --- | --- | --- |
-| KES agent host | The Bursa KES agent, with the KES signing key in memory | Signs one header per slot, over mutual TLS |
+| KES agent host | The Bursa KES agent, with the KES signing key sealed in a local SQLite file | Signs one header per slot, over mutual TLS |
 | Producer A, producer B, … | `vrf.skey` and the operational certificate (`node.cert`) | Forge blocks and send each header to the agent to sign |
 | Your cold environment | The cold key (`node.skey`) and its counter | Issues the operational certificate for the agent's KES key |
 
@@ -38,16 +38,14 @@ producer on another host waits one network round trip for each signature.
 - ✅ A producer stops, restarts, is upgraded or stalls: the other producers keep
   forging.
 - ✅ Two producers lead the same slot: one block reaches the chain.
+- ✅ The agent restarts or its host reboots: it loads the installed key from
+  its store, sealed with [age](https://age-encryption.org), so no new key or
+  certificate is needed.
 - ⛔ The agent host goes down: no producer can sign until it is back. The agent
   is a single point of failure for signing.
-- ⛔ The agent restarts: the KES key is gone. By default the agent keeps the
-  key in memory only, so every restart needs a new KES key and a new
-  operational certificate (see [If the agent restarts](#if-the-agent-restarts)).
 
-[Keep the key across agent restarts](#keep-the-key-across-agent-restarts)
-gives the one agent a local database, which closes the second gap.
 [Remove the single points of failure](#remove-the-single-points-of-failure)
-adds an agent on each producer and a shared database, which closes both.
+adds an agent on each producer and a shared database, which closes that gap.
 
 ### What a contested slot looks like
 
@@ -92,9 +90,7 @@ count on one producer at a leader slot that the pool still filled.
   `900ms`.
 - Clocks synchronised with NTP on every host. The agent refuses a header for a
   slot more than 5 seconds ahead of its own clock.
-- `openssl`, `jq` and `cardano-cli`, and `age` for
-  [Keep the key across agent restarts](#keep-the-key-across-agent-restarts)
-  and [Remove the single points of failure](#remove-the-single-points-of-failure).
+- `openssl`, `jq`, `cardano-cli` and [`age`](https://age-encryption.org).
 
 <br>
 
@@ -106,20 +102,20 @@ count on one producer at a leader slot that the pool still filled.
 
 ```
 mkdir -p $HOME/kes-agent/bin && cd $HOME/kes-agent/bin
-wget https://github.com/blinklabs-io/bursa/releases/download/v0.29.0/bursa-v0.29.0-linux-amd64.tar.gz
-sha256sum bursa-v0.29.0-linux-amd64.tar.gz
+wget https://github.com/blinklabs-io/bursa/releases/download/v0.30.0/bursa-v0.30.0-linux-amd64.tar.gz
+sha256sum bursa-v0.30.0-linux-amd64.tar.gz
 ```
 
 Compare the `sha256sum` output with the digest shown for the file on the
-[release page](https://github.com/blinklabs-io/bursa/releases/tag/v0.29.0).
+[release page](https://github.com/blinklabs-io/bursa/releases/tag/v0.30.0).
 Stop if they differ. Only then extract and run it:
 
 ```
-tar -xzf bursa-v0.29.0-linux-amd64.tar.gz && rm bursa-v0.29.0-linux-amd64.tar.gz
+tar -xzf bursa-v0.30.0-linux-amd64.tar.gz && rm bursa-v0.30.0-linux-amd64.tar.gz
 ./bursa --help
 ```
 
-On an ARM64 host, use `bursa-v0.29.0-linux-arm64.tar.gz`.
+On an ARM64 host, use `bursa-v0.30.0-linux-arm64.tar.gz`.
 
 <br>
 
@@ -232,8 +228,17 @@ Both use `slots_per_kes_period: 129600` and `max_kes_evolutions: 62`. Dingo
 block production is intended for test networks in current releases, so this
 guide does not cover mainnet.
 
-⚠️ On the KES agent host. Replace `AGENT_IP`, the cold key, the network values
-and the pins. `id -u` gives the user ID used in the socket paths.
+⚠️ On the KES agent host. Create the age identity that seals the KES key in
+the agent's store:
+
+```
+umask 077
+age-keygen -o $HOME/kes-agent/pool/age-identity.txt
+```
+
+Then write the configuration. Replace `AGENT_IP`, the cold key, the network
+values and the pins. `id -u` gives the user ID used in the socket paths, and
+`age-keygen -y` fills in the identity's public key.
 
 ```
 B=$HOME/kes-agent/pool
@@ -247,6 +252,11 @@ kes_agent:
   attested_tls_key_file: $B/tls/tls.key
   attested_client_ca_file: $B/tls/client-ca.crt
   attestation_provider: none
+  store:
+    type: sqlite
+    path: $B/state/agent.db
+    age_recipients: ["$(age-keygen -y $B/age-identity.txt)"]
+    age_identity_file: $B/age-identity.txt
   profiles:
     - name: pool
       cold_vkey_hex: "<your cold verification key, 64 hex characters>"
@@ -257,7 +267,6 @@ kes_agent:
       # shelley_start_time: "2022-06-21T00:00:00Z"
       slots_per_kes_period: 129600
       max_kes_evolutions: 62
-      guard_file: $B/state/pool.guard
       sign_client_spki_sha256:
         - "<producer A's client pin>"
         - "<producer B's client pin>"
@@ -271,9 +280,17 @@ chmod 0600 $B/config.yaml
 ```
 
 - `profiles[].name` is the name the producers ask for. This guide uses `pool`.
-- `guard_file` keeps the highest KES period the agent has authorised and the
-  slots it has signed, so a restarted agent never goes back to an older period
-  or signs a slot again. It does not keep the key.
+- `store` keeps the KES key, sealed to the age identity, and the slot guard:
+  the highest KES period the agent has authorised and the header it signed for
+  each slot. A restarted agent loads the key, never goes back to an older
+  period and never signs a different header for a slot it already signed.
+- The file goes in `state`, the one directory the unit from Step 4 lets the
+  agent write. The agent creates it, readable by its owner only. See
+  [Shared store](/guides/bursa/009-configuration-reference/#shared-store) in
+  the Bursa configuration reference for the path and file rules.
+- The file holds the sealed key. Back it up only together with the age
+  identity, kept somewhere else, and never copy either to another host that
+  runs an agent.
 - Leave `control_client_spki_sha256` unset, so key management stays on the
   agent host's local control socket.
 
@@ -326,9 +343,10 @@ journalctl --user -u bursa-kes-agent -n 20 --no-pager
 $HOME/kes-agent/bin/bursa kes-agent ready --config $HOME/kes-agent/pool/config.yaml && echo ready
 ```
 
-On the first start, the agent warns that the guard file is missing, which is
-expected. It also logs `server_spki_sha256`. That value must equal the agent's
-server pin from Step 2.3.
+Until the first key is installed in Step 5, every start logs `shared guard
+store has no period floor for this profile`, which is expected. The agent also
+logs `server_spki_sha256`. That value must equal the agent's server pin from
+Step 2.3.
 
 Then confirm the agent's clock and network values:
 
@@ -365,8 +383,8 @@ $HOME/kes-agent/bin/bursa kes-agent control --config $HOME/kes-agent/pool/config
   --profile pool gen-staged-key --out kes.vkey
 ```
 
-The reply shows `staged_kes_vkey`, and `kes.vkey` holds the same key. Do not
-restart the agent until Step 5.3: the staged key exists only in its memory.
+The reply shows `staged_kes_vkey`, and `kes.vkey` holds the same key. The
+agent keeps the staged key, sealed, in its store until Step 5.3 installs it.
 
 ### Step 5.2 - Issue the operational certificate
 
@@ -538,77 +556,20 @@ certificate, so do the install and the producer restarts in one sitting.
 
 ## If the agent restarts
 
-A restart — a crash, a host reboot or an upgrade — empties the agent. Until a
-key is installed again, every producer's signature request fails and the pool
-makes no blocks. `info` shows `has_active_key: false`.
-
-Repeat Step 5 straight away, then copy the new `node.cert` to every producer and
-restart them. For the counter: if the pool forged a block with the previous
-certificate, use one above it; if it did not, use the previous certificate's
-counter again, which means setting `node.counter` back with `new-counter` (see
-Step 5.2).
-
-Plan agent upgrades and host reboots for a gap between leader slots.
-
-To avoid re-keying after every restart, give the agent a key store (next
-section).
-
-<br>
-
-***
-
-## Keep the key across agent restarts
-
-From Bursa v0.30.0, the agent can keep the KES key in a SQLite file on its own
-host, sealed with [age](https://age-encryption.org). It then loads the
-installed key at startup, so a restart needs no new key and no new
-certificate. The agent host is still a single point of failure for signing; to
-remove that too, use
-[Remove the single points of failure](#remove-the-single-points-of-failure)
-instead of this section.
-
-⚠️ On the KES agent host. Install Bursa v0.30.0 as in Step 1, with `v0.30.0`
-in place of `v0.29.0` in the commands and the release page link. Then create
-the age identity that seals the key:
-
-```
-umask 077
-age-keygen -o $HOME/kes-agent/pool/age-identity.txt
-```
-
-`age-keygen` prints the public key (`age1…`) for `age_recipients` below. In
-the agent's `config.yaml` from Step 3, remove `guard_file` and add the store:
-
-```
-kes_agent:
-  # ... as in Step 3, without guard_file, and with:
-  store:
-    type: sqlite
-    path: /home/YOUR_USER/kes-agent/pool/state/agent.db
-    age_recipients: ["<age1… from age-keygen>"]
-    age_identity_file: /home/YOUR_USER/kes-agent/pool/age-identity.txt
-```
-
-- The file goes in `state`, the one directory the unit from Step 4 lets the
-  agent write. The agent creates it, readable by its owner only.
-- The agent refuses `guard_file` together with a store: the file holds the
-  slot guard from now on.
-- See [Shared store](/guides/bursa/009-configuration-reference/#shared-store)
-  in the Bursa configuration reference for the path and file rules.
-
-In a gap between leader slots, restart the agent with
-`systemctl --user restart bursa-kes-agent`. The agent seals a key only when it
-stages one, so this restart drops the key it held. Repeat Step 5 straight away,
-using the counter rule in [If the agent restarts](#if-the-agent-restarts). On
-its first start with the store, the agent logs `shared guard store has no
-period floor for this profile`; that is expected once.
-
-To check, restart the agent again in a gap between leader slots. It logs
+A restart, whether a crash, a host reboot or an upgrade, loads the installed
+key from the store. The log shows
 `loaded installed KES key from the shared key store`, and `info` shows
-`has_active_key: true` with the same `active_issue_number`.
+`has_active_key: true` with the same `active_issue_number`. No new key or
+certificate is needed. Producers cannot sign while the agent is down, so plan
+agent upgrades and host reboots for a gap between leader slots.
 
-The file holds the sealed key. Back it up only together with the age identity
-kept somewhere else, and never copy either to another host that runs an agent.
+If `info` shows `has_active_key: false` after a restart, the store has no
+installed key, for example because the file was lost.
+Repeat Step 5 straight away, then copy the new `node.cert` to every producer
+and restart them. For the counter: if the pool forged a block with the
+previous certificate, use one above it; if it did not, use the previous
+certificate's counter again, which means setting `node.counter` back with
+`new-counter` (see Step 5.2).
 
 <br>
 
@@ -616,9 +577,8 @@ kept somewhere else, and never copy either to another host that runs an agent.
 
 ## Remove the single points of failure
 
-With one agent, the agent host is a single point of failure, and a restart
-loses the key. To remove both, run an agent on each producer and give the
-agents a shared store: a PostgreSQL database that holds the slot guard and
+With one agent, the agent host is a single point of failure. To remove it,
+run an agent on each producer and give the agents a shared store: a PostgreSQL database that holds the slot guard and
 the KES key, sealed with [age](https://age-encryption.org). Patroni keeps one
 copy of that database on each producer and promotes the other copy when the
 current primary fails.
@@ -879,14 +839,12 @@ signed.
 ⚠️ On producer B. Install Bursa (Step 1), create the unit from Step 4 and
 `mkdir -p $HOME/kes-agent/pool/state`. Do not start it yet.
 
-⚠️ On producer A. Create the age identity with
-[`age-keygen`](https://github.com/FiloSottile/age), and a server certificate
-that names both producers:
+⚠️ On producer A. Keep the age identity from Step 3, and create a server
+certificate that names both producers:
 
 ```
 B=$HOME/kes-agent/pool
 umask 077
-age-keygen -o $B/age-identity.txt
 cd $B/pki
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out shared.key
 openssl req -new -key shared.key -subj "/CN=KES agent" -out shared.csr
@@ -897,8 +855,7 @@ chmod 0644 shared.crt
 cp -p shared.crt shared.key $B/tls/
 ```
 
-`age-keygen` prints the public key (`age1…`) for `age_recipients` below. The
-running agent keeps using its old key until it restarts. Copy `config.yaml`,
+The running agent keeps using its old server key until it restarts. Copy `config.yaml`,
 `age-identity.txt`, `tls/shared.crt`, `tls/shared.key` and `tls/client-ca.crt`
 to the same paths on producer B, keeping mode `0600` on the keys. Producers pin one server key for every agent address,
 so both agents must present the same key. Compute the new server pin as in
@@ -906,12 +863,13 @@ Step 2.3. If your user ID differs between the hosts, fix the socket paths in
 producer B's copy of `config.yaml`.
 
 ⚠️ On both producers. In the agent's `config.yaml` from Step 3, set
-`attested_listen_address` to the host's own address, remove `guard_file`, and
-add the store:
+`attested_listen_address` to the host's own address and replace the SQLite
+store with the shared one. `age-keygen -y ~/kes-agent/pool/age-identity.txt`
+prints the public key for `age_recipients`:
 
 ```
 kes_agent:
-  # ... as in Step 3, without guard_file, and with:
+  # ... as in Step 3, with:
   attested_tls_cert_file: /home/YOUR_USER/kes-agent/pool/tls/shared.crt
   attested_tls_key_file: /home/YOUR_USER/kes-agent/pool/tls/shared.key
   store:
@@ -949,9 +907,12 @@ Within ten seconds producer B's agent logs
 `loaded installed KES key from the shared key store`, and its `info` shows
 `has_active_key: true`.
 
-The database starts without the slots the old guard file recorded. That is
+The database starts without the slots the SQLite file recorded. That is
 safe: those slots are in the past, and producers only ask to sign the current
 slot.
+
+Once both agents sign from the database, delete the SQLite files on producer A
+with `rm ~/kes-agent/pool/state/agent.db*`: they hold the old key.
 
 ### Step H.5 - Point each producer at both agents
 
@@ -995,7 +956,7 @@ again: the old primary rejoins as `Sync Standby`.
 | `refusing unauthenticated KES peer` in the agent log | A connection without a valid client certificate. Check the producer's certificate and that it chains to the agent's CA. |
 | `dingo_kes_agent_connected` stays `0` | The producer cannot reach or admit to the agent. Check the address, the server pin and that the producer's client pin is in `sign_client_spki_sha256`. |
 | Dingo exits at startup about the sign timeout | `shelleyKesAgentSignTimeout` must be positive and less than `1s`. |
-| `has_active_key: false` | The agent restarted or never received a key. Repeat Step 5. |
+| `has_active_key: false` | The agent never received a key, or its store lost it. Repeat Step 5; see [If the agent restarts](#if-the-agent-restarts). |
 | `current_period` does not match the chain | The network values in the agent's profile are wrong. |
 
 #### Congratulations! Your pool now forges from several producers through one KES agent.
