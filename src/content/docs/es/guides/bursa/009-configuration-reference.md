@@ -327,19 +327,24 @@ kes_agent:
 
 ### Almacén compartido
 
-Configure `kes_agent.store` para guardar el piso de periodo KES y los registros de slots firmados de cada perfil en una base de datos PostgreSQL en lugar de archivos de guardia, de modo que varias réplicas del agente puedan compartirlos. El agente usa `network_magic` para delimitar el piso de periodo, los registros de slots firmados y las claves KES compartidas cuando las guarda en el almacén. El almacén se aplica tanto al perfil `default` de un solo pool como a `profiles`. El almacén se configura solo en YAML.
+Configure `kes_agent.store` para guardar el piso de periodo KES y los registros de slots firmados de cada perfil en una base de datos PostgreSQL o en un archivo SQLite en lugar de archivos de guardia. Use PostgreSQL cuando varias réplicas del agente deban compartir el almacén y SQLite cuando un solo agente se ejecute en un solo host. El agente usa `network_magic` para delimitar el piso de periodo, los registros de slots firmados y las claves KES compartidas cuando las guarda en el almacén. El almacén se aplica tanto al perfil `default` de un solo pool como a `profiles`. El almacén se configura solo en YAML.
 
 | Ruta de configuración | Uso | Valor predeterminado o requisito |
 | --- | --- | --- |
-| `kes_agent.store.type` | Selecciona dónde guarda el agente el guardia de slots de cada perfil. | El valor predeterminado es `file`, que usa el `guard_file` de cada perfil. Use `postgres` para una base de datos PostgreSQL compartida. Bursa rechaza otros valores. |
-| `kes_agent.store.dsn_env` | Nombra una variable de entorno que contiene la cadena de conexión de PostgreSQL. | Requerido cuando `type` es `postgres`; la variable indicada debe contener un valor no vacío. Bursa rechaza este campo con el almacén `file`. Un host de base de datos que no sea de loopback requiere `sslmode=verify-full`. |
-| `kes_agent.store.age_recipients` | Lista los destinatarios de age a los que el agente sella cada clave KES de firma preparada antes de guardarla en la base de datos. | Configúrelo junto con `age_identity_file` y solo cuando `type` sea `postgres`. |
-| `kes_agent.store.age_identity_file` | Indica el archivo de identidades de age con el que cada réplica abre la clave KES instalada. | Configúrelo junto con `age_recipients` y solo cuando `type` sea `postgres`. En Unix, Bursa rechaza un archivo que conceda acceso al grupo o a otros usuarios. |
+| `kes_agent.store.type` | Selecciona dónde guarda el agente el guardia de slots de cada perfil. | El valor predeterminado es `file`, que usa el `guard_file` de cada perfil. Use `postgres` para una base de datos PostgreSQL compartida o `sqlite` para un archivo SQLite de un solo host. Bursa rechaza otros valores. |
+| `kes_agent.store.dsn_env` | Nombra una variable de entorno que contiene la cadena de conexión de PostgreSQL. | Solo es válido con `type` igual a `postgres`; la variable indicada debe contener un valor no vacío. Bursa rechaza este campo con los almacenes `file` y `sqlite`. Un host de base de datos que no sea de loopback requiere `sslmode=verify-full`. |
+| `kes_agent.store.path` | Indica la ruta del archivo SQLite que usa el agente para el almacén. | Requerido con `type` igual a `sqlite`. Debe ser una ruta real del sistema de archivos, no `:memory:` ni una ruta con prefijo `file:` y no puede contener `?`. |
+| `kes_agent.store.age_recipients` | Lista los destinatarios de age a los que el agente sella cada clave KES de firma preparada antes de guardarla en el almacén. | Configúrelo junto con `age_identity_file` y solo cuando `type` sea `postgres` o `sqlite`. |
+| `kes_agent.store.age_identity_file` | Indica el archivo de identidades de age con el que cada réplica abre la clave KES instalada. | Configúrelo junto con `age_recipients` y solo cuando `type` sea `postgres` o `sqlite`. En Unix, Bursa rechaza un archivo que conceda acceso al grupo o a otros usuarios. |
 | `kes_agent.store.key_poll_interval` | Indica con qué frecuencia cada réplica consulta la base de datos en busca de una clave recién instalada. | El valor predeterminado es `10s`; use una duración de Go positiva. Requiere `age_recipients` y `age_identity_file`. |
 
-Con el almacén `postgres`, deje `guard_file` sin configurar en cada perfil y en el nivel superior. Bursa rechaza el inicio cuando hay un archivo de guardia junto al almacén compartido, en lugar de ignorarlo.
+Con los almacenes `postgres` y `sqlite`, deje `guard_file` sin configurar en cada perfil y en el nivel superior. Bursa rechaza el inicio cuando hay un archivo de guardia junto al almacén compartido, en lugar de ignorarlo.
 
 Sin `age_recipients` y `age_identity_file`, cada réplica conserva su propia clave KES solo en memoria y la base de datos solo guarda el guardia de slots. Con ellos, el agente sella con age una clave preparada para `age_recipients` y la guarda en la base de datos, y cada réplica abre la clave instalada con las identidades de `age_identity_file`.
+
+Con `sqlite`, el archivo conserva el guardia de slots. Si también configura `age_recipients` y `age_identity_file`, conserva la clave KES sellada y el agente la vuelve a cargar después de reiniciarse; sin ellos, la clave permanece solo en memoria. Bursa rechaza enlaces simbólicos, archivos no regulares como FIFO, permisos inseguros y archivos `-wal`, `-shm` o `-journal` existentes que no cumplan estas comprobaciones. El archivo de base de datos creado solo concede acceso a su propietario. Manténgalo en almacenamiento persistente y no lo copie para iniciar otro agente en otro host: las copias independientes podrían firmar encabezados distintos para el mismo slot.
+
+Las operaciones simultáneas de `install-key` se serializan con SQLite: una instalación gana y la otra recibe un error, salvo que instale exactamente el mismo certificado operativo. `drop-key` sigue siendo local: elimina la copia de la clave de ese agente y no modifica los registros almacenados. Con SQLite, la clave instalada permanece en el archivo y el agente la vuelve a cargar en el siguiente inicio.
 
 El valor `0` o ausente de `network_magic` conserva el ámbito y los registros existentes. Al añadir o cambiar `network_magic` después de crear registros compartidos, Bursa selecciona un ámbito nuevo y vacío para esa identidad y no reutiliza el registro de slot firmado, el piso de periodo ni las claves compartidas del ámbito anterior.
 
@@ -363,6 +368,18 @@ kes_agent:
 ```
 
 Proporcione el DSN mediante la variable de entorno indicada en lugar de incluir una contraseña en el archivo YAML.
+
+Para un solo agente en un solo host, use un archivo SQLite:
+
+```yaml
+kes_agent:
+  store:
+    type: sqlite
+    path: /var/lib/bursa/kes-agent/agent.db
+    age_recipients:
+      - age1examplerecipient
+    age_identity_file: /etc/bursa/kes-agent/age-identity.txt
+```
 
 ### Permisos de los sockets
 
