@@ -40,12 +40,14 @@ producer on another host waits one network round trip for each signature.
 - ✅ Two producers lead the same slot: one block reaches the chain.
 - ⛔ The agent host goes down: no producer can sign until it is back. The agent
   is a single point of failure for signing.
-- ⛔ The agent restarts: the KES key is gone. The agent keeps the key in memory
-  only, so every restart needs a new KES key and a new operational certificate
-  (see [If the agent restarts](#if-the-agent-restarts)).
+- ⛔ The agent restarts: the KES key is gone. By default the agent keeps the
+  key in memory only, so every restart needs a new KES key and a new
+  operational certificate (see [If the agent restarts](#if-the-agent-restarts)).
 
+[Keep the key across agent restarts](#keep-the-key-across-agent-restarts)
+gives the one agent a local database, which closes the second gap.
 [Remove the single points of failure](#remove-the-single-points-of-failure)
-adds an agent on each producer and a shared database, which closes both gaps.
+adds an agent on each producer and a shared database, which closes both.
 
 ### What a contested slot looks like
 
@@ -80,6 +82,9 @@ count on one producer at a leader slot that the pool still filled.
   set up as in [Dingo Node Setup](/guides/dingo/spo-guides/001-dingo-node-setup/).
   Every producer needs Dingo v0.94.0 or later. This guide was tested with
   v0.94.2.
+- Relays that can dial every producer. Each producer must be a local root in
+  your relays' topology, or its blocks do not leave it: they lose to the next
+  pool's block at the same height.
 - A host for the KES agent. Bursa ships Linux builds for `amd64` and `arm64`.
 - A private network between the producers and the agent host. Keep the round
   trip well under a second: Dingo bounds each signature with
@@ -380,8 +385,9 @@ cardano-cli conway node new-counter \
 ```
 
 The on-chain counter is the operational certificate number in the pool's
-latest block on any explorer, or the `opcert_counter` your producer logs at
-startup once the pool has forged with it.
+latest block on any explorer. Do not take it from your own producer: it counts
+a block it forged as soon as it adopts it, even if the network never accepts
+that block.
 
 ⚠️ On your air-gapped machine.
 
@@ -468,7 +474,8 @@ different blocks for the same slot.
 2. In a gap between leader slots, switch the current producer to the agent
    (Step 6) and move its `kes.skey` away. It is now the only producer, and it
    signs through the agent.
-3. Switch on each further producer the same way.
+3. Add each further producer to your relays' topology as a local root, so the
+   relays pull its blocks, then switch it on the same way.
 4. Disable anything that could start a producer with a local key, such as a
    failover script or an old service.
 
@@ -528,6 +535,69 @@ counter again, which means setting `node.counter` back with `new-counter` (see
 Step 5.2).
 
 Plan agent upgrades and host reboots for a gap between leader slots.
+
+To avoid re-keying after every restart, give the agent a key store (next
+section).
+
+<br>
+
+***
+
+## Keep the key across agent restarts
+
+The agent can keep the KES key in a PostgreSQL database on its own host,
+sealed with [age](https://age-encryption.org). It then loads the installed key
+at startup, so a restart needs no new key and no new certificate. The agent
+host is still a single point of failure for signing; to remove that too, use
+[Remove the single points of failure](#remove-the-single-points-of-failure)
+instead of this section.
+
+⚠️ On the KES agent host. These commands are for Debian 13.
+
+```
+sudo apt update && sudo apt install -y postgresql age
+sudo -u postgres createuser $USER
+sudo -u postgres createdb -O $USER kes_agent
+```
+
+The agent connects over the local socket as your user, with PostgreSQL's
+default peer authentication, so there is no password.
+
+```
+B=$HOME/kes-agent/pool
+umask 077
+age-keygen -o $B/age-identity.txt
+echo "KESAGENT_PG_DSN=postgres:///kes_agent?host=/var/run/postgresql" > $B/env
+```
+
+`age-keygen` prints the public key (`age1…`) for `age_recipients` below. In
+the agent's `config.yaml` from Step 3, remove `guard_file` and add the store:
+
+```
+kes_agent:
+  # ... as in Step 3, without guard_file, and with:
+  store:
+    type: postgres
+    dsn_env: KESAGENT_PG_DSN
+    age_recipients: ["<age1… from age-keygen>"]
+    age_identity_file: /home/YOUR_USER/kes-agent/pool/age-identity.txt
+```
+
+The agent refuses `guard_file` together with a store: the database holds the
+slot guard from now on.
+
+Add `EnvironmentFile=%h/kes-agent/pool/env` to the `[Service]` section of the
+unit from Step 4, then, in a gap between leader slots, run
+`systemctl --user daemon-reload` and `systemctl --user restart bursa-kes-agent`.
+The agent seals a key only when it stages one, so this restart drops the key
+it held. Repeat Step 5 straight away, using the counter rule in
+[If the agent restarts](#if-the-agent-restarts). On its first start against
+the database, the agent logs `shared guard store has no period floor for this
+profile`; that is expected once.
+
+To check, restart the agent again in a gap between leader slots. It logs
+`loaded installed KES key from the shared key store`, and `info` shows
+`has_active_key: true` with the same `active_issue_number`.
 
 <br>
 
@@ -889,9 +959,15 @@ when a signature fails on the link.
 
 ### Check the failover
 
-In a gap between leader slots, stop Patroni on the primary with
-`sudo systemctl stop patroni`. Within 30 to 50 seconds `patronictl list` on the
-other producer shows it as `Leader`, and both agents sign again. Start Patroni
+In a gap between leader slots, stop one producer's agent with
+`systemctl --user stop bursa-kes-agent`. At the next signature that producer
+logs `KES agent link: moving to the next remote agent` and signs through the
+other agent. Start the agent again: it loads the key from the database.
+
+Then stop Patroni on the primary with `sudo systemctl stop patroni`.
+`patronictl list` on the other producer shows it as `Leader` within about ten
+seconds, because a stopped primary hands over its leadership; a primary that
+crashes takes 30 to 50 seconds. Both agents then sign again. Start Patroni
 again: the old primary rejoins as `Sync Standby`.
 
 <br>
