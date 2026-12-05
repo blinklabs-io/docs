@@ -75,7 +75,6 @@ functions:
 | `MaxBlocksPerRange` | `WithMaxBlocksPerRange` | Blocks per range | `2,161` blocks |
 | `MaxRangeBytes` | `WithMaxRangeBytes` | Cumulative encoded bytes per range | `214,205,235` bytes |
 | `RangeTimeout` | `WithRangeTimeout` | Total range lifetime | `36 hours 3 minutes` |
-| `BlockPreDecodeFunc` | `WithBlockPreDecodeFunc` | Callback before typed decoding | Not set |
 
 `NewConfig` applies these defaults. A zero field or zero option argument selects
 the corresponding default; the zero value does not disable the safeguard.
