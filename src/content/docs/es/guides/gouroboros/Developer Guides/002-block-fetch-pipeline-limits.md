@@ -60,11 +60,18 @@ Block Fetch aplica tres límites acumulativos a cada rango inclusivo. Configura 
 
 `NewConfig` aplica estos valores predeterminados. Un campo con valor cero o un argumento cero de una opción selecciona el valor predeterminado correspondiente; el valor cero no desactiva la salvaguarda.
 
-### Callback previo a la decodificación del bloque
+### Callback de predecodificación de bloques
 
-`Config.BlockPreDecodeFunc` permite configurar un callback opcional del cliente con el tipo `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`. `WithBlockPreDecodeFunc` asigna el callback a la configuración de Block Fetch:
+`Config.BlockPreDecodeFunc` configura un callback opcional del cliente. La firma del callback es `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`, y `WithBlockPreDecodeFunc` lo asigna a la configuración de Block Fetch:
 
 ```go
+import (
+	"fmt"
+
+	"github.com/blinklabs-io/gouroboros/protocol/blockfetch"
+)
+
+func newBlockFetchConfig() (blockfetch.Config, error) {
 var preDecode blockfetch.BlockPreDecodeFunc = func(
 	ctx blockfetch.CallbackContext,
 	blockType uint,
@@ -75,16 +82,13 @@ var preDecode blockfetch.BlockPreDecodeFunc = func(
 	return nil
 }
 
-cfg, err := blockfetch.NewConfig(
-	blockfetch.WithBlockPreDecodeFunc(preDecode),
-)
-if err != nil {
-	return err
+	return blockfetch.NewConfig(
+		blockfetch.WithBlockPreDecodeFunc(preDecode),
+	)
 }
-_ = cfg
 ```
 
-El cliente decodifica primero el envoltorio del bloque y entrega al callback el tipo del bloque envuelto y su CBOR sin procesar. El callback se ejecuta antes de la decodificación tipada de la era y antes de que el cliente envíe el bloque al pipeline. Puede devolver `nil` para continuar o un error de la aplicación para rechazarlo; un error hace que falle la solicitud de Block Fetch que contiene el bloque, y el cliente no lo decodifica ni lo entrega. El cliente aplica este callback a las entregas normales y a cada bloque que expande desde una entrega comprimida.
+El cliente decodifica primero el envoltorio del bloque y entrega al callback el tipo del bloque envuelto y su CBOR sin procesar. El callback se ejecuta antes de la decodificación tipada de la era y antes de que el cliente envíe el bloque al pipeline. El callback puede devolver `nil` para continuar o un error de la aplicación para rechazar el bloque; si devuelve un error, el cliente hace fallar la solicitud de Block Fetch que contiene el bloque y no lo decodifica ni lo entrega. El cliente ejecuta este callback para las entregas normales y para cada bloque que expande desde una entrega comprimida.
 
 El cliente cuenta cada mensaje `MsgBlock` completo y codificado del rango:
 
