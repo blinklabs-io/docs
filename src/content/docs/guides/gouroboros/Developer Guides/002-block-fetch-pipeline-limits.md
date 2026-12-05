@@ -79,6 +79,31 @@ functions:
 `NewConfig` applies these defaults. A zero field or zero option argument selects
 the corresponding default; the zero value does not disable the safeguard.
 
+### Configure pre decode inspection
+
+Set `BlockPreDecodeFunc` to a callback with the type
+`BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`. The client first
+decodes the wrapped block envelope, then passes the wrapper block type and raw
+block CBOR to the callback before it performs typed era decoding or submits the
+block to the pipeline.
+
+If the callback returns an error, the client fails the enclosing Block Fetch
+request and does not perform typed decoding or deliver that block. The client invokes the
+callback for ordinary block deliveries and for every block that it expands
+from a compressed delivery.
+
+```go
+preDecode := blockfetch.BlockPreDecodeFunc(func(ctx blockfetch.CallbackContext, blockType uint, raw []byte) error {
+	log.Printf("block type %d, raw CBOR length %d", blockType, len(raw))
+	_ = ctx
+	return nil // Return an application error here to reject the request.
+})
+
+config := blockfetch.NewConfig(
+	blockfetch.WithBlockPreDecodeFunc(preDecode),
+)
+```
+
 The client counts every complete encoded `MsgBlock` message in the range:
 
 - `MaxBlocksPerRange` counts the cumulative number of accepted blocks.
@@ -130,3 +155,14 @@ each `bytes.Buffer` through delivery and compaction. Leftover capacity after a
 message is consumed therefore remains part of the accounting instead of being omitted.
 This behavior does not add a new option or require changes to unrelated
 configuration.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

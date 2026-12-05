@@ -60,6 +60,31 @@ Block Fetch は、両端を含む各範囲に 3 つの累積上限を適用し�
 
 `NewConfig` はこれらの既定値を適用します。フィールドまたはオプション引数に 0 を設定すると、対応する既定値を選択します。0 は保護を無効にしません。
 
+### デコード前コールバック
+
+`BlockPreDecodeFunc` は、クライアントが受信したブロックを、ラップされたブロックのエンベロープをデコードした後、型付きの era デコードまたはパイプラインへの送信を行う前に検査するための任意のコールバックです。コールバックの型は `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error` で、`CallbackContext`、ラップされたブロックの型識別子、raw CBOR を受け取ります。`WithBlockPreDecodeFunc` で設定します。
+
+コールバックがエラーを返すと、クライアントはそのエラーで対象のリクエストを失敗させ、そのブロックを型付きデコードもパイプラインへの送信も行いません。クライアントは、通常のブロック配信と、圧縮された配信から展開した各ブロックに対してコールバックを呼び出します。
+
+```go
+cfg, err := blockfetch.NewConfig(
+	blockfetch.WithBlockPreDecodeFunc(
+		func(ctx blockfetch.CallbackContext, blockType uint, rawCbor []byte) error {
+			fmt.Printf("block type=%d, raw CBOR bytes=%d\n", blockType, len(rawCbor))
+			_ = ctx
+			if len(rawCbor) == 0 {
+				return errors.New("application rejected empty block CBOR")
+			}
+			return nil
+		},
+	),
+)
+if err != nil {
+	return err
+}
+_ = cfg
+```
+
 クライアントは、範囲内の完全なエンコード済み `MsgBlock` メッセージをすべて数えます。
 
 - `MaxBlocksPerRange` は、受け入れたブロックの累積数です。
@@ -93,3 +118,14 @@ if errors.Is(err, blockfetch.ErrRangeTimeout) {
 ## 接続の読み取りバッファーの計上
 
 接続全体の読み取りバッファーの計上は、受け渡しとコンパクションを通して各 `bytes.Buffer` が保持する容量に従います。メッセージの消費後に残る容量も、計上から除外されずに含まれます。新しいオプションは追加されず、関係のない設定を変更する必要もありません。
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
