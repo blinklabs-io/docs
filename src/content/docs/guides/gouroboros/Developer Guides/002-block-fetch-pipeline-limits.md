@@ -89,7 +89,7 @@ block CBOR to the callback before it performs typed era decoding or submits the
 block to the pipeline.
 
 If the callback returns an error, the client fails the enclosing Block Fetch
-request and does not decode or deliver that block. The client invokes the
+request and does not perform typed decoding or deliver that block. The client invokes the
 callback for ordinary block deliveries and for every block that it expands
 from a compressed delivery.
 
@@ -97,7 +97,7 @@ from a compressed delivery.
 preDecode := blockfetch.BlockPreDecodeFunc(func(ctx blockfetch.CallbackContext, blockType uint, raw []byte) error {
 	log.Printf("block type %d, raw CBOR length %d", blockType, len(raw))
 	_ = ctx
-	return nil // Return an application error to reject the request.
+	return nil // Return an application error here to reject the request.
 })
 
 config := blockfetch.NewConfig(
