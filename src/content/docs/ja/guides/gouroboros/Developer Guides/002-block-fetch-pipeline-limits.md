@@ -57,13 +57,13 @@ Block Fetch は、両端を含む各範囲に 3 つの累積上限を適用し�
 | `MaxBlocksPerRange` | `WithMaxBlocksPerRange` | 範囲内のブロック数 | `2,161` ブロック |
 | `MaxRangeBytes` | `WithMaxRangeBytes` | 範囲内のエンコード済みバイト数の合計 | `214,205,235` バイト |
 | `RangeTimeout` | `WithRangeTimeout` | 範囲の全処理時間 | `36 hours 3 minutes`（36 時間 3 分） |
-| `BlockPreDecodeFunc` | `WithBlockPreDecodeFunc` | `CallbackContext`、ラップされたブロックの型、raw CBOR | 未設定（コールバックなし） |
+| `BlockPreDecodeFunc` | `WithBlockPreDecodeFunc` | `CallbackContext`、ラップされたブロックの型識別子、raw CBOR | 未設定（コールバックなし） |
 
 `NewConfig` はこれらの既定値を適用します。フィールドまたはオプション引数に 0 を設定すると、対応する既定値を選択します。0 は保護を無効にしません。
 
 ### デコード前コールバック
 
-`BlockPreDecodeFunc` は、クライアントが受信したブロックを、ラップされたブロックのエンベロープをデコードした後、型付きの era デコードまたはパイプラインへの送信を行う前に検査するための任意のコールバックです。コールバックの型は `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error` で、`CallbackContext`、ラップされたブロックの型、raw CBOR を受け取ります。`WithBlockPreDecodeFunc` で設定します。
+`BlockPreDecodeFunc` は、クライアントが受信したブロックを、ラップされたブロックのエンベロープをデコードした後、型付きの era デコードまたはパイプラインへの送信を行う前に検査するための任意のコールバックです。コールバックの型は `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error` で、`CallbackContext`、ラップされたブロックの型識別子、raw CBOR を受け取ります。`WithBlockPreDecodeFunc` で設定します。
 
 コールバックがエラーを返すと、クライアントはそのエラーで対象のリクエストを失敗させ、そのブロックを型付きデコードもパイプラインへの送信も行いません。クライアントは、通常のブロック配信と、圧縮された配信から展開した各ブロックに対してコールバックを呼び出します。
 
