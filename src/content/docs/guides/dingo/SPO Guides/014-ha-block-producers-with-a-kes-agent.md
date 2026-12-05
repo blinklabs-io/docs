@@ -92,8 +92,9 @@ count on one producer at a leader slot that the pool still filled.
   `900ms`.
 - Clocks synchronised with NTP on every host. The agent refuses a header for a
   slot more than 5 seconds ahead of its own clock.
-- `openssl`, `jq` and `cardano-cli`, and `age` for the redundant setup in
-  [Remove the single points of failure](#remove-the-single-points-of-failure).
+- `openssl`, `jq` and `cardano-cli`, and `age` for
+  [Keep the key across agent restarts](#keep-the-key-across-agent-restarts)
+  and [Remove the single points of failure](#remove-the-single-points-of-failure).
 
 <br>
 
@@ -545,29 +546,21 @@ section).
 
 ## Keep the key across agent restarts
 
-The agent can keep the KES key in a PostgreSQL database on its own host,
-sealed with [age](https://age-encryption.org). It then loads the installed key
-at startup, so a restart needs no new key and no new certificate. The agent
-host is still a single point of failure for signing; to remove that too, use
+From Bursa v0.30.0, the agent can keep the KES key in a SQLite file on its own
+host, sealed with [age](https://age-encryption.org). It then loads the
+installed key at startup, so a restart needs no new key and no new
+certificate. The agent host is still a single point of failure for signing; to
+remove that too, use
 [Remove the single points of failure](#remove-the-single-points-of-failure)
 instead of this section.
 
-⚠️ On the KES agent host. These commands are for Debian 13.
+⚠️ On the KES agent host. Install Bursa v0.30.0 as in Step 1, with `v0.30.0`
+in place of `v0.29.0` in the commands and the release page link. Then create
+the age identity that seals the key:
 
 ```
-sudo apt update && sudo apt install -y postgresql age
-sudo -u postgres createuser $USER
-sudo -u postgres createdb -O $USER kes_agent
-```
-
-The agent connects over the local socket as your user, with PostgreSQL's
-default peer authentication, so there is no password.
-
-```
-B=$HOME/kes-agent/pool
 umask 077
-age-keygen -o $B/age-identity.txt
-echo "KESAGENT_PG_DSN=postgres:///kes_agent?host=/var/run/postgresql" > $B/env
+age-keygen -o $HOME/kes-agent/pool/age-identity.txt
 ```
 
 `age-keygen` prints the public key (`age1…`) for `age_recipients` below. In
@@ -577,27 +570,30 @@ the agent's `config.yaml` from Step 3, remove `guard_file` and add the store:
 kes_agent:
   # ... as in Step 3, without guard_file, and with:
   store:
-    type: postgres
-    dsn_env: KESAGENT_PG_DSN
+    type: sqlite
+    path: /home/YOUR_USER/kes-agent/pool/state/agent.db
     age_recipients: ["<age1… from age-keygen>"]
     age_identity_file: /home/YOUR_USER/kes-agent/pool/age-identity.txt
 ```
 
-The agent refuses `guard_file` together with a store: the database holds the
-slot guard from now on.
+- The file goes in `state`, the one directory the unit from Step 4 lets the
+  agent write. The agent creates it, readable by its owner only.
+- The agent refuses `guard_file` together with a store: the file holds the
+  slot guard from now on.
 
-Add `EnvironmentFile=%h/kes-agent/pool/env` to the `[Service]` section of the
-unit from Step 4, then, in a gap between leader slots, run
-`systemctl --user daemon-reload` and `systemctl --user restart bursa-kes-agent`.
-The agent seals a key only when it stages one, so this restart drops the key
-it held. Repeat Step 5 straight away, using the counter rule in
-[If the agent restarts](#if-the-agent-restarts). On its first start against
-the database, the agent logs `shared guard store has no period floor for this
-profile`; that is expected once.
+In a gap between leader slots, restart the agent with
+`systemctl --user restart bursa-kes-agent`. The agent seals a key only when it
+stages one, so this restart drops the key it held. Repeat Step 5 straight away,
+using the counter rule in [If the agent restarts](#if-the-agent-restarts). On
+its first start with the store, the agent logs `shared guard store has no
+period floor for this profile`; that is expected once.
 
 To check, restart the agent again in a gap between leader slots. It logs
 `loaded installed KES key from the shared key store`, and `info` shows
 `has_active_key: true` with the same `active_issue_number`.
+
+The file holds the sealed key. Back it up only together with the age identity
+kept somewhere else, and never copy either to another host that runs an agent.
 
 <br>
 
