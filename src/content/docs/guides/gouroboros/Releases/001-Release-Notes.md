@@ -9,6 +9,8 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.224.6 - *[View Release Notes](../v0-224-6)*
+  * Added an optional block callback that can refuse raw block data before full decoding and pipeline delivery, including blocks expanded from compressed frames.
 - Version: v0.224.5 - *[View Release Notes](../v0-224-5)*
   * Improved Dijkstra and BLS compatibility, node-to-node handshake negotiation, and stake pool state queries across negotiated node-to-client versions.
 - Version: v0.224.4 - *[View Release Notes](../v0-224-4)*
