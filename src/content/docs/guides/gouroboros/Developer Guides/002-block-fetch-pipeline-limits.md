@@ -80,11 +80,11 @@ functions:
 `NewConfig` applies these defaults. A zero field or zero option argument selects
 the corresponding default; the zero value does not disable the safeguard.
 
-### Inspect blocks before typed decoding
+### Configure pre decode inspection
 
-`BlockPreDecodeFunc` accepts a callback with the type
-`BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`. The client
-decodes the wrapper block first, then passes the wrapper block type and raw
+Set `BlockPreDecodeFunc` to a callback with the type
+`BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`. The client first
+decodes the wrapped block envelope, then passes the wrapper block type and raw
 block CBOR to the callback before it performs typed era decoding or submits the
 block to the pipeline.
 
@@ -94,11 +94,11 @@ callback for ordinary block deliveries and for every block that it expands
 from a compressed delivery.
 
 ```go
-preDecode := func(ctx blockfetch.CallbackContext, blockType uint, raw []byte) error {
+preDecode := blockfetch.BlockPreDecodeFunc(func(ctx blockfetch.CallbackContext, blockType uint, raw []byte) error {
 	log.Printf("block type %d, raw CBOR length %d", blockType, len(raw))
 	_ = ctx
 	return nil // Return an application error to reject the request.
-}
+})
 
 config := blockfetch.NewConfig(
 	blockfetch.WithBlockPreDecodeFunc(preDecode),
