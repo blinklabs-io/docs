@@ -743,7 +743,7 @@ kubectl get dingonode producer -n cardano \
 
 Add the hex to the caller's `kes_vkeys` for the pool and restart the signer, which reads its configuration only at start. The operator's next retry, within 10 minutes, gets the opcert, promotes the pending key to `kes.skey` and rolls the pod. Keep `renewBeforePeriods` large enough to leave time for this.
 
-To rotate without editing the signer for every key, run the KES key in a Bursa KES agent and pin that agent under the cold key's `opcerts[].kes_agents`; the [signer runbook](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/runbook.md) describes it. That setup is not covered here.
+To rotate without editing the signer for every key, run the KES key in a Bursa KES agent and pin that agent under the cold key's `opcerts[].kes_agents`; the [signer runbook](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/runbook.md) describes it. That setup is not covered here. An agent without a key store keeps the KES key in memory only and loses it when it restarts; [Sign Through a Bursa KES Agent](/guides/dingo-operator/001-sign-through-a-kes-agent/) describes what happens then and how to keep the key.
 
 ## Step 4: Register the pool
 
@@ -956,7 +956,9 @@ bursa signer counter-reset --config signer.yaml --profile mypool@preview \
   --key <pool id hex> --chain-counter <on-chain counter> --yes
 ```
 
-Without `--yes` it prints the change, writes nothing and exits non-zero. It can run while the signer runs: the signer's next request reads the new records. It sets the floor to the counter you give and clears the last issued counter, so once the signing image is back (step 3) the operator's next retry issues and installs the opcert itself.
+Without `--yes` it prints the change, writes nothing and exits non-zero. It can run while the signer runs: the signer's next request reads the new records. It sets the floor to the counter you give and clears the last issued counter.
+
+dingo-operator up to v0.7.1 does not finish the recovery itself. It keeps the higher on-chain counter it read before the rollback and never replaces it with a lower reading. Once that reading is more than 15 minutes old, the operator refuses to rotate with `OnChainCounterUnknown`. In `Assisted` mode it also refuses a certificate whose counter is below the last one it accepted, so a replacement installed in the keys Secret is refused too ([dingo-operator#250](https://github.com/blinklabs-io/dingo-operator/issues/250)).
 
 Rotate several KES periods before expiry, as the operator's `renewBeforePeriods: 8` does. A rotation then rarely lands right after a fresh block, and a mistake leaves time to recover.
 

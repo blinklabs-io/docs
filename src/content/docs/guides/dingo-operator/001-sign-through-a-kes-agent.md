@@ -89,8 +89,11 @@ each profile instead. See [Profiles](/guides/bursa/009-configuration-reference/#
 With guard files, the agent keeps each KES key in memory only. A guard file
 keeps the profile's KES period floor across a restart, not its key. After the
 agent restarts, no profile has an active key, and the node cannot sign until
-you install a new key and certificate as described in
-[Rotate the KES key](#rotate-the-kes-key). To persist the guard across
+a new key and certificate are installed. In `Assisted` mode, install them as
+described in [Rotate the KES key](#rotate-the-kes-key). In `Auto` mode,
+dingo-operator v0.7.0 and later ask the agent for its key state about once a
+minute and issue a new key for a profile that holds none, once the on-chain
+counter is known. To persist the guard across
 restarts, configure `kes_agent.store` with one of these options: use SQLite
 with a required `path` when one agent runs on one host, or use PostgreSQL when
 several replicas share the store. Configure `age_recipients` and
