@@ -11,6 +11,8 @@ description: gOuroboros Release Notes
 
 - Version: v0.224.4 - *[View Release Notes](../v0-224-4)*
   * Fixed transaction parsing so valid indefinite-length arrays work, three and four component transactions receive the correct classification, Dijkstra detection uses the same decoded transaction data, and malformed arrays are rejected. Fixed Alonzo and Babbage UTxO RPC output so transactions without a datum hash or inline datum omit `Datum`, matching cardano-node behavior.
+- Version: v0.224.5 - *[View Release Notes](../v0-224-5)*
+  * Improved Dijkstra and BLS compatibility, node-to-node handshake negotiation, and stake pool state queries across negotiated node-to-client versions.
 - Version: v0.224.2 - *[View Release Notes](../v0-224-2)*
 - Version: v0.224.1 - *[View Release Notes](../v0-224-1)*
 - Version: v0.224.0 - *[View Release Notes](../v0-224-0)*
