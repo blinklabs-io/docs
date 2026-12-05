@@ -108,12 +108,17 @@ count on one producer at a leader slot that the pool still filled.
 mkdir -p $HOME/kes-agent/bin && cd $HOME/kes-agent/bin
 wget https://github.com/blinklabs-io/bursa/releases/download/v0.29.0/bursa-v0.29.0-linux-amd64.tar.gz
 sha256sum bursa-v0.29.0-linux-amd64.tar.gz
-tar -xzf bursa-v0.29.0-linux-amd64.tar.gz && rm bursa-v0.29.0-linux-amd64.tar.gz
-./bursa --help
 ```
 
 Compare the `sha256sum` output with the digest shown for the file on the
 [release page](https://github.com/blinklabs-io/bursa/releases/tag/v0.29.0).
+Stop if they differ. Only then extract and run it:
+
+```
+tar -xzf bursa-v0.29.0-linux-amd64.tar.gz && rm bursa-v0.29.0-linux-amd64.tar.gz
+./bursa --help
+```
+
 On an ARM64 host, use `bursa-v0.29.0-linux-arm64.tar.gz`.
 
 <br>
@@ -220,11 +225,12 @@ Then pick the profile values for your network:
 
 | Network | `system_start` | `network_magic` | `shelley_start_slot` | `shelley_start_time` |
 | --- | --- | --- | --- | --- |
-| mainnet | `2017-09-23T21:44:51Z` | `764824073` | `4492800` | `2020-07-29T21:44:51Z` |
 | preprod | `2022-06-01T00:00:00Z` | `1` | `86400` | `2022-06-21T00:00:00Z` |
 | preview | `2022-10-25T00:00:00Z` | `2` | leave unset | leave unset |
 
-All three use `slots_per_kes_period: 129600` and `max_kes_evolutions: 62`.
+Both use `slots_per_kes_period: 129600` and `max_kes_evolutions: 62`. Dingo
+block production is intended for test networks in current releases, so this
+guide does not cover mainnet.
 
 ⚠️ On the KES agent host. Replace `AGENT_IP`, the cold key, the network values
 and the pins. `id -u` gives the user ID used in the socket paths.
@@ -246,6 +252,9 @@ kes_agent:
       cold_vkey_hex: "<your cold verification key, 64 hex characters>"
       system_start: "2022-10-25T00:00:00Z"
       network_magic: 2
+      # preprod only; leave both out on preview:
+      # shelley_start_slot: 86400
+      # shelley_start_time: "2022-06-21T00:00:00Z"
       slots_per_kes_period: 129600
       max_kes_evolutions: 62
       guard_file: $B/state/pool.guard
@@ -386,7 +395,9 @@ cardano-cli conway node new-counter \
 ```
 
 The on-chain counter is the operational certificate number in the pool's
-latest block on any explorer. Do not take it from your own producer: it counts
+latest block on any explorer. A pool that has never forged a block has no
+counter on chain: issue its first certificate with counter `0`, which is what
+a new `node.counter` holds. Do not take it from your own producer: it counts
 a block it forged as soon as it adopts it, even if the network never accepts
 that block.
 
@@ -442,8 +453,10 @@ shelleyKesAgentClientKeyFile: "DINGO_HOME/kes-agent-client/client.key"
 shelleyKesAgentSignTimeout: 900ms
 ```
 
-Dingo refuses to start with both `shelleyKesKey` and an agent address. Move the
-old `kes.skey` off the producer: from now on, no producer of this pool may hold
+Dingo refuses to start with both `shelleyKesKey` and an agent address. Before
+the restart, disable any failover script or service that could start a
+producer with a local key (see [Step 7](#step-7---move-from-one-producer-to-several-safely)).
+Move the old `kes.skey` off the producer: from now on, no producer of this pool may hold
 a local KES key. See the
 [Dingo configuration reference](/guides/dingo/009-configuration-reference/#remote-shelley-kes-agents)
 for each setting.
@@ -472,13 +485,13 @@ different blocks for the same slot.
 
 1. Set up the agent and give it a key (Steps 1 to 5). Your current producer
    keeps forging with its local key meanwhile.
-2. In a gap between leader slots, switch the current producer to the agent
+2. Disable anything that could start a producer with a local key, such as a
+   failover script or an old service, before any producer switches.
+3. In a gap between leader slots, switch the current producer to the agent
    (Step 6) and move its `kes.skey` away. It is now the only producer, and it
    signs through the agent.
-3. Add each further producer to your relays' topology as a local root, so the
+4. Add each further producer to your relays' topology as a local root, so the
    relays pull its blocks, then switch it on the same way.
-4. Disable anything that could start a producer with a local key, such as a
-   failover script or an old service.
 
 The new certificate has a higher counter. Once the pool forges a block with it,
 the chain rejects any block made with an older certificate.
@@ -915,6 +928,8 @@ Put the DSN, listing both databases, in `~/kes-agent/pool/env` with mode
 KESAGENT_PG_DSN=postgres://kesagent:<agent password>@PRODUCER_A_IP:5433,PRODUCER_B_IP:5433/kes_agent?sslmode=verify-full&sslrootcert=/etc/patroni/tls/ca.crt&target_session_attrs=read-write&pool_min_idle_conns=1
 ```
 
+- Percent-encode any URI-reserved character in the password, such as `@` as
+  `%40`, `:` as `%3A` and `/` as `%2F`.
 - `target_session_attrs=read-write` makes the agent use whichever host is the
   primary, and move when Patroni promotes the other.
 - `pool_min_idle_conns=1` keeps a connection open between leader slots, so a
