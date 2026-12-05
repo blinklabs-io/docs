@@ -118,3 +118,14 @@ if errors.Is(err, blockfetch.ErrRangeTimeout) {
 ## 接続の読み取りバッファーの計上
 
 接続全体の読み取りバッファーの計上は、受け渡しとコンパクションを通して各 `bytes.Buffer` が保持する容量に従います。メッセージの消費後に残る容量も、計上から除外されずに含まれます。新しいオプションは追加されず、関係のない設定を変更する必要もありません。
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
