@@ -93,11 +93,17 @@ a new key and certificate are installed. In `Assisted` mode, install them as
 described in [Rotate the KES key](#rotate-the-kes-key). In `Auto` mode,
 dingo-operator v0.7.0 and later ask the agent for its key state about once a
 minute and issue a new key for a profile that holds none, once the on-chain
-counter is known. To keep keys across restarts,
-replace the guard files with a PostgreSQL store under `kes_agent.store` and set
-its `age_recipients` and `age_identity_file`. The agent then seals each
-profile's key in the database and loads it again at startup. This works with
-one replica, and it is also how several replicas share a key.
+counter is known. To persist the guard across
+restarts, configure `kes_agent.store` with one of these options: use SQLite
+with a required `path` when one agent runs on one host, or use PostgreSQL when
+several replicas share the store. Configure `age_recipients` and
+`age_identity_file` together with either store type to persist the installed
+KES key. Without this age pair, each store persists the guard, but the agent
+keeps the installed KES key in memory only after a restart. Leave `guard_file`
+unset. Keep the SQLite file on durable storage, and do not copy it to run a
+second agent. See the [Bursa configuration reference](/guides/bursa/009-configuration-reference/#shared-store)
+for the complete SQLite path and file validation rules. With the age pair, the
+agent seals each profile's key in the store and loads it again at startup.
 
 Compute the producer's client pin from `client.crt`:
 

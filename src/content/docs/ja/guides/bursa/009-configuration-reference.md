@@ -412,19 +412,26 @@ kes_agent:
 
 ### 共有ストア
 
-各プロファイルの KES 期間の下限と署名済みスロットの記録をガードファイルではなく PostgreSQL データベースに保存し、複数のエージェントレプリカで共有するには、`kes_agent.store` を設定します。ストアは単一プールの `default` プロファイルにも `profiles` にも適用されます。ストアは YAML でのみ設定します。
+各プロファイルの KES 期間の下限と署名済みスロットの記録をガードファイルではなく PostgreSQL データベースまたは SQLite ファイルに保存するには、`kes_agent.store` を設定します。PostgreSQL ストアは複数のエージェントレプリカで共有でき、SQLite ストアは 1 台のホストで 1 つのエージェントが使用します。ストアは単一プールの `default` プロファイルにも `profiles` にも適用されます。ストアは YAML でのみ設定します。
 
 | 設定パス | 用途 | 既定値または要件 |
 | --- | --- | --- |
-| `kes_agent.store.type` | 各プロファイルのスロットガードの保存先を選択します。 | 既定値は `file` で、各プロファイルの `guard_file` を使用します。共有の PostgreSQL データベースを使うには `postgres` を設定します。その他の値は拒否されます。 |
-| `kes_agent.store.dsn_env` | PostgreSQL 接続文字列を含む環境変数の名前です。 | `type` が `postgres` の場合は必須で、指定した変数は空でない値を含む必要があります。`file` ストアでは拒否されます。ループバック以外のデータベースホストには `sslmode=verify-full` が必要です。 |
-| `kes_agent.store.age_recipients` | エージェントが各ステージ済み KES 署名鍵をデータベースに保存する前に、age で封印する宛先の一覧です。 | `age_identity_file` とともに、`type` が `postgres` の場合にのみ設定します。 |
-| `kes_agent.store.age_identity_file` | 各レプリカがインストール済みの KES 鍵の封印を解くために使う age アイデンティティのファイルです。 | `age_recipients` とともに、`type` が `postgres` の場合にのみ設定します。Unix では、グループやその他のユーザーにアクセスを許可するファイルを拒否します。 |
-| `kes_agent.store.key_poll_interval` | 各レプリカが新しくインストールされた鍵をデータベースで確認する間隔です。 | 既定値は `10s`。正の Go の期間を指定します。`age_recipients` と `age_identity_file` が必要です。 |
+| `kes_agent.store.type` | 各プロファイルのスロットガードの保存先を選択します。 | 既定値は `file` で、各プロファイルの `guard_file` を使用します。共有の PostgreSQL データベースを使うには `postgres`、単一ホストの SQLite ファイルを使うには `sqlite` を設定します。その他の値は拒否されます。 |
+| `kes_agent.store.path` | SQLite データベースファイルのパスです。 | `type` が `sqlite` の場合は必須です。実際のファイルシステムパスを指定します。`:memory:`、`file:` で始まる URI、`?` を含むパスは拒否されます。 |
+| `kes_agent.store.dsn_env` | PostgreSQL 接続文字列を含む環境変数の名前です。 | `type` が `postgres` の場合は必須で、指定した変数は空でない値を含む必要があります。`file` と `sqlite` のストアでは拒否されます。ループバック以外のデータベースホストには `sslmode=verify-full` が必要です。 |
+| `kes_agent.store.age_recipients` | エージェントが各ステージ済み KES 署名鍵をストアに保存する前に、age で封印する宛先の一覧です。 | `age_identity_file` と必ず組み合わせ、`type` が `postgres` または `sqlite` の場合に設定します。 |
+| `kes_agent.store.age_identity_file` | 各レプリカまたはエージェントがインストール済みの KES 鍵の封印を解くために使う age アイデンティティのファイルです。 | `age_recipients` と必ず組み合わせ、`type` が `postgres` または `sqlite` の場合に設定します。Unix では、グループやその他のユーザーにアクセスを許可するファイルを拒否します。 |
+| `kes_agent.store.key_poll_interval` | 各レプリカまたはエージェントが新しくインストールされた鍵をストアで確認する間隔です。 | 既定値は `10s`。正の Go の期間を指定します。`age_recipients` と `age_identity_file` が必要です。 |
 
-`postgres` ストアでは、すべてのプロファイルとトップレベルで `guard_file` を設定しないでください。共有ストアと並べてガードファイルを設定すると、Bursa は無視せずに起動を拒否します。
+`postgres` または `sqlite` ストアでは、トップレベルとすべてのプロファイルで `guard_file` を設定しないでください。共有ストアと並べてガードファイルを設定すると、Bursa は無視せずに起動を拒否します。
 
-`age_recipients` と `age_identity_file` がない場合、各レプリカは自身の KES 鍵をメモリ内にのみ保持し、データベースはスロットガードのみを保存します。設定した場合、エージェントはステージ済みの鍵を `age_recipients` 宛てに age で封印してデータベースに保存し、各レプリカは `age_identity_file` のアイデンティティでインストール済みの鍵の封印を解きます。
+SQLite ストアでは、Bursa はデータベースファイルを作成し、所有者だけがアクセスできる状態にします。起動時には、アクセス権限が安全でない既存ファイル、シンボリックリンク、通常のファイルではないファイル（FIFO を含む）を拒否します。隣接する既存の `-wal`、`-shm`、`-journal` ファイルも同じ検査を受け、安全でない場合は起動を拒否します。
+
+SQLite は 1 台のホストで 1 つのエージェントを実行するために使用します。2 つ目の独立したエージェントを別のホストで実行するために SQLite ファイルをコピーしないでください。複数のレプリカでストレージを共有する場合は PostgreSQL ストアを使用します。SQLite ファイルは、`age_recipients` と `age_identity_file` のペアがない場合はガードだけを保持します。ペアを設定した場合は封印したインストール済み KES 鍵も保持し、再起動後にファイルから鍵を読み込みます。
+
+SQLite ストアへの同時の鍵のインストールは直列化されます。`drop-key` は引き続きローカル操作であり、SQLite ファイルに保存した鍵の記録は変更しません。エージェントは次回の起動時にその保存済みの鍵を読み込みます。
+
+`age_recipients` と `age_identity_file` がない場合、各レプリカまたはエージェントは自身の KES 鍵をメモリ内にのみ保持し、ストアはスロットガードのみを保存します。設定した場合、エージェントはステージ済みの鍵を `age_recipients` 宛てに age で封印してストアに保存し、各レプリカまたはエージェントは `age_identity_file` のアイデンティティでインストール済みの鍵の封印を解きます。
 
 `network_magic` は、各プロファイルの KES 期間の下限、署名済みスロットの記録、および任意で保存する共有 KES 鍵をネットワークスコープごとに分離します。`0` または未設定の場合は従来のスコープを使用するため、既存の共有ストア記録を引き続き使用できます。既存の共有ストア記録があるプロファイルに値を追加または変更するとスコープが変わり、Bursa は新しい空の記録領域を使用します。その場合、以前の署名済みスロットの記録、期間の下限、共有 KES 鍵を再利用できません。
 
@@ -445,6 +452,26 @@ kes_agent:
       - age1examplerecipient
     age_identity_file: /etc/bursa/kes-agent/age-identity.txt
     key_poll_interval: 10s
+```
+
+SQLite を単一ホストのエージェントで使用する場合は、必須の `path` を設定します。KES 鍵を再起動後も保持するには、`age_recipients` と `age_identity_file` を追加します。
+
+```yaml
+kes_agent:
+  mode: sign
+  service_socket: /run/bursa/kes-agent.sock
+  control_socket: /run/bursa/kes-agent-control.sock
+  profiles:
+    - name: pool-a
+      cold_vkey_file: /etc/bursa/pool-a-cold.vkey
+      system_start: "2022-10-25T00:00:00Z"
+      slots_per_kes_period: 129600
+  store:
+    type: sqlite
+    path: /var/lib/bursa/kes-agent/agent.db
+    age_recipients:
+      - age1examplerecipient
+    age_identity_file: /etc/bursa/kes-agent/age-identity.txt
 ```
 
 DSN は、YAML ファイルにパスワードを埋め込まず、指定した環境変数で渡してください。
