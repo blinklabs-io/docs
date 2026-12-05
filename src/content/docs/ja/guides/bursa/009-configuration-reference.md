@@ -419,7 +419,6 @@ kes_agent:
 | `kes_agent.store.type` | 各プロファイルのスロットガードの保存先を選択します。 | 既定値は `file` で、各プロファイルの `guard_file` を使用します。共有の PostgreSQL データベースを使うには `postgres`、単一ホストの SQLite ファイルを使うには `sqlite` を設定します。その他の値は拒否されます。 |
 | `kes_agent.store.path` | SQLite データベースファイルのパスです。 | `type` が `sqlite` の場合は必須です。実際のファイルシステムパスを指定します。`:memory:`、`file:` で始まる URI、`?` を含むパスは拒否されます。 |
 | `kes_agent.store.dsn_env` | PostgreSQL 接続文字列を含む環境変数の名前です。 | `type` が `postgres` の場合は必須で、指定した変数は空でない値を含む必要があります。`file` と `sqlite` のストアでは拒否されます。ループバック以外のデータベースホストには `sslmode=verify-full` が必要です。 |
-| `kes_agent.store.age_recipients` | エージェントが各ステージ済み KES 署名鍵をデータベースに保存する前に、age で封印する宛先の一覧です。 | `age_identity_file` とともに、`type` が `postgres` の場合にのみ設定します。 |
 | `kes_agent.store.age_recipients` | エージェントが各ステージ済み KES 署名鍵をストアに保存する前に、age で封印する宛先の一覧です。 | `age_identity_file` と必ず組み合わせ、`type` が `postgres` または `sqlite` の場合に設定します。 |
 | `kes_agent.store.age_identity_file` | 各レプリカまたはエージェントがインストール済みの KES 鍵の封印を解くために使う age アイデンティティのファイルです。 | `age_recipients` と必ず組み合わせ、`type` が `postgres` または `sqlite` の場合に設定します。Unix では、グループやその他のユーザーにアクセスを許可するファイルを拒否します。 |
 | `kes_agent.store.key_poll_interval` | 各レプリカまたはエージェントが新しくインストールされた鍵をストアで確認する間隔です。 | 既定値は `10s`。正の Go の期間を指定します。`age_recipients` と `age_identity_file` が必要です。 |
@@ -432,7 +431,7 @@ SQLite は 1 台のホストで 1 つのエージェントを実行するため�
 
 SQLite ストアへの鍵のインストールは同時に実行されても直列化されます。`drop-key` は引き続きローカル操作であり、SQLite ファイルに保存した鍵の記録は変更しません。エージェントは次回の起動時にその保存済みの鍵を読み込みます。
 
-`age_recipients` と `age_identity_file` がない場合、各レプリカは自身の KES 鍵をメモリ内にのみ保持し、データベースはスロットガードのみを保存します。設定した場合、エージェントはステージ済みの鍵を `age_recipients` 宛てに age で封印してデータベースに保存し、各レプリカは `age_identity_file` のアイデンティティでインストール済みの鍵の封印を解きます。
+`age_recipients` と `age_identity_file` がない場合、各レプリカまたはエージェントは自身の KES 鍵をメモリ内にのみ保持し、ストアはスロットガードのみを保存します。設定した場合、エージェントはステージ済みの鍵を `age_recipients` 宛てに age で封印してストアに保存し、各レプリカまたはエージェントは `age_identity_file` のアイデンティティでインストール済みの鍵の封印を解きます。
 
 `network_magic` は、各プロファイルの KES 期間の下限、署名済みスロットの記録、および任意で保存する共有 KES 鍵をネットワークスコープごとに分離します。`0` または未設定の場合は従来のスコープを使用するため、既存の共有ストア記録を引き続き使用できます。既存の共有ストア記録があるプロファイルに値を追加または変更するとスコープが変わり、Bursa は新しい空の記録領域を使用します。その場合、以前の署名済みスロットの記録、期間の下限、共有 KES 鍵を再利用できません。
 
