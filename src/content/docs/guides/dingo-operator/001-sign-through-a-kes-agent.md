@@ -90,16 +90,17 @@ With guard files, the agent keeps each KES key in memory only. A guard file
 keeps the profile's KES period floor across a restart, not its key. After the
 agent restarts, no profile has an active key, and the node cannot sign until
 you install a new key and certificate as described in
-[Rotate the KES key](#rotate-the-kes-key). To keep keys across restarts,
-choose a shared store under `kes_agent.store`: use SQLite with a required
+[Rotate the KES key](#rotate-the-kes-key). To persist the guard across
+restarts, choose a store under `kes_agent.store`: use SQLite with a required
 `path` for one agent on one host, or PostgreSQL when several replicas must
-share the store. With either shared store type, configure `age_recipients` and
-`age_identity_file` together. Without this age pair, the store persists the
-guard, but the installed KES key remains in memory only after a restart. Leave
-`guard_file` unset, keep the SQLite file on durable storage, and do not copy it
-to run a second agent. See the [Bursa configuration reference](/guides/bursa/009-configuration-reference/#shared-store)
-for the complete SQLite path and file validation rules. The agent seals each
-profile's key in the store and loads it again at startup.
+share the store. To also persist the installed KES key, configure
+`age_recipients` and `age_identity_file` together with either store type.
+Without this age pair, the store persists the guard, but the agent keeps the
+installed KES key in memory only after a restart. Leave `guard_file` unset for
+either store. Keep the SQLite file on durable storage, and do not copy it to
+run a second agent. See the [Bursa configuration reference](/guides/bursa/009-configuration-reference/#shared-store)
+for the complete SQLite path and file validation rules. With the age pair, the
+agent seals each profile's key in the store and loads it again at startup.
 
 Compute the producer's client pin from `client.crt`:
 
