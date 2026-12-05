@@ -57,7 +57,6 @@ Block Fetch は、両端を含む各範囲に 3 つの累積上限を適用し�
 | `MaxBlocksPerRange` | `WithMaxBlocksPerRange` | 範囲内のブロック数 | `2,161` ブロック |
 | `MaxRangeBytes` | `WithMaxRangeBytes` | 範囲内のエンコード済みバイト数の合計 | `214,205,235` バイト |
 | `RangeTimeout` | `WithRangeTimeout` | 範囲の全処理時間 | `36 hours 3 minutes`（36 時間 3 分） |
-| `BlockPreDecodeFunc` | `WithBlockPreDecodeFunc` | `CallbackContext`、ラップされたブロックの型識別子、raw CBOR | 未設定（コールバックなし） |
 
 `NewConfig` はこれらの既定値を適用します。フィールドまたはオプション引数に 0 を設定すると、対応する既定値を選択します。0 は保護を無効にしません。
 
