@@ -9,6 +9,12 @@ description: Notas de la versión de gOuroboros
 
 ☑️ La lista siguiente permite ver las notas de la versión completas.
 
+- Versión: v0.224.6 - *[Ver notas de la versión](../v0-224-6)*
+  - Añadió el callback de predecodificación para inspeccionar y rechazar bloques antes de la decodificación completa.
+  - Rechazó las consultas `LocalStateQuery` de Shelley retiradas antes del procesamiento en el protocolo.
+  - Limitó los metadatos enteros de UTxO RPC fuera de rango a `math.MaxInt64` o `math.MinInt64`.
+  - Corrigió el formato de los errores de Blake2b para imprimir cada hash una sola vez.
+
 - Versión: v0.224.4 - *[Ver notas de la versión](../v0-224-4)*
 - Versión: v0.223.1 - *[Ver notas de la versión](../v0-223-1)*
 - Versión: v0.222.0 - *[Ver notas de la versión](../v0-222-0)*
