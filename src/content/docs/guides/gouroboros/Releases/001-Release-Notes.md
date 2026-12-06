@@ -9,6 +9,8 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.224.7 - *[View Release Notes](../v0-224-7)*
+  * Corrected LeiosFetch endorser block encoding and validation to match the reference node, preserving connection handling for valid replies and rejecting malformed or bare unwrapped block data.
 - Version: v0.224.5 - *[View Release Notes](../v0-224-5)*
   * Improved Dijkstra and BLS compatibility, node-to-node handshake negotiation, and stake pool state queries across negotiated node-to-client versions.
 - Version: v0.224.4 - *[View Release Notes](../v0-224-4)*
