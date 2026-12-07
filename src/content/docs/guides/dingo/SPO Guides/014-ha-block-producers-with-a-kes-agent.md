@@ -8,10 +8,10 @@ time. Every producer forges, so the pool keeps making blocks while one of them
 is stopped, restarting, upgrading or stuck.
 
 None of the producers holds the KES signing key. A Bursa KES agent holds it and
-signs block headers for them. The agent signs the first header it receives for a
-slot and refuses any other header for that slot, so the pool never signs two
-different blocks for one slot, even when every producer is a slot leader at
-once.
+signs block headers for them. The producers share the pool's keys, so they all
+lead the same slots and each one builds a block at every leader slot. The agent
+signs the first header it receives for a slot and refuses any other header for
+that slot, so the pool never signs two different blocks for one slot.
 
 The guide covers Dingo v0.94.2 and Bursa v0.30.0, run with `systemd` on Linux.
 
