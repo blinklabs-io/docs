@@ -17,7 +17,7 @@ Copy the download URL from the Blink Labs GitHub releases page and run the follo
 > 💡 Tip: You can download the latest nview release from the <a href="https://github.com/blinklabs-io/nview/releases" target="_blank">https://github.com/blinklabs-io/nview/releases</a> page.
 
 ```
-cd ~/dingo
+cd $DINGO_HOME
 wget -O - https://github.com/blinklabs-io/nview/releases/download/v0.15.0/nview-v0.15.0-linux-amd64 > nview
 ```
 
