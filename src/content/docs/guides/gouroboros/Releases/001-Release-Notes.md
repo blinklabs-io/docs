@@ -9,6 +9,8 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.225.0 - *[View Release Notes](../v0-225-0)*
+  * Added execution unit and reference script measures to local transaction monitor snapshots and exposed per-snapshot mempool capacity reporting.
 - Version: v0.224.7 - *[View Release Notes](../v0-224-7)*
   * Corrected LeiosFetch endorser block encoding and validation to match the reference node, preserving connection handling for valid replies and rejecting malformed or bare unwrapped block data.
 - Version: v0.224.5 - *[View Release Notes](../v0-224-5)*
