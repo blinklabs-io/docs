@@ -23,7 +23,10 @@ Next create directory:
 
 ```
 mkdir -p "$DINGO_HOME"
+chmod go-w "$DINGO_HOME"
 ```
+
+> 💡 Dingo keeps its socket in this directory and refuses to start if other users or your group can write to it.
 
 <br> 
 
