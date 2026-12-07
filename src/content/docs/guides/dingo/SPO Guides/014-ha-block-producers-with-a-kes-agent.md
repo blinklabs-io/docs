@@ -81,8 +81,8 @@ count on one producer at a leader slot that the pool still filled.
 
 - A registered pool and two or more Dingo producers that are fully synced, each
   set up as in [Dingo Node Setup](/guides/dingo/spo-guides/001-dingo-node-setup/).
-  Every producer needs Dingo v0.94.0 or later. This guide was tested with
-  v0.94.2.
+  Every producer needs Dingo v0.94.0 or later; Dingo Node Setup installs
+  v0.94.2, the version this guide was tested with.
 - Relays that can dial every producer. Each producer must be a local root in
   your relays' topology, or its blocks do not leave it: they lose to the next
   pool's block at the same height.
