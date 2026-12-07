@@ -9,7 +9,7 @@ description: Notas de la versión de gOuroboros
 
 ☑️ La lista siguiente permite ver las notas de la versión completas.
 
-- Versión: v0.225.0 - *[Ver notas de la versión](../v0-225-0)* — El monitor de transacciones local ahora informa las medidas de unidades de ejecución, scripts de referencia y capacidad del mempool.
+- Versión: v0.225.0 - *[Ver notas de la versión](../v0-225-0)*
 - Versión: v0.224.7 - *[Ver notas de la versión](../v0-224-7)*
 - Versión: v0.224.4 - *[Ver notas de la versión](../v0-224-4)*
 - Versión: v0.223.1 - *[Ver notas de la versión](../v0-223-1)*
