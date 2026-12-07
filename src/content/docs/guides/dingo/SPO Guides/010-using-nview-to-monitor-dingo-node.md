@@ -18,7 +18,7 @@ Copy the download URL from the Blink Labs GitHub releases page and run the follo
 
 ```
 cd $DINGO_HOME
-wget -O - https://github.com/blinklabs-io/nview/releases/download/v0.15.0/nview-v0.15.0-linux-amd64 > nview
+wget -O - https://github.com/blinklabs-io/nview/releases/download/v0.17.0/nview-v0.17.0-linux-amd64 > nview
 ```
 
 ***
