@@ -10,8 +10,10 @@ is stopped, restarting, upgrading or stuck.
 None of the producers holds the KES signing key. A Bursa KES agent holds it and
 signs block headers for them. The producers share the pool's keys, so they all
 lead the same slots and each one builds a block at every leader slot. The agent
-signs the first header it receives for a slot and refuses any other header for
-that slot, so the pool never signs two different blocks for one slot.
+signs the first header it receives for a slot. It signs the same header again for
+another producer, and refuses any different header for that slot (see
+[What happens at a leader slot](#what-happens-at-a-leader-slot)), so the pool
+never signs two different blocks for one slot.
 
 The guide covers Dingo v0.94.2 and Bursa v0.30.0, run with `systemd` on Linux.
 
