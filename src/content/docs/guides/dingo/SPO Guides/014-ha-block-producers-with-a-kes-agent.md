@@ -8,10 +8,10 @@ time. Every producer forges, so the pool keeps making blocks while one of them
 is stopped, restarting, upgrading or stuck.
 
 None of the producers holds the KES signing key. A Bursa KES agent holds it and
-signs block headers for them. The agent signs the first header it receives for a
-slot and refuses any other header for that slot, so the pool never signs two
-different blocks for one slot, even when every producer is a slot leader at
-once.
+signs block headers for them. The producers share the pool's keys, so they all
+lead the same slots and each one builds a block at every leader slot. The agent
+signs the first header it receives for a slot and refuses any other header for
+that slot, so the pool never signs two different blocks for one slot.
 
 The guide covers Dingo v0.94.2 and Bursa v0.30.0, run with `systemd` on Linux.
 
@@ -37,7 +37,8 @@ producer on another host waits one network round trip for each signature.
 
 - ✅ A producer stops, restarts, is upgraded or stalls: the other producers keep
   forging.
-- ✅ Two producers lead the same slot: one block reaches the chain.
+- ✅ Every producer builds a block at every leader slot: the agent signs one
+  block per slot.
 - ✅ The agent restarts or its host reboots: it loads the installed key from
   its store, sealed with [age](https://age-encryption.org), so no new key or
   certificate is needed.
@@ -47,7 +48,7 @@ producer on another host waits one network round trip for each signature.
 [Remove the single points of failure](#remove-the-single-points-of-failure)
 adds an agent on each producer and a shared database, which closes that gap.
 
-### What a contested slot looks like
+### What happens at a leader slot
 
 Every producer of the pool leads the same slots, so at each leader slot every
 producer builds a block and asks the agent to sign its header. What happens
@@ -952,7 +953,7 @@ again: the old primary rejoins as `Sync Standby`.
 
 | You see | Meaning |
 | --- | --- |
-| `forge check failed` with `a different header was already signed for this slot` | Another producer won the slot. Expected; see [What a contested slot looks like](#what-a-contested-slot-looks-like). |
+| `forge check failed` with `a different header was already signed for this slot` | Another producer's header was signed first. Expected; see [What happens at a leader slot](#what-happens-at-a-leader-slot). |
 | `refusing unauthenticated KES peer` in the agent log | A connection without a valid client certificate. Check the producer's certificate and that it chains to the agent's CA. |
 | `dingo_kes_agent_connected` stays `0` | The producer cannot reach or admit to the agent. Check the address, the server pin and that the producer's client pin is in `sign_client_spki_sha256`. |
 | Dingo exits at startup about the sign timeout | `shelleyKesAgentSignTimeout` must be positive and less than `1s`. |
