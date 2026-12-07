@@ -9,6 +9,8 @@ This guide sets up a Musashi testnet stake pool on a Dingo node, in two sections
 
 ⚠️ Musashi is the Leios prototype testnet. It is reset (respun) from time to time, and each respin needs a Dingo release that ships the new Musashi configuration. Check the Dingo Release Notes for Musashi compatibility before you start.
 
+⚠️ The Musashi network was reset on 2026-12-03. The Dingo and Leios `cardano-cli` versions pinned in this guide no longer join it. This guide will be updated when a Dingo release supports the new network.
+
 <br>
 
 ***

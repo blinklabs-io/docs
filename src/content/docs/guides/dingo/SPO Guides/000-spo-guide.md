@@ -18,7 +18,9 @@ description: SPO Guide for Dingo Pools.
 > | mainnet             | ⛔         |
 > | preprod-testnet     | ✅         |
 > | preview-testnet     | ✅         |
-> | musashi             | ✅         |
+> | musashi             | ⛔         |
+>
+> ⚠️ The Musashi network was reset on 2026-12-03. No Dingo release supports the new network yet.
 
 <br>
 

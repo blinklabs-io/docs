@@ -51,7 +51,7 @@ Refer to the <a href="https://docs.blinklabs.io/guides/dingo/releases/001-releas
 ## Step 5 - RECOMMENDED - Remove the `.dingo` Database and Resync Mithril Snapshot
 Since Dingo is under active development, it is recommended during upgrades to delete database and start fresh.
 
-> ⚠️ **Musashi v0.87.0 requirement:** The `rc-2026w42` respin replaces the bundled Byron and Shelley genesis hashes, so Musashi cannot reuse its existing chain database. Delete the configured database and resynchronize from a fresh Mithril snapshot or from genesis. Other networks can follow the generic recommendation above, but Musashi requires this reset.
+> ⚠️ **Musashi:** Each Musashi reset changes the network's genesis files, so a Dingo release for a new reset cannot reuse the old chain database. When you upgrade to a release for a new Musashi reset, deleting the database is required, not just recommended.
 
 ### Step 5.1 - Delete the `.dingo` Database
 > 💡 To view hidden files and double-check path run:
