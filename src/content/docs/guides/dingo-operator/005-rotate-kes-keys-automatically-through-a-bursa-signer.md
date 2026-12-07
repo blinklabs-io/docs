@@ -69,10 +69,11 @@ The operator connects to the signer with a TLS client certificate. The signer
 verifies it against `signer.client_ca_cert` and takes the caller's identity from
 it: the first URI SAN, else the first DNS SAN, else the common name.
 
-Use a CA that issues only the operator's client certificate. The signer accepts
-any certificate from that CA whose subject matches a caller, so a shared
-issuer lets any workload that can obtain such a certificate request
-certificates.
+Use a CA dedicated to this signer, which issues only the signer's server
+certificate and its callers' client certificates. The signer accepts any
+certificate from that CA whose subject matches a caller, so a shared issuer
+lets any workload that can obtain such a certificate request opcerts. The
+commands below use one CA for both certificates.
 
 ```sh
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
@@ -334,8 +335,9 @@ spec:
 - `nodeToClient.enabled` lets the operator read the on-chain counter. The
   NetworkPolicy the operator renders admits the node-to-client port only from
   pods labelled `dingo.blinklabs.io/node-to-client=allowed`, and from another
-  namespace only when that namespace carries the label too. The metrics port, which the operator reads for the KES
-  period, needs `dingo.blinklabs.io/metrics=allowed` the same way. The chart
+  namespace only when that namespace carries the label too. The metrics port,
+  which the operator reads for the KES period, needs
+  `dingo.blinklabs.io/metrics=allowed` the same way. The chart
   labels the operator pod with both. Label the operator's namespace yourself:
 
   ```sh
@@ -345,8 +347,8 @@ spec:
 
 Under `Auto`, the operator writes each new certificate to the keys Secret. Do
 not re-apply that Secret from Helm or GitOps after creating it, and do not let a
-pruning source delete it: that would restore or lose the certificate. Annotate it so it is kept,
-for example `helm.sh/resource-policy: keep` for Helm or
+pruning source delete it: that would restore or lose the certificate. Annotate
+it so it is kept, for example `helm.sh/resource-policy: keep` for Helm or
 `kustomize.toolkit.fluxcd.io/prune: disabled` for Flux.
 
 If the operator restarts, it forgets the attestation it held for a staged key,
@@ -441,10 +443,15 @@ ends the wait.
 | `ControlCertUnavailable`, `ControlCertInvalid` | The operator cannot read or use `controlClientCertSecretRef`. Check the Secret and `rbac.readSecretNames`. |
 | `AgentGenStagedKeyFailed`, `AgentInstallFailed`, `AgentInfoFailed` | The agent refused or did not answer a control command. Check that the control certificate's pin is in `control_client_spki_sha256` for the profile, and the agent's TLS settings. |
 | `AgentServesUnexpectedOpCert` | The agent serves a certificate that does not match the node's counter and the chain. The message names the counters. |
-| `ColdSignerUnavailable` | The operator could not read `mtlsSecretRef`. Check `rbac.readSecretNames`. |
+| `ColdSignerUnavailable` | The operator could not set up the signer client. It could not read `mtlsSecretRef` (check `rbac.readSecretNames`), the Secret lacks `tls.crt` or `tls.key`, or the client configuration was rejected. The message says which. |
 | `IssueFailed` | The signer refused or did not answer. The message names the cause; see below. |
+| `KeysSecretInvalid` | The keys Secret holds no opcert, or one the operator cannot parse. The message names the problem. |
 | `IssuedBundleRejected` | The bundle the operator issued failed its own validation, so it was not written. The message names the check. |
+| `StatusUpdateFailed` | The operator could not record the new certificate's counter in the DingoNode's status before changing the agent. It retries. |
 | `SecretUpdateFailed` | The operator may not write the keys Secret, or the Secret changed during the write. Check `rbac.keySecretsUpdate` and `rbac.keySecretNames`. |
+
+The table lists the common reasons and is not exhaustive: the message of any
+other reason names the cause.
 
 When the signer's grant refuses a key, `IssueFailed` carries the message
 `sign opcert for KES verification key <hex>: ...`, which names the key:
