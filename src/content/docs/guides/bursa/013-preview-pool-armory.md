@@ -628,6 +628,8 @@ The operator lets only one block producer forge per pool on a network ([dingo-op
 
 #### Auto rotation with the armory
 
+The Kubernetes side of this setup, from the signer's mutual TLS to the operator chart's RBAC, is in [Rotate KES Keys Automatically Through a Bursa Signer](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/).
+
 In `Auto` mode the operator generates a new KES key and asks the Bursa signer service for its opcert, and the signer asks the armory. The operator sends the pool's on-chain counter; the armory issues that counter plus one and refuses a counter below its floor. The operator then writes the new `kes.skey` and opcert into the keys Secret and rolls the pod onto them.
 
 The signer issues an opcert only for a KES verification key its caller configuration grants by name ([bursa#1349](https://github.com/blinklabs-io/bursa/pull/1349), Bursa v0.26.0). The operator cannot add that grant itself, so each rotation waits for you to add the new key; see [Grant each new KES key](#grant-each-new-kes-key).
@@ -743,7 +745,7 @@ kubectl get dingonode producer -n cardano \
 
 Add the hex to the caller's `kes_vkeys` for the pool and restart the signer, which reads its configuration only at start. The operator's next retry, within 10 minutes, gets the opcert, promotes the pending key to `kes.skey` and rolls the pod. Keep `renewBeforePeriods` large enough to leave time for this.
 
-To rotate without editing the signer for every key, run the KES key in a Bursa KES agent and pin that agent under the cold key's `opcerts[].kes_agents`; the [signer runbook](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/runbook.md) describes it. That setup is not covered here. An agent without a key store keeps the KES key in memory only and loses it when it restarts; [Sign Through a Bursa KES Agent](/guides/dingo-operator/001-sign-through-a-kes-agent/) describes what happens then and how to keep the key.
+To rotate without editing the signer for every key, run the KES key in a Bursa KES agent and pin that agent under the cold key's `opcerts[].kes_agents`; the [signer runbook](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/runbook.md) describes it. [Rotate KES Keys Automatically Through a Bursa Signer](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#remove-the-per-key-grant) covers that setup. An agent without a key store keeps the KES key in memory only and loses it when it restarts; [Sign Through a Bursa KES Agent](/guides/dingo-operator/001-sign-through-a-kes-agent/) describes what happens then and how to keep the key.
 
 ## Step 4: Register the pool
 
