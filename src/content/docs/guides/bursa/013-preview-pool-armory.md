@@ -550,7 +550,16 @@ Then run the command above again with every variable set.
 
 ### Kubernetes
 
-Install the operator, which also installs the `DingoNode` CRD, with the chart command in [Grant the operator access](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#grant-the-operator-access). For `MonitorOnly` and `Assisted`, the chart needs only `rbac.keySecretsNamespaces`, set to the namespace that holds the producer. The chart needs Kubernetes 1.30 or later.
+Install the operator, which also installs the `DingoNode` CRD. For `MonitorOnly` and `Assisted`, the operator only reads the keys Secret, so grant it read access in the namespace that holds the producer:
+
+```sh
+helm upgrade --install dingo-operator \
+  oci://ghcr.io/blinklabs-io/helm-charts/charts/dingo-operator \
+  --namespace dingo-operator --create-namespace --version 0.11.1 \
+  --set 'rbac.keySecretsNamespaces={cardano}'
+```
+
+`Auto` also needs write access to the keys Secret; switch to the chart command in [Grant the operator access](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#grant-the-operator-access) only when you move to `Auto`. The chart needs Kubernetes 1.30 or later.
 
 Bursa needs a node socket on the host, which a pod does not give it. Run a local or Docker relay for Bursa, or run Bursa in a pod that mounts the producer's socket.
 

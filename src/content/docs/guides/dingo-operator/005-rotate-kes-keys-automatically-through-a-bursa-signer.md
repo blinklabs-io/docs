@@ -50,10 +50,11 @@ created or stored by the operator.
   listener and the producer's signing client as in
   [Sign Through a Bursa KES Agent](/guides/dingo-operator/001-sign-through-a-kes-agent/).
   This guide adds the control role and the signer pin to it.
-- **Dingo v0.93.0 or later**, set as `spec.image.tag`. dingo-operator refuses
-  older canonical image tags when `signingAgent` is set. A Dingo that does not
-  reload its credential files in place is rolled after the 10 minute
-  confirmation timeout instead.
+- **Dingo v0.94.0 or later**, set as `spec.image.tag`. dingo-operator refuses
+  images older than v0.93.0 when `signingAgent` is set, and the agent profile
+  this guide names (`CARDANO_SHELLEY_KES_AGENT_PROFILE`) needs v0.94.0. A
+  Dingo that does not reload its credential files in place is rolled after the
+  10 minute confirmation timeout instead.
 - **`nodeToClient.enabled: true`.** Auto refuses to start without it, since the
   operator reads the on-chain counter through it.
 - **A host for the signer outside the cluster** that the operator can reach over
@@ -138,9 +139,12 @@ signer:
             - spki_sha256: "<agent server_spki_sha256>"   # see "Remove the per-key grant"
 ```
 
-- **Mutual TLS.** `client_ca_cert` needs the server certificate and key, and
-  `require_client_cert: true` makes a verified client certificate mandatory on
-  every connection. Copy `signer-ca.crt` to the path `client_ca_cert` names.
+- **Mutual TLS.** `tls_cert_file` and `tls_key_file` are the signer's server
+  certificate and key (`server.crt` and `server.key`). `client_ca_cert` is the
+  CA that issued the client certificates; copy `signer-ca.crt` to the path it
+  names. The signer refuses to start with `client_ca_cert` set but no server
+  certificate and key. `require_client_cert: true` makes a verified client
+  certificate mandatory on every connection.
 - **Listen address.** A non-loopback address requires TLS, or the signer
   refuses to start. Listen only on the address the operator reaches, not
   `0.0.0.0`.
