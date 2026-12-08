@@ -249,6 +249,26 @@ Shelley through Babbage snapshots fail during parsing with
 `ErrPreConwaySnapshotUnsupported`, before Dingo writes ledger state. See the
 bootstrap and data maintenance guide for the supported import workflow.
 
+### ImmutableDB chunk compression
+
+Configure compression for completed local ImmutableDB chunks under the built-in
+chunkfile provider:
+
+```yaml
+plugins:
+  storage:
+    immutable:
+      provider: "chunkfile"
+      config:
+        compression: "mithril"
+```
+
+This YAML-only setting has no top-level CLI flag or environment variable.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| ImmutableDB chunk compression | `plugins.storage.immutable.config.compression` | — | — | `none` by default, or when the value is omitted or empty, keeps completed chunks as plain `.chunk`, `.primary`, and `.secondary` files. `mithril` keeps each completed chunk as a zstd-compressed tar archive in the Mithril immutable archive layout. Existing plain files and archives remain readable, and retained Mithril archives can be reused when synchronization resumes. This setting applies to the built-in `chunkfile` provider; S3 and GCS immutable providers do not support it. |
+
 ### Historical validation and ledger-state imports
 
 | Setting | YAML key | CLI flag | Environment variable | Default and validation |
