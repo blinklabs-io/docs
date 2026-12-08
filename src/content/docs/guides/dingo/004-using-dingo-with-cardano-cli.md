@@ -94,7 +94,7 @@ Query the current governance state of the Preview network through the Dingo node
   --socket-path dingo.socket
 ```
 
-Dingo answers this query only at the current chain tip; it does not provide governance state for a historical or otherwise non-current pinned point. Dingo may refuse to answer while governance actions remain pending, including actions pending at the start of an epoch, or while required epoch-boundary governance data remains unavailable.
+Dingo answers this query only for the current chain tip; it does not return governance state for a historical or otherwise non-current pinned point. Dingo may refuse to answer while governance actions remain pending, including actions pending at epoch start, or while required epoch-boundary governance data is unavailable.
 
 
 ***
