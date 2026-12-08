@@ -492,7 +492,7 @@ Unix では、ファイルは現在のユーザーの所有で、グループや
 
 ### データベーススナップショットのクラウド保存先
 
-`databaseLifecycle.snapshotCloudDestination` は、ローカル保存先に加えてスナップショットをミラーする URI です。オフラインの `dingo database snapshot` と `dingo database restore` は、設定したプロバイダーと URI のスキームが一致する場合、そのプロバイダーを保存先の解決に使用します。
+`databaseLifecycle.snapshotCloudDestination` は、ローカル保存先に加えてスナップショットをミラーする URI です。オフラインの `dingo database snapshot` と `dingo database restore` は、この設定で指定したクラウド保存先を使用します。
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証・動作 |
 | --- | --- | --- | --- | --- |
@@ -502,11 +502,11 @@ Unix では、ファイルは現在のユーザーの所有で、グループや
 
 ### 外部スナップショットバックアッププロバイダー
 
-`plugins.storage.backup.provider` は、外部スナップショット保存先を処理するプロバイダーを選択します。選択したプロバイダー名は、`databaseLifecycle.snapshotCloudDestination` の URI スキームにも使用します。プロバイダー固有の値は `plugins.storage.backup.config` に設定します。フィールド名と値は選択したプロバイダーの定義に従います。
+`plugins.storage.backup.provider` は、外部スナップショット保存先を処理するプロバイダーを選択します。プロバイダー固有の値は `plugins.storage.backup.config` に設定します。フィールド名と値は選択したプロバイダーの定義に従います。
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 動作 |
 | --- | --- | --- | --- | --- |
-| 外部バックアッププロバイダー | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | 外部スナップショットプロバイダーを選択します。クラウド保存先の URI スキームと同じ名前を指定します。 |
+| 外部バックアッププロバイダー | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | 外部スナップショットプロバイダーを選択します。 |
 
 <a id="bark-remote-lifecycle-service"></a>
 
@@ -644,7 +644,7 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 
 ### Ogmios プロバイダー
 
-Ogmios は `core` と `api` の両方のストレージモードで使用できます。組み込みプロバイダーは既定で選択されます。ポートを `0` にすると起動せず、0 以外のポートを設定するとリスナーを有効にします。
+Ogmios は `core` と `api` の両方のストレージモードで使用できます。
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
