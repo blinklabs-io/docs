@@ -73,7 +73,7 @@ sudo systemctl reload prometheus
 
 ### 3. Añadir la fuente de datos Prometheus
 
-Grafana necesita una fuente de datos Prometheus marcada como predeterminada para establecer la selección inicial. Omite este paso únicamente si ya la tienes; en caso contrario, añade esta fuente o activa **Default** en la tuya mediante **Connections → Data sources**. Cuando haya varias fuentes Prometheus, selecciona otra desde el desplegable **Prometheus** (`$datasource`) de los paneles.
+Grafana necesita una fuente de datos Prometheus con **Default** activado para establecer la selección inicial. Omite este paso únicamente si ya la tienes; en caso contrario, añade esta fuente o activa **Default** en la tuya mediante **Connections → Data sources**. Cuando haya varias fuentes Prometheus, Grafana permite elegir otra desde el desplegable **Prometheus** (`$datasource`) de los paneles.
 
 ```bash
 sudo tee /etc/grafana/provisioning/datasources/prometheus.yaml >/dev/null <<'EOF'
@@ -145,7 +145,7 @@ sudo systemctl reload prometheus
 
 ## Fuente de datos
 
-Todos los paneles de métricas seleccionan la fuente de datos Prometheus mediante la variable `$datasource`. La variable comienza con la fuente Prometheus marcada como predeterminada en Grafana; si hay varias, selecciona otra desde el desplegable **Prometheus**. Al navegar mediante el menú Dingo, los paneles conservan la fuente seleccionada.
+Todos los paneles de métricas seleccionan la fuente de datos Prometheus mediante la variable `$datasource`. La variable comienza con la fuente Prometheus que Grafana establece como predeterminada; si hay varias, Grafana permite elegir otra desde el desplegable **Prometheus**. Al navegar mediante el menú Dingo, los paneles conservan la fuente seleccionada.
 
 ## Variables de plantilla
 
@@ -154,6 +154,7 @@ Todos los paneles de métricas incluyen estas variables, que descubren automáti
 | Variable | Consulta | Finalidad |
 | --- | --- | --- |
 | `$datasource` | Fuentes de datos Prometheus | Selecciona la fuente de datos Prometheus que utilizan los paneles y las consultas de variables compatibles. Comienza con la fuente predeterminada de Grafana. |
+| `$datasource` | Fuentes de datos Prometheus | Permite seleccionar la fuente de datos Prometheus que utilizan los paneles y las consultas de variables compatibles. Comienza con la fuente predeterminada de Grafana. |
 | `$network` | `label_values(dingo_build_info, network)` | Selecciona la red Cardano: `preview`, `preprod` o `mainnet`. |
 | `$instance` | `label_values(dingo_build_info{network="$network"}, instance)` | Selecciona una o varias instancias Dingo. La opción predeterminada es «All». |
 
@@ -215,6 +216,7 @@ https://github.com/blinklabs-io/dingo/tree/main/docs/dashboards
 **Los paneles muestran «No data».** Comprueba en **Status → Targets** de Prometheus que el trabajo `dingo` esté activo. Verifica también las variables `$network` y `$instance` de la parte superior del panel.
 
 **No se encuentra la fuente de datos.** Con varias fuentes Prometheus, los paneles comienzan con la predeterminada. Selecciona la correcta en el desplegable **Prometheus** (`$datasource`) de la parte superior del panel o márcala como predeterminada en **Connections → Data sources**.
+**No se encuentra la fuente de datos.** Con varias fuentes Prometheus, Grafana inicia los paneles con la predeterminada. Grafana permite elegir la correcta en el desplegable **Prometheus** (`$datasource`) de la parte superior del panel o marcarla como predeterminada en **Connections → Data sources**.
 
 **Los paneles no aparecen tras el aprovisionamiento.** Comprueba que `/etc/grafana/provisioning/dashboards/dingo.yaml` indique la ruta correcta. Grafana vuelve a cargar los paneles aprovisionados cada 30 segundos. Si no aparecen después de un minuto, busca errores en sus registros con `journalctl -u grafana-server`.
 
