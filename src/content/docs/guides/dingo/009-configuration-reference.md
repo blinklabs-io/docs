@@ -755,14 +755,14 @@ plain-TCP switch, and profile all require `shelleyKesAgentAddress` or
 
 An empty `shelleyKesAgentProfile` remains valid when the remote agent serves
 only one profile because the local KES verification key (`vkey`) selects it.
-For an agent that serves multiple profiles, the node must set the corresponding
-profile name through the YAML key, `--shelley-kes-agent-profile`, or
-`SHELLEY_KES_AGENT_PROFILE`. This requirement also applies when the node must
-recover after a KES-key rotation. After the old local KES vkey no longer
-selects a profile, Dingo retries admission without the vkey. If the
-multi-profile agent refuses that retry while no profile is configured, Dingo
-includes `ErrRemoteProfileUnset` in the admission error, and the node cannot
-complete the rotated operational-certificate handoff.
+An agent with multiple profiles requires the node to set the corresponding
+profile name with the existing YAML key, `--shelley-kes-agent-profile`, or
+`SHELLEY_KES_AGENT_PROFILE`. The node also needs this setting to recover after
+a KES-key rotation. After the old local KES vkey no longer selects the profile,
+Dingo retries admission without the vkey. If the multi-profile agent refuses
+that retry while no profile is configured, Dingo adds `ErrRemoteProfileUnset`
+to the admission error, and the node cannot complete the rotated
+operational-certificate handoff.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and validation |
 | --- | --- | --- | --- | --- |
