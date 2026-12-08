@@ -96,7 +96,7 @@ Dingoノードを使用してデータを提供し、previewブロックチェ�
 
 DingoノードのNode-to-Clientソケットを使用して、ノードの現在のガバナンス状態を取得するには、次のコマンドを実行します。
 
-```sh
+```
 ./cardano-cli query gov-state \
   --testnet-magic 2 \
   --socket-path dingo.socket
