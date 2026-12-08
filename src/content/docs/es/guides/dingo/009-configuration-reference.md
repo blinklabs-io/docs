@@ -165,6 +165,23 @@ Dingo registra el número de pares distintos tras cargar el archivo y advierte s
 
 El ajuste `immutableDbPath` y el argumento posicional de `dingo load` aceptan un directorio local o una URL remota. Los orígenes remotos requieren `https://`; `http://` solo funciona con hosts de loopback. Dingo rechaza los destinos HTTPS privados o de uso especial en la URL inicial, tras cada redirección y en cada resolución DNS al conectarse. Las importaciones remotas ignoran los ajustes de proxy HTTP del entorno. Las raíces remotas deben proporcionar `tip.json` y tríadas numeradas de archivos `.chunk`, `.primary` y `.secondary`; se rechazan los datos publicados incompletos o con formato incorrecto. Dingo calcula límites agregados de transferencia, caché, datos temporales, espacio libre reservado y concurrencia según el rango de fragmentos solicitado. Si se supera un límite o falta espacio libre, la importación falla con un error y se eliminan los archivos temporales. Si la reproducción de confianza o el procesamiento fallan después de copiar bloques inmutables más allá de la punta aplicada del ledger, Dingo retrocede los bloques sin aplicar hasta esa punta antes de devolver el error original. La limpieza no deja bloques sin aplicar por delante del ledger. Si el backend rechaza el retroceso, se devuelven ambos errores y la base de datos requiere recuperación antes de otra carga. Consulta la guía de arranque y mantenimiento de datos para los requisitos de origen remoto, fragmentos e integridad.
 
+### Compresión del almacenamiento ImmutableDB
+
+Configura la compresión de los fragmentos bajo `plugins.storage.immutable.config` para el proveedor integrado `chunkfile`:
+
+```yaml
+plugins:
+  storage:
+    immutable:
+      provider: "chunkfile"
+      config:
+        compression: "mithril"
+```
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Compresión de fragmentos ImmutableDB | `plugins.storage.immutable.config.compression` | — | — | Configuración exclusiva de YAML; no existe una opción CLI ni una variable de entorno de nivel superior. `none`, o una clave omitida o vacía, conserva los fragmentos completados como archivos planos. `mithril` conserva cada fragmento completado como un archivo tar comprimido con zstd en el diseño de archivo de ImmutableDB de Mithril. Los fragmentos planos y los archivos archivados existentes siguen siendo legibles, y los archivos Mithril conservados pueden reutilizarse al reanudar una sincronización. Este ajuste solo funciona con el proveedor integrado `chunkfile`; los proveedores S3 y GCS no lo admiten. |
+
 ### Corroboración de arranque Genesis
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
