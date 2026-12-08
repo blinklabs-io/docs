@@ -180,3 +180,14 @@ echo export CARDANO_NODE_NETWORK_ID=2 >> ~/.bashrc
 
 ### おめでとうございます。Cardano CLIでDingoノードを使用する準備が整いました！
 Cardano CLIの詳細については、[https://developers.cardano.org](https://developers.cardano.org/docs/get-started/cli-operations/basic-operations/get-started/)を参照してください。
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
