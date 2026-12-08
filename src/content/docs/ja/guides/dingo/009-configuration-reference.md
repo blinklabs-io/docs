@@ -548,12 +548,7 @@ Dingo は各参照に基本検索コストを 1 件ずつ計上し、グロー�
 | 汎用プラグイン設定フィールドのファイル | — | — | `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>_FILE` | `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>` の代わりに使用します。ファイルを通常の文字列として読み取り、YAML として解析しません。 |
 | `koios-parity` API 鍵ファイル | — | `--api-key-file` | `KOIOS_API_KEY_FILE` | `--api-key` または `KOIOS_API_KEY` の代わりに使用します。CLI フラグは環境変数より優先されます。 |
 | `koios-parity` メタデータ DSN ファイル | — | `--metadata-dsn-file` | — | `--metadata-dsn` の代わりに使用します。ファイルは接続文字列を通常のテキストで指定します。 |
-| `node-parity from-genesis` Koios API 鍵ファイル | — | `--koios-api-key-file` | — | `--koios-api-key` の代わりに使用します。Koios リクエストに使用する API 鍵をファイルで指定します。 |
-| `node-parity from-genesis` の境界キャプチャディレクトリ | — | `--boundary-capture-dir` | — | from-genesis の UTxO 比較で使用する、任意の境界キャプチャディレクトリを指定します。 |
-| `node-parity from-genesis` の `/tx_info` バッチサイズ | — | `--koios-tx-info-batch-size` | — | 既定値は `40` です。各 `/tx_info` リクエストに含めるトランザクションハッシュ数を `1` から `999` の範囲で指定します。公開ホストはリクエスト本文が `5120` バイトを超えると拒否するため、より大きな値はそれを受け入れるホストでのみ使用します。 |
-| `node-parity from-genesis` の `/tx_info` 同時実行数 | — | `--koios-tx-info-concurrency` | — | 既定値は `8` です。同時に処理する `/tx_info` リクエスト数を `1` から `64` の範囲で指定します。 |
 
-`--koios-tx-info-batch-size` と `--koios-tx-info-concurrency` は Dingo ノード本体ではなく、`node-parity from-genesis` サブコマンドでのみ使用できます。これらに YAML キーや環境変数はありません。
 
 ファイルから読み取る値は、次の要件を満たす必要があります。
 
