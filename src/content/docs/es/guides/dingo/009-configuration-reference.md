@@ -341,7 +341,7 @@ Cuando `plugins.storage.metadata.provider` es `sqlite`, o se omite y Dingo utili
 
 ### Memoria del almacenamiento de metadatos SQLite
 
-Configura estos ajustes YAML anidados bajo `plugins.storage.metadata.config` para el proveedor `sqlite`. Todas las claves usan `MiB`; no añaden una opción CLI ni una variable de entorno de nivel superior.
+Configura estos ajustes YAML anidados bajo `plugins.storage.metadata.config` para el proveedor `sqlite`. Dingo interpreta todos los valores en `MiB`; estas claves no añaden una opción CLI ni una variable de entorno de nivel superior.
 
 | Configuración | Clave YAML del proveedor | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
