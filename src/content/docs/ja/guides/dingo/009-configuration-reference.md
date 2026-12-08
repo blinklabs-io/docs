@@ -488,6 +488,26 @@ Unix では、ファイルは現在のユーザーの所有で、グループや
 
 信頼鍵を使用しないローカル復元では、Unix ではプライベートで信頼できるスナップショット場所が必要です。Windows では認証済みマニフェストが必要です。所有権、権限、ACL、パスを確認する運用手順については、ブートストラップとデータ保守ガイドを参照してください。
 
+<a id="database-lifecycle-snapshot-cloud-destination"></a>
+
+### データベーススナップショットのクラウド保存先
+
+`databaseLifecycle.snapshotCloudDestination` は、ローカル保存先に加えてスナップショットをミラーする URI です。オフラインの `dingo database snapshot` と `dingo database restore` は、設定したプロバイダーと URI のスキームが一致する場合、そのプロバイダーを保存先の解決に使用します。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証・動作 |
+| --- | --- | --- | --- | --- |
+| クラウドスナップショット保存先 | `databaseLifecycle.snapshotCloudDestination` | `--db-snapshot-cloud-destination` | `DINGO_DB_LIFECYCLE_SNAPSHOT_CLOUD_DESTINATION` | 既定値は空です。`s3://bucket/prefix`、`gcs://bucket/prefix`、または選択した外部バックアッププロバイダーが提供する URI スキームを指定します。リモート保存先を設定する場合は `databaseLifecycle.snapshotTrustKeyFile` が必須です。組み込みの `s3` と `gcs` 保存先には `dingo_extra_plugins` を有効にしたビルドが必要です。外部保存先のスキームは `plugins.storage.backup.provider` と一致する必要があります。 |
+
+<a id="storage-backup-provider"></a>
+
+### 外部スナップショットバックアッププロバイダー
+
+`plugins.storage.backup.provider` は、外部スナップショット保存先を処理するプロバイダーを選択します。選択したプロバイダー名は、`databaseLifecycle.snapshotCloudDestination` の URI スキームにも使用します。プロバイダー固有の値は `plugins.storage.backup.config` に設定します。フィールド名と値は選択したプロバイダーの定義に従います。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 動作 |
+| --- | --- | --- | --- | --- |
+| 外部バックアッププロバイダー | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | 外部スナップショットプロバイダーを選択します。クラウド保存先の URI スキームと同じ名前を指定します。 |
+
 <a id="bark-remote-lifecycle-service"></a>
 
 ### Bark のリモートライフサイクルサービス
@@ -619,6 +639,19 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 ### Kupo プロバイダー
 
 任意の Kupo プロバイダーは `plugins.api.kupo` の下に設定します。組み込みプロバイダーには `provider: "builtin"` を使用します。Kupo には `storageMode: api` が必要です。CLI では `--kupo-provider` でプロバイダーを選択します。`plugins.api.kupo.config.port` を `0` にすると Kupo リスナーを無効にします。
+
+<a id="ogmios-provider"></a>
+
+### Ogmios プロバイダー
+
+Ogmios は `core` と `api` の両方のストレージモードで使用できます。組み込みプロバイダーは既定で選択されます。ポートを `0` にすると起動せず、0 以外のポートを設定するとリスナーを有効にします。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
+| --- | --- | --- | --- | --- |
+| Ogmios プロバイダー | `plugins.api.ogmios.provider` | `--ogmios-provider` | `DINGO_PLUGINS_API_OGMIOS_PROVIDER` | 既定値は `builtin` です。Ogmios のプロバイダーを選択します。 |
+| Ogmios リスナーのポート | `plugins.api.ogmios.config.port` | — | `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` | 既定値は `0` です。`0` はリスナーを無効にします。0 以外のポートを設定するとリスナーを有効にします。 |
+
+Ogmios は共有の `api.tls` 設定を使用します。プロバイダーごとに変更する場合は `plugins.api.ogmios.config.tls` に `mode`、`certFilePath`、`keyFilePath` を設定します。プロバイダー側で設定しない項目は共有設定を引き継ぎます。
 
 サンプルには、リレー、API/データ、ブロックプロデューサー、アーカイブ、履歴期限切れ、開発用ノードの構成例もコメントとして含まれます。コンセンサス、ブロック生成、ネットワーク公開範囲を変更する設定を有効にする前に、各構成例の注意事項を確認してください。
 
