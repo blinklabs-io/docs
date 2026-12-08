@@ -332,8 +332,7 @@ environment variable for it.
 ### External snapshot backup provider
 
 Set the external backup provider when a cloud snapshot destination uses a
-provider outside the built-in S3 and GCS destinations. Dingo matches the
-destination URI scheme to the selected provider.
+provider outside the built-in S3 and GCS destinations.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
