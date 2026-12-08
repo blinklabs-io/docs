@@ -41,8 +41,8 @@ for the main runtime choices.
 
 ### Named chain instances
 
-Use the top-level `chains` mapping to run multiple named node instances in one
-process. Root settings provide the template for every entry, and each entry
+Define the top-level `chains` mapping to run multiple named node instances in
+one process. Root settings provide the template for every entry, and each entry
 overlays only the settings it changes. Configure `chains` in YAML; Dingo does
 not provide a dedicated CLI flag for this mapping.
 
@@ -466,10 +466,10 @@ do not add top-level CLI flags or environment variables.
 | Read connection page cache | `plugins.storage.metadata.config.readCacheSizeMb` | — | — | `32`. Controls the SQLite page cache for each read connection. |
 | Memory map size | `plugins.storage.metadata.config.mmapSizeMb` | — | — | `256` in non-API storage and `1024` in API storage. Controls the memory map size used by the connections. |
 
-A zero value or omission selects the default for the current storage mode. An
-explicit positive value overrides that default. A SQLite IndexerDB inherits these
-settings and uses the API storage defaults. Dingo rejects each field when its
-value exceeds `1,048,576` MiB at store startup.
+Set a field to zero or omit it to select the default for the current storage
+mode. Set an explicit positive value to override that default. A SQLite
+IndexerDB inherits these settings and uses the API storage defaults. Dingo
+rejects each field when its value exceeds `1,048,576` MiB at store startup.
 
 ```yaml
 plugins:
