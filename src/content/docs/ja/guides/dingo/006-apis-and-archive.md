@@ -31,9 +31,9 @@ plugins:
 
 `--kupo-provider=builtin` オプションは、コマンドラインから組み込みプロバイダーを選択します。YAML のポートキーは `plugins.api.kupo.config.port`、対応する環境変数は `DINGO_PLUGINS_API_KUPO_CONFIG_PORT` です。プロバイダーは、ノードの通常の起動と停止のライフサイクルに従います。
 
-Ogmios は組み込みプロバイダーを使用します。`--ogmios-provider=builtin` オプションは、コマンドラインから組み込みプロバイダーを選択します。YAML のポートキーは `plugins.api.ogmios.config.port`、対応する環境変数は `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` です。プロバイダーは、ノードの通常の起動と停止のライフサイクルに従います。
+Ogmios は組み込みプロバイダーを使用し、YAML の `plugins.api.ogmios.config.port` に `0` 以外の値を設定すると有効になります。`--ogmios-provider=builtin` オプションは、コマンドラインから組み込みプロバイダーを選択します。対応する環境変数は `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` です。
 
-たとえば、`dingo.yaml` で組み込みの Blockfrost と UTxO RPC プロバイダーを有効にします。
+たとえば、`dingo.yaml` で組み込みの Blockfrost、UTxO RPC、Ogmios プロバイダーを有効にします。
 
 ```yaml
 storageMode: api
