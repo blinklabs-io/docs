@@ -44,7 +44,7 @@ for the main runtime choices.
 Use the top-level `chains` mapping to run multiple named node instances in one
 process. Root settings provide the template for every entry, and each entry
 overlays only the settings it changes. Configure `chains` in YAML; Dingo does
-not provide a dedicated CLI flag for it.
+not provide a dedicated CLI flag for this mapping.
 
 ```yaml
 databasePath: ".dingo"
@@ -79,18 +79,17 @@ chains:
             port: 9091
 ```
 
-The `chains` value must be a nonempty mapping, and every entry must be a
-mapping. Each chain name must start with a lowercase letter or digit and can
+Dingo requires `chains` to contain at least one entry, and every entry must be
+a mapping. Each chain name must start with a lowercase letter or digit and can
 contain only lowercase letters, digits, hyphens, and underscores.
 
-Keep settings that belong to the process at the root. Dingo requires the same
-run mode, logging configuration, metrics and debug listeners, profiling rates,
-and tracing configuration for every named instance. Each instance still needs
-its own effective resources: use distinct, nonoverlapping local storage and
-socket paths and nonconflicting listener addresses and ports. Do not reuse a
-metadata database, an overlapping remote blob destination, an active snapshot
-cloud destination, or a block producer identity on the same network across
-instances.
+Keep process settings at the root. Dingo requires the same run mode, logging
+configuration, metrics and debug listeners, profiling rates, and tracing
+configuration for every named instance. Give each instance distinct,
+nonoverlapping local storage and socket paths and nonconflicting listener
+addresses and ports. Do not reuse a metadata database, an overlapping remote
+blob destination, an active snapshot cloud destination, or a block producer
+identity on the same network across instances.
 
 Use a serving invocation such as `dingo serve` to run the configured named
 instances. Dingo rejects one-shot commands that operate on one node, including
@@ -458,8 +457,8 @@ case.
 ### SQLite metadata memory settings
 
 Configure these provider fields under `plugins.storage.metadata.config`. All
-values use MiB. The fields apply to SQLite metadata connections only and do not
-add top-level CLI flags or environment variables.
+values use MiB. These fields configure SQLite metadata connections only. They
+do not add top-level CLI flags or environment variables.
 
 | Setting | Provider YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
@@ -467,8 +466,8 @@ add top-level CLI flags or environment variables.
 | Read connection page cache | `plugins.storage.metadata.config.readCacheSizeMb` | — | — | `32`. Controls the SQLite page cache for each read connection. |
 | Memory map size | `plugins.storage.metadata.config.mmapSizeMb` | — | — | `256` in non-API storage and `1024` in API storage. Controls the memory map size used by the connections. |
 
-Zero or omission selects the default for the current storage mode. An explicit
-positive value overrides that default. A SQLite IndexerDB inherits these
+A zero value or omission selects the default for the current storage mode. An
+explicit positive value overrides that default. A SQLite IndexerDB inherits these
 settings and uses the API storage defaults. Dingo rejects each field when its
 value exceeds `1,048,576` MiB at store startup.
 
