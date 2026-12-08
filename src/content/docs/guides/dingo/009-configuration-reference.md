@@ -369,6 +369,10 @@ connections from another host or interface.
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` by default. Remote access or access from outside loopback requires an explicit host. |
+| Datum index | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false` (disabled) by default. Set to `true` in core mode to create the datum-only index and backfill used by `ReadData`; Dingo keeps `ReadData` unavailable until the backfill is ready. Leave it disabled to keep datum reads on the live UTxO set. API mode reads the full IndexerDB regardless of this setting. |
+
+In core mode, the built-in UTxO RPC provider always selects a transaction-history
+backfill. Dingo keeps `ReadTx` unavailable until that backfill is ready.
 
 ### Ogmios provider
 
