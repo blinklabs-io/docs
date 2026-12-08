@@ -468,10 +468,6 @@ Las entradas desde archivos son alternativas a los valores literales. Se aplica 
 | Archivo de campo genérico de configuración de plugins | — | — | `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>_FILE` | Sustituye a `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>`. Dingo lee el archivo como una cadena de texto, sin interpretarlo como YAML. |
 | Archivo de clave API de `koios-parity` | — | `--api-key-file` | `KOIOS_API_KEY_FILE` | Sustituye a `--api-key` o `KOIOS_API_KEY`. Las opciones CLI tienen prioridad sobre las variables de entorno. |
 | Archivo de DSN de metadatos de `koios-parity` | — | `--metadata-dsn-file` | — | Sustituye a `--metadata-dsn`. Aporta la cadena de conexión como texto. |
-| Archivo de clave Koios de `node-parity from-genesis` | — | `--koios-api-key-file` | — | Sustituye a `--koios-api-key`. Aporta la clave API de la solicitud Koios. |
-| Tamaño de lote de transacciones de `node-parity from-genesis` | — | `--koios-tx-info-batch-size` | — | `40` de forma predeterminada. Solo `node-parity from-genesis` admite esta opción. Controla el número de hashes de transacción por solicitud `/tx_info` y acepta valores de `1` a `999`. El host público rechaza cuerpos de solicitud de más de `5120` bytes. |
-| Concurrencia de transacciones de `node-parity from-genesis` | — | `--koios-tx-info-concurrency` | — | `8` de forma predeterminada. Solo `node-parity from-genesis` admite esta opción. Controla el número de solicitudes `/tx_info` que Dingo mantiene simultáneamente y acepta valores de `1` a `64`. |
-| Directorio de captura de límites de `node-parity from-genesis` | — | `--boundary-capture-dir` | — | El operador puede indicar un directorio de capturas de límites para la comparación de UTxO desde génesis. |
 
 Cada valor respaldado por archivos debe cumplir estos requisitos:
 
