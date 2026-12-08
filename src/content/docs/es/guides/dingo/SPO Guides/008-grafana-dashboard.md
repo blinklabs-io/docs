@@ -73,7 +73,7 @@ sudo systemctl reload prometheus
 
 ### 3. Añadir la fuente de datos Prometheus
 
-Grafana necesita una fuente de datos Prometheus marcada como predeterminada. Omite este paso únicamente si ya la tienes; en caso contrario, añade esta fuente o activa **Default** en la tuya mediante **Connections → Data sources**.
+Grafana necesita una fuente de datos Prometheus marcada como predeterminada para establecer la selección inicial. Omite este paso únicamente si ya la tienes; en caso contrario, añade esta fuente o activa **Default** en la tuya mediante **Connections → Data sources**. Cuando haya varias fuentes Prometheus, selecciona otra desde el desplegable **Prometheus** (`$datasource`) de los paneles.
 
 ```bash
 sudo tee /etc/grafana/provisioning/datasources/prometheus.yaml >/dev/null <<'EOF'
@@ -119,7 +119,7 @@ Después de reiniciar, abre **Dashboards → Browse** y busca «Dingo». Los cin
 2. Ve a **Dashboards → New → Import**.
 3. Sube cada archivo JSON.
 
-Los paneles utilizan automáticamente la fuente de datos Prometheus predeterminada; consulta [Fuente de datos](#fuente-de-datos).
+Los paneles comienzan con la fuente de datos Prometheus predeterminada y permiten seleccionar otra desde el desplegable **Prometheus** (`$datasource`); consulta [Fuente de datos](#fuente-de-datos).
 
 ### 5. Reglas de alerta, opcionales
 
@@ -145,14 +145,15 @@ sudo systemctl reload prometheus
 
 ## Fuente de datos
 
-Todos los paneles hacen referencia a la fuente de datos Prometheus mediante el UID `default`, el alias integrado de Grafana para la fuente marcada como predeterminada. Basta con que tu fuente Prometheus sea la predeterminada; no necesitas modificar ningún UID.
+Todos los paneles de métricas seleccionan la fuente de datos Prometheus mediante la variable `$datasource`. La variable comienza con la fuente Prometheus marcada como predeterminada en Grafana; si hay varias, selecciona otra desde el desplegable **Prometheus**. Al navegar mediante el menú Dingo, los paneles conservan la fuente seleccionada.
 
 ## Variables de plantilla
 
-Todos los paneles incluyen dos variables que descubren automáticamente las instancias de Dingo:
+Todos los paneles de métricas incluyen estas variables, que descubren automáticamente las instancias de Dingo:
 
 | Variable | Consulta | Finalidad |
 | --- | --- | --- |
+| `$datasource` | Fuentes de datos Prometheus | Selecciona la fuente de datos Prometheus que utilizan los paneles y las consultas de variables compatibles. Comienza con la fuente predeterminada de Grafana. |
 | `$network` | `label_values(dingo_build_info, network)` | Selecciona la red Cardano: `preview`, `preprod` o `mainnet`. |
 | `$instance` | `label_values(dingo_build_info{network="$network"}, instance)` | Selecciona una o varias instancias Dingo. La opción predeterminada es «All». |
 
@@ -170,7 +171,7 @@ Establece `$node_instance` en el host y puerto del objetivo de recopilación nod
 
 ## Navegación
 
-Los enlaces de la parte superior conectan los cinco paneles y conservan el intervalo temporal y las variables seleccionadas.
+Un único menú **Dingo** en la barra superior enumera todos los paneles cargados con la etiqueta `dingo`. El menú conserva el intervalo temporal seleccionado y las variables de plantilla compatibles. Una variable se conserva solo cuando el panel de destino define otra con el mismo nombre, incluida `$datasource`.
 
 ## Métricas inactivas
 
@@ -214,6 +215,7 @@ https://github.com/blinklabs-io/dingo/tree/main/docs/dashboards
 **Los paneles muestran «No data».** Comprueba en **Status → Targets** de Prometheus que el trabajo `dingo` esté activo. Verifica también las variables `$network` y `$instance` de la parte superior del panel.
 
 **No se encuentra la fuente de datos.** Los paneles utilizan la fuente predeterminada. Abre la fuente Prometheus en **Connections → Data sources** y activa **Default**.
+**No se encuentra la fuente de datos.** Con varias fuentes Prometheus, los paneles comienzan con la predeterminada. Selecciona la correcta en el desplegable **Prometheus** (`$datasource`) de la parte superior del panel o márcala como predeterminada en **Connections → Data sources**.
 
 **Los paneles no aparecen tras el aprovisionamiento.** Comprueba que `/etc/grafana/provisioning/dashboards/dingo.yaml` indique la ruta correcta. Grafana vuelve a cargar los paneles aprovisionados cada 30 segundos. Si no aparecen después de un minuto, busca errores en sus registros con `journalctl -u grafana-server`.
 
