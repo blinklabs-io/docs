@@ -213,6 +213,25 @@ DMQ の起動時に、これら 6 つのピア設定を検証します。`dmq.n2
 | 過去ブロックの検証 | `validateHistorical` | `--validate-historical` | `CARDANO_VALIDATE_HISTORICAL` | `false` にしても、信頼済みリプレイまたは Mithril 認証済み履歴以外のピア由来の過去ブロックでは、ブロックエンベロープと運用証明書カウンターの検証を省略しません。完全な過去トランザクション検証だけを無効にします。 |
 | 台帳状態のインポート対応範囲 | — | — | — | 現在の台帳時代が `Conway` 以降の状態だけをインポートできます。`Shelley` から `Babbage` までの状態は `ErrPreConwaySnapshotUnsupported` を返し、状態を永続化する前に拒否します。 |
 
+<a id="immutabledb-compression"></a>
+
+### ImmutableDB チャンクの圧縮
+
+組み込みの `chunkfile` プロバイダーでは、完了した ImmutableDB チャンクの保存形式を `plugins.storage.immutable.config.compression` で指定します。この設定に対応するトップレベルの CLI フラグや環境変数はありません。
+
+```yaml
+plugins:
+  storage:
+    immutable:
+      provider: "chunkfile"
+      config:
+        compression: "mithril"
+```
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証・動作 |
+| --- | --- | --- | --- | --- |
+| ImmutableDB チャンクの圧縮 | `plugins.storage.immutable.config.compression` | — | — | `none`、または省略・空の値では、完了したチャンクをプレーンな `.chunk`、`.primary`、`.secondary` ファイルとして保持します。`mithril` では、完了した各チャンクを Mithril ImmutableDB アーカイブ形式の 1 つの zstd 圧縮 tar アーカイブとして保持します。既存のプレーンファイルとアーカイブは形式を維持し、どちらも読み取れます。保持した Mithril アーカイブは同期の再開時に再利用できます。`none` と `mithril` 以外の値は拒否します。S3 と GCS の ImmutableDB プロバイダーではこの設定を使用できません。 |
+
 <a id="genesis-bootstrap-corroboration"></a>
 
 ### Genesis ブートストラップの裏付け確認
