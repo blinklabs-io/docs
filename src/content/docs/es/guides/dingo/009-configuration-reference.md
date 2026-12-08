@@ -108,7 +108,7 @@ Dingo valida estos recursos antes de iniciar las instancias:
 
 Los ajustes propios del proceso permanecen en la raíz y no pueden variar entre entradas. Esta regla se aplica al modo de ejecución, el registro, los listeners de métricas y depuración, el perfilado y el tracing.
 
-Cuando existe `chains`, Dingo exige una invocación de servicio. Usa `dingo serve` para ejecutar todas las instancias configuradas. `dingo load`, `dingo sync`, las operaciones de `dingo mithril ...` y los comandos de mantenimiento `dingo database ...` no son válidos con una configuración `chains`. Una invocación de `dingo` sin subcomando solo se permite cuando el modo de ejecución efectivo es un modo de servicio.
+Cuando existe `chains`, Dingo exige una invocación de servicio. Usa `dingo serve` para ejecutar todas las instancias configuradas. `dingo load`, `dingo sync`, las operaciones de `dingo mithril ...` y los comandos de mantenimiento `dingo database ...` no son válidos con una configuración `chains`. Dingo solo permite una invocación de `dingo` sin subcomando cuando el modo de ejecución efectivo es un modo de servicio.
 
 ### Proveedor de consenso
 
@@ -341,7 +341,7 @@ Cuando `plugins.storage.metadata.provider` es `sqlite`, o se omite y Dingo utili
 
 ### Memoria del almacenamiento de metadatos SQLite
 
-Configura estos ajustes YAML anidados bajo `plugins.storage.metadata.config` para el proveedor `sqlite`. Todos los valores se expresan en `MiB`; no añaden una opción CLI ni una variable de entorno de nivel superior.
+Configura estos ajustes YAML anidados bajo `plugins.storage.metadata.config` para el proveedor `sqlite`. Todas las claves usan `MiB`; no añaden una opción CLI ni una variable de entorno de nivel superior.
 
 | Configuración | Clave YAML del proveedor | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
