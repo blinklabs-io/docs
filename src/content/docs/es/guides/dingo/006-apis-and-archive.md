@@ -5,7 +5,7 @@ description: Configura las API de aplicaciones de Dingo y el tráfico de archivo
 
 ## API de aplicaciones
 
-Las interfaces REST compatibles con Blockfrost, Mesh/Rosetta y Kupo de Dingo requieren `storageMode: api`. UTxO RPC y Ogmios pueden funcionar tanto con `storageMode: core` como con `storageMode: api`. Configura cada servicio bajo `plugins.api`; establece su puerto en `0` para desactivarlo.
+Las interfaces REST compatibles con Blockfrost, Mesh/Rosetta y Kupo de Dingo requieren `storageMode: api`. UTxO RPC y Ogmios pueden funcionar en `storageMode: core` o `storageMode: api`. Configura cada servicio bajo `plugins.api`; establece su puerto en `0` para desactivarlo.
 
 | Interfaz | Protocolo | Puerto predeterminado |
 | --- | --- | ---: |
