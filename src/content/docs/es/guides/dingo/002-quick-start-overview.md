@@ -132,6 +132,10 @@ plugins:
       provider: "builtin"
       config:
         port: 0
+    ogmios:
+      provider: "builtin"
+      config:
+        port: 0
 
 # Mempool
 # `plugins.mempool.config.capacity` permite establecer una capacidad explícita.
@@ -192,7 +196,7 @@ EOF
 
 📝 Bark calcula su ventana de seguridad cerca de la punta a partir del estado actual del ledger. No busques ni establezcas manualmente `barkSecurityWindow` en esta configuración.
 
-💡 Los servidores de API permanecen inactivos fuera de `storageMode: "api"`, y un puerto `0` desactiva esa API.
+💡 Blockfrost, Mesh y Kupo requieren `storageMode: "api"`; UTxO RPC y Ogmios pueden configurarse en `storageMode: "core"` o `storageMode: "api"`. El puerto `0` desactiva cada listener individual.
 
 ```yaml
 midnight:
