@@ -263,11 +263,12 @@ plugins:
         compression: "mithril"
 ```
 
-This YAML-only setting has no top-level CLI flag or environment variable.
+Configure this setting only in YAML; Dingo exposes no top-level CLI flag or
+environment variable for it.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
-| ImmutableDB chunk compression | `plugins.storage.immutable.config.compression` | — | — | `none` by default, or when the value is omitted or empty, keeps completed chunks as plain `.chunk`, `.primary`, and `.secondary` files. `mithril` keeps each completed chunk as a zstd-compressed tar archive in the Mithril immutable archive layout. Dingo reads existing plain files and archives, and synchronization can reuse retained Mithril archives when it resumes. This setting applies to the built-in `chunkfile` provider; S3 and GCS immutable providers do not support it. |
+| ImmutableDB chunk compression | `plugins.storage.immutable.config.compression` | — | — | When omitted or empty, the setting uses `none` and keeps completed chunks as plain `.chunk`, `.primary`, and `.secondary` files. `mithril` keeps each completed chunk as a zstd-compressed tar archive in the Mithril immutable archive layout. Dingo reads existing plain files and archives, and synchronization can reuse retained Mithril archives when it resumes. This setting applies to the built-in `chunkfile` provider; S3 and GCS immutable providers do not support it. |
 
 ### Historical validation and ledger-state imports
 
