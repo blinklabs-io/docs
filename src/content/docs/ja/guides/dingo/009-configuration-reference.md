@@ -353,7 +353,7 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 
 プロバイダーが生成する PostgreSQL 接続は、既定で `sslMode: verify-full` を使用し、サーバー証明書とホスト名を検証します。プロバイダーが生成する MySQL 接続は、`sslMode` が未設定でホストがループバック以外の場合、`tls=true` を使用します。`localhost`、`127.0.0.1`、`::1` は、このリモート TLS の自動既定値の対象外です。明示的な `dsn` がある場合はそれを優先し、プロバイダーが生成する既定値を適用しません。
 
-同梱の MySQL ドライバーの要件により、MySQL メタデータプロバイダーでは、MySQL 8.0 以降または MariaDB 10.11 以降のデータベースサーバーが必要です。
+同梱の MySQL ドライバーの要件により、MySQL メタデータプロバイダーには、MySQL 8.0 以降または MariaDB 10.11 以降のデータベースサーバーが必要です。
 
 MySQL のスナップショットと復元は、接続を機会的 TLS に弱めず、`tls=skip-verify` を拒否します。ライフサイクル操作で別の設定が必要な場合は、`tls=false`、`tls=true`、`tls=preferred` など、対応するモードを明示してください。
 
