@@ -149,7 +149,7 @@ sudo systemctl reload prometheus
 
 ## Datasource
 
-The metrics dashboards select their Prometheus datasource through the `$datasource` variable. It selects the datasource used by panels and compatible template-variable queries, starts with the Prometheus datasource marked as Grafana's default, and can be changed from the **Prometheus** dropdown. The Dingo menu preserves the selected datasource while navigating between dashboards.
+For the metrics dashboards, `$datasource` selects the Prometheus datasource used by every panel and compatible template-variable query. Grafana initializes it with the datasource marked as default, and the **Prometheus** dropdown can change it. The Dingo menu preserves the selected datasource while navigating between dashboards.
 
 ## Template variables
 
