@@ -19,8 +19,8 @@ and start a node. This page explains the main configuration choices. Read the
 `core` is the default storage mode and stores the data needed for consensus.
 `api` also indexes historical transaction details for query services. API
 Blockfrost, Mesh, and Kupo require `api` mode; UTxO RPC and Ogmios can run in
-`core` or `api` mode. Setting an individual provider port to `0` disables that listener. Storage
-mode does not enable block production.
+`core` or `api` mode. Set an individual provider port to `0` to disable that
+listener. Storage mode does not enable block production.
 Complete historical epoch output totals require `api` mode. `core` mode prunes
 spent outputs and cannot provide those totals.
 
