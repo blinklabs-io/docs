@@ -553,9 +553,9 @@ El proveedor Kupo opcional se configura bajo `plugins.api.kupo`. Utiliza `provid
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
-| Proveedor Ogmios | `plugins.api.ogmios.provider` | `--ogmios-provider` | `DINGO_PLUGINS_API_OGMIOS_PROVIDER` | `builtin` de forma predeterminada. Selecciona el proveedor Ogmios. |
-| Puerto de Ogmios | `plugins.api.ogmios.config.port` | — | `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` | `0` de forma predeterminada y desactiva el inicio. Un puerto distinto de cero activa el listener de Ogmios. Ogmios funciona con `storageMode: core` y `storageMode: api`. |
-| TLS de Ogmios | `plugins.api.ogmios.config.tls` | — | — | Ogmios utiliza la política TLS compartida de `api.tls`. Configura este bloque para sustituir la política compartida únicamente para Ogmios. |
+| Proveedor Ogmios | `plugins.api.ogmios.provider` | `--ogmios-provider` | `DINGO_PLUGINS_API_OGMIOS_PROVIDER` | Dingo utiliza `builtin` de forma predeterminada. Selecciona el proveedor Ogmios mediante esta configuración. |
+| Puerto de Ogmios | `plugins.api.ogmios.config.port` | — | `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` | `0` desactiva el inicio de forma predeterminada. Un puerto distinto de cero inicia el listener de Ogmios. Ogmios funciona con `storageMode: core` y `storageMode: api`. |
+| TLS de Ogmios | `plugins.api.ogmios.config.tls` | — | — | Dingo hereda la política TLS compartida de `api.tls`. Configura este bloque para sustituir la política compartida únicamente para Ogmios. |
 
 El ejemplo también contiene patrones de despliegue comentados para nodos relay, API/datos, productores, archivos, caducidad del historial y desarrollo. Revisa sus advertencias antes de activar ajustes que alteren el consenso, el forjado o la exposición a la red.
 
