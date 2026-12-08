@@ -5,10 +5,12 @@ description: Configure Dingo APIs for applications and Bark for Dingo archive tr
 
 ## Application APIs
 
-Dingo's Blockfrost-compatible REST, Mesh/Rosetta REST, UTxO RPC, and
-Kupo-compatible REST interfaces serve application clients. They require
-`storageMode: api`, which stores historical transaction data for queries.
-Configure each listener under `plugins.api`; set its port to `0` to disable it.
+Dingo's Blockfrost-compatible REST, Mesh/Rosetta REST, UTxO RPC,
+Kupo-compatible REST, and Ogmios interfaces serve application clients.
+Blockfrost, Mesh, and Kupo require `storageMode: api`, which stores historical
+transaction data for queries. UTxO RPC and Ogmios can run in either `core` or
+`api` storage mode. Configure each listener under `plugins.api`; set its port
+to `0` to disable it.
 
 | Interface | Protocol | Default port |
 | --- | --- | ---: |
@@ -16,6 +18,7 @@ Configure each listener under `plugins.api`; set its port to `0` to disable it.
 | Mesh (Rosetta) | HTTP/REST | `8080` |
 | UTxO RPC | Connect/gRPC and HTTP | `9090` |
 | Kupo-compatible API | HTTP/REST | Default `port: 0` (disabled); built-in provider example: `1442` |
+| Ogmios | HTTP and WebSocket JSON-RPC | `0` (disabled) |
 
 Kupo uses the built-in provider. Enable it with `storageMode: api` and a
 nonzero provider port. For example:
@@ -36,7 +39,13 @@ corresponding environment variable is
 `DINGO_PLUGINS_API_KUPO_CONFIG_PORT`. The provider follows the node's normal
 start and stop lifecycle.
 
-For example, enable the built-in Blockfrost and UTxO RPC providers in
+The `--ogmios-provider=builtin` option selects the built-in provider from the
+command line. The YAML port key is `plugins.api.ogmios.config.port`; the
+corresponding environment variable is
+`DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT`. The provider follows the node's normal
+start and stop lifecycle.
+
+For example, enable the built-in Blockfrost, UTxO RPC, and Ogmios providers in
 `dingo.yaml`:
 
 ```yaml
@@ -57,6 +66,10 @@ plugins:
       config:
         port: 9090
         host: "127.0.0.1"
+    ogmios:
+      provider: builtin
+      config:
+        port: 1337
 ```
 
 ### Blockfrost mutation requests
