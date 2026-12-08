@@ -155,7 +155,7 @@ sudo systemctl reload prometheus
 
 ## テンプレート変数
 
-すべてのダッシュボードは、Dingo インスタンスを自動検出する 2 つの変数を含みます。
+すべてのダッシュボードは、データソースの選択と Dingo インスタンスの自動検出に使用する 3 つの変数を含みます。
 
 | 変数 | クエリ | 用途 |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ sudo systemctl reload prometheus
 
 パネルクエリのセレクターはすべて `{network="$network", instance=~"$instance"}` です。
 
-**Resource Usage** は 3 つ目の変数を追加します。
+**Resource Usage** には `$node_instance` 変数もあります。
 
 | 変数 | クエリ | 用途 |
 | --- | --- | --- |
