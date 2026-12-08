@@ -301,6 +301,7 @@ Musashi では、Cardano ノード設定の `ConsensusMode: PraosMode` が Genes
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
 | ホスト | `plugins.api.utxorpc.config.host` | — | — | 既定値は `127.0.0.1` です。リモートアクセスには、ホストを明示的に設定する必要があります。 |
+| datum インデックス | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false`（無効）。専用の CLI フラグはありません。core モードで有効にすると、`ReadData` 用の datum 専用インデックスとバックフィルを作成します。バックフィルが完了するまで `ReadData` は利用できません。無効のままにすると、datum の読み取りにライブ UTxO セットを使用します。組み込み UTxO RPC は core モードでトランザクション履歴のバックフィルも常に選択し、完了するまで `ReadTx` は利用できません。API モードでは、この設定に関係なく完全な IndexerDB を読み取ります。 |
 
 <a id="blockfrost-provider"></a>
 
