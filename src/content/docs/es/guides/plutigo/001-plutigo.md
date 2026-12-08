@@ -11,4 +11,4 @@ Este paquete tiene como objetivo admitir únicamente Untyped Plutus Core, ya que
 
 Los cargos recurrentes de pasos de máquina pueden ser cero, pero los cargos negativos, incluidos los cargos iniciales, siguen siendo inválidos.
 
-`Machine.Run` no se puede cancelar porque utiliza `context.Background()`. Al evaluar términos que podrían no terminar con cargos recurrentes de pasos de máquina en cero, las llamadas deben utilizar `Machine.RunContext` con un contexto cancelable controlado por quien realiza la llamada para limitar la ejecución.
+`Machine.Run` utiliza `context.Background()`, por lo que las llamadas al método no pueden cancelar la ejecución. Al evaluar términos que podrían no terminar con cargos recurrentes de pasos de máquina en cero, las llamadas deben utilizar `Machine.RunContext` con un contexto cancelable controlado por quien realiza la llamada para limitar la ejecución.
