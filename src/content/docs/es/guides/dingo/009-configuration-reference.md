@@ -257,7 +257,7 @@ Configura explícitamente el host cuando el proveedor deba aceptar conexiones UT
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` de forma predeterminada. El acceso remoto o desde fuera de loopback requiere un host explícito. |
-| Índice de datums | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false`, desactivado. En modo core, `true` crea el índice y ejecuta el backfill de datums que utiliza `ReadData`; `ReadData` no responde hasta que termina el backfill. Con `false`, el proveedor lee los datums del conjunto UTxO vivo y no abre una base de datos de perfil. En modo API, el proveedor lee siempre el `IndexerDB` completo. El proveedor UTxO RPC integrado selecciona siempre el backfill del historial de transacciones en modo core; `ReadTx` no responde hasta que termina. No existe una opción CLI dedicada. |
+| Índice de datums | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false`, desactivado. En modo core, `true` crea el índice de datums y su backfill para `ReadData`; `ReadData` permanece no disponible hasta que termina el backfill. Con `false`, el proveedor lee los datums desde el conjunto UTxO vivo y no abre una base de datos de perfil. En modo API, `ReadData` utiliza siempre el `IndexerDB` completo. El proveedor UTxO RPC integrado selecciona siempre el backfill del historial de transacciones en modo core; `ReadTx` permanece no disponible hasta que termina. No existe una opción CLI dedicada. |
 
 ### Proveedor Blockfrost
 
