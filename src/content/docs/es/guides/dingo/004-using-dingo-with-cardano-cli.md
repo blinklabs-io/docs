@@ -52,7 +52,7 @@ Consulta la punta de Preview a través del nodo Dingo:
 
 Consulta el estado de gobernanza actual del nodo a través del socket de nodo a cliente de Dingo:
 
-```sh
+```
 ./cardano-cli query gov-state \
   --testnet-magic 2 \
   --socket-path dingo.socket
