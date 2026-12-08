@@ -15,7 +15,7 @@ Dingo は、アプリケーションクライアント向けに Blockfrost 互�
 | Mesh (Rosetta) | HTTP/REST | `8080` |
 | UTxO RPC | Connect/gRPC and HTTP | `9090` |
 | Kupo 互換 API | HTTP/REST | 既定値は `port: 0`（無効）、組み込みプロバイダーの例は `1442` |
-| Ogmios | HTTP and WebSocket JSON-RPC | `0`（無効） |
+| Ogmios | HTTP and WebSocket JSON-RPC | `0`（既定値、無効） |
 
 Kupo は組み込みプロバイダーを使用します。`storageMode: api` と 0 以外のプロバイダーポートを設定して有効にします。次に例を示します。
 
