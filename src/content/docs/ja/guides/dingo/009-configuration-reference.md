@@ -230,7 +230,7 @@ plugins:
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証・動作 |
 | --- | --- | --- | --- | --- |
-| ImmutableDB チャンクの圧縮 | `plugins.storage.immutable.config.compression` | — | — | `none`、省略、または空の値では、完了したチャンクをプレーンな `.chunk`、`.primary`、`.secondary` ファイルとして保持します。`mithril` では、完了した各チャンクを Mithril ImmutableDB アーカイブ形式の 1 つの zstd 圧縮 tar アーカイブとして保持します。既存のプレーンファイルとアーカイブは形式を維持し、どちらも読み取れます。保持した Mithril アーカイブは同期の再開時に再利用できます。`none` と `mithril` 以外の値は拒否します。S3 と GCS の ImmutableDB プロバイダーではこの設定を使用できません。 |
+| ImmutableDB チャンクの圧縮 | `plugins.storage.immutable.config.compression` | — | — | `none`、省略、または空の値では、完了したチャンクをプレーンな `.chunk`、`.primary`、`.secondary` ファイルとして保持します。`mithril` では、完了した各チャンクを Mithril ImmutableDB アーカイブ形式の 1 つの zstd 圧縮 tar アーカイブとして保持します。Dingo は既存のプレーンファイルとアーカイブをそれぞれの形式のまま読み取ります。保持した Mithril アーカイブは同期の再開時に再利用できます。`none` と `mithril` 以外の値は拒否します。S3 と GCS の ImmutableDB プロバイダーではこの設定を使用できません。 |
 
 <a id="genesis-bootstrap-corroboration"></a>
 
