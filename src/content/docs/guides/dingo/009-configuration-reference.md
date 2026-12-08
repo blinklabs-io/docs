@@ -397,7 +397,7 @@ case.
 
 ### SQL metadata TLS
 
-The MySQL metadata provider requires a MySQL server running version 8.0 or
+Dingo's MySQL metadata provider requires a MySQL server running version 8.0 or
 newer or a MariaDB server running version 10.11 or newer.
 
 Provider-generated PostgreSQL connections use `sslMode: verify-full` by
