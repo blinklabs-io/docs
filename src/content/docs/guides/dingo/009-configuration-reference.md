@@ -1,6 +1,6 @@
 ---
-title: Dingo v0.94.2 Configuration Reference
-description: Complete, release-specific Dingo v0.94.2 configuration reference and example.
+title: Dingo v0.95.0 Configuration Reference
+description: Complete, release-specific Dingo v0.95.0 configuration reference and example.
 ---
 
 This page covers the configuration shipped with Dingo v0.94.2. The complete
