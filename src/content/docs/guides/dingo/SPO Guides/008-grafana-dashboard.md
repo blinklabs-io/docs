@@ -175,7 +175,7 @@ Set `$node_instance` to the hostname/port reported by your node_exporter scrape 
 
 ## Navigation
 
-The **Dingo** menu in the top bar lists dashboards tagged `dingo`. It preserves the selected time range and compatible template variables, including `$datasource`, while navigating between dashboards.
+The **Dingo** menu in the top bar lists all dashboards tagged `dingo` and preserves the selected time range and compatible template variables, including `$datasource`, during navigation.
 
 ## Dormant metrics
 
