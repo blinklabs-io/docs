@@ -196,7 +196,7 @@ EOF
 
 📝 Bark calcula su ventana de seguridad cerca de la punta a partir del estado actual del ledger. No busques ni establezcas manualmente `barkSecurityWindow` en esta configuración.
 
-💡 Blockfrost, Mesh y Kupo requieren `storageMode: "api"`; UTxO RPC y Ogmios pueden configurarse con `storageMode: "core"` o `storageMode: "api"`. El puerto `0` desactiva el listener correspondiente.
+💡 Blockfrost, Mesh y Kupo solo funcionan con `storageMode: "api"`; UTxO RPC y Ogmios pueden configurarse con `storageMode: "core"` o `storageMode: "api"`. El puerto `0` desactiva el listener de cada proveedor.
 
 ```yaml
 midnight:
