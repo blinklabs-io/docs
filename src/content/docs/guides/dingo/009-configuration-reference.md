@@ -397,6 +397,9 @@ case.
 
 ### SQL metadata TLS
 
+The MySQL metadata provider requires a MySQL server version 8.0 or newer or a
+MariaDB server version 10.11 or newer.
+
 Provider-generated PostgreSQL connections use `sslMode: verify-full` by
 default, which verifies the server certificate and hostname. Provider-generated
 MySQL connections use `tls=true` when `sslMode` is unset and the host is not a
