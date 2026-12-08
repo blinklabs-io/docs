@@ -77,13 +77,13 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 | ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作を設定します。 |
 | アーカイブとデータベースのライフサイクル | `bark*`, `historyExpiry`, `databaseLifecycle` | アーカイブデータの配信や取得、ローカル履歴の期限切れ、スナップショットの管理を設定します。 |
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
-| 名前付きチェーン | `chains` | 名前付きチェーンの設定には専用フラグを使用しません。 | — | ルート設定をテンプレートとして、複数のチェーンを 1 プロセスで実行します。 |
+| 名前付きチェーン | `chains` | ルート設定をテンプレートとして、複数のチェーンを 1 プロセスで実行します。専用フラグはありません。 |
 
 <a id="named-chains"></a>
 
 ### 名前付きチェーン
 
-トップレベルの `chains` は、空ではない YAML マッピングです。各エントリーもマッピングでなければなりません。名前は小文字の英字または数字で始まり、小文字の英字、数字、ハイフン、アンダースコアだけを使用します。`chains` は専用の CLI フラグや環境変数ではなく、YAML で設定します。
+トップレベルの `chains` は、空ではない YAML マッピングです。Dingo は各エントリーにマッピング以外の値を指定すると設定を拒否します。名前は小文字の英字または数字で始まり、小文字の英字、数字、ハイフン、アンダースコアだけを使用します。`chains` は専用の CLI フラグや環境変数ではなく、YAML で設定します。
 
 ルート設定はすべての名前付きチェーンのテンプレートになります。各エントリーは変更する設定だけを上書きし、それ以外の設定をルートから引き継ぎます。次の例では、各チェーンがネットワーク、データベースパス、ソケットパス、リスナーと UTxO RPC API のポートを上書きします。
 
@@ -124,7 +124,7 @@ Dingo は名前付きチェーンの設定を検証するとき、次の重複�
 - 使用中のスナップショットクラウド保存先。
 - 同じネットワークで使用するブロックプロデューサー識別子。
 
-名前付きチェーンは、`dingo serve` などのサービング実行で起動します。`dingo load`、`dingo sync`、`dingo mithril ...`、`dingo database ...` は、名前付きチェーン設定を使用できません。裸の `dingo` も、実効 `runMode` がサービングモードの場合に限り使用できます。
+サービング実行では Dingo が名前付きチェーンを起動します。`dingo load`、`dingo sync`、`dingo mithril ...`、`dingo database ...` は、名前付きチェーン設定を使用できません。裸の `dingo` も、実効 `runMode` がサービングモードの場合に限り使用できます。
 
 ### リスナーと診断
 
@@ -416,7 +416,7 @@ plugins:
         mmapSizeMb: 1024
 ```
 
-SQLite の IndexerDB はこの設定を引き継ぎ、API モードとして扱います。`writeCacheSizeMb`、`readCacheSizeMb`、`mmapSizeMb` の各値が `1,048,576 MiB` を超える場合、Dingo は起動時に設定を拒否します。ルートの `databasePath` には、上記の設定とは別に、引き続き空でない値が必要です。
+SQLite の IndexerDB はこの設定を引き継ぎ、API モードとして扱います。`writeCacheSizeMb`、`readCacheSizeMb`、`mmapSizeMb` の各値が `1,048,576 MiB` を超える場合、Dingo は起動時に設定を拒否します。
 
 <a id="sql-metadata-tls"></a>
 
