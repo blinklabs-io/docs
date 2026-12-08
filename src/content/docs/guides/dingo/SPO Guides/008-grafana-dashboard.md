@@ -153,7 +153,7 @@ For the metrics dashboards, `$datasource` selects the Prometheus datasource used
 
 ## Template variables
 
-Metrics dashboards use `$datasource` and two template variables that auto-discover dingo instances:
+Metrics dashboards use `$datasource` plus two template variables that auto-discover dingo instances:
 
 | Variable | Query | Purpose |
 |----------|-------|---------|
