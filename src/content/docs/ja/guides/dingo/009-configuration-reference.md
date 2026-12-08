@@ -492,7 +492,7 @@ Unix では、ファイルは現在のユーザーの所有で、グループや
 
 ### データベーススナップショットのクラウド保存先
 
-`databaseLifecycle.snapshotCloudDestination` は、ローカル保存先に加えてスナップショットをミラーする URI です。オフラインの `dingo database snapshot` と `dingo database restore` は、この設定で指定したクラウド保存先を使用します。
+`databaseLifecycle.snapshotCloudDestination` は、ローカル保存先に加えてスナップショットをミラーする URI です。オフラインの `dingo database snapshot` と `dingo database restore` は、使用するクラウド URI のスキームに対応するプロバイダーを解決します。
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証・動作 |
 | --- | --- | --- | --- | --- |
@@ -506,7 +506,7 @@ Unix では、ファイルは現在のユーザーの所有で、グループや
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 動作 |
 | --- | --- | --- | --- | --- |
-| 外部バックアッププロバイダー | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | 外部スナップショットプロバイダーを選択します。 |
+| 外部バックアッププロバイダー | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | 外部スナップショットプロバイダーを選択し、対応するクラウド URI スキームを使用します。 |
 
 <a id="bark-remote-lifecycle-service"></a>
 
