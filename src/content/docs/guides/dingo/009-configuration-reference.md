@@ -337,7 +337,7 @@ destination URI scheme to the selected provider.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
-| External backup provider | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | Empty by default. Selects the external snapshot backup provider and the destination URI scheme it handles. The offline `dingo database snapshot` and `dingo database restore` commands resolve this provider when a cloud URI uses the selected scheme. |
+| External backup provider | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | Empty by default. Selects the external snapshot backup provider and the destination URI scheme it handles. |
 
 Place provider-specific fields under `plugins.storage.backup.config`. Dingo
 does not define a common set of fields for external providers.
