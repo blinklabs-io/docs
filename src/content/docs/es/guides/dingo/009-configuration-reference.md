@@ -180,7 +180,7 @@ plugins:
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
-| Compresión de fragmentos ImmutableDB | `plugins.storage.immutable.config.compression` | — | — | Configuración exclusiva de YAML; no existe una opción CLI ni una variable de entorno de nivel superior. `none`, o una clave omitida o vacía, conserva los fragmentos completados como archivos planos. `mithril` conserva cada fragmento completado como un archivo tar comprimido con zstd en el diseño de archivo de ImmutableDB de Mithril. Los fragmentos planos y los archivos archivados existentes siguen siendo legibles, y los archivos Mithril conservados pueden reutilizarse al reanudar una sincronización. Este ajuste solo funciona con el proveedor integrado `chunkfile`; los proveedores S3 y GCS no lo admiten. |
+| Compresión de fragmentos ImmutableDB | `plugins.storage.immutable.config.compression` | — | — | Configuración exclusiva de YAML; no existe una opción CLI ni una variable de entorno de nivel superior. `none`, o una clave omitida o vacía, conserva los fragmentos completados como archivos planos. `mithril` conserva cada fragmento completado como un archivo tar comprimido con zstd en el formato de archivo de ImmutableDB de Mithril. Dingo puede leer los fragmentos planos y los archivos archivados existentes, y reutiliza los archivos Mithril conservados al reanudar una sincronización. Este ajuste solo funciona con el proveedor integrado `chunkfile`; los proveedores S3 y GCS no lo admiten. |
 
 ### Corroboración de arranque Genesis
 
