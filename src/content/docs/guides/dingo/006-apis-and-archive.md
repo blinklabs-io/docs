@@ -39,8 +39,8 @@ corresponding environment variable is
 `DINGO_PLUGINS_API_KUPO_CONFIG_PORT`. The provider follows the node's normal
 start and stop lifecycle.
 
-Select the built-in provider with `--ogmios-provider=builtin`. The YAML port key is `plugins.api.ogmios.config.port`; the
-corresponding environment variable is
+Select the built-in provider with `--ogmios-provider=builtin`. The YAML port
+key is `plugins.api.ogmios.config.port`; the corresponding environment variable
 `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT`. The provider follows the node's normal
 start and stop lifecycle.
 
