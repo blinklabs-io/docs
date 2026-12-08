@@ -199,7 +199,7 @@ EOF
 
 > `databaseLifecycle.snapshotRetention` は、最新の自動スナップショットだけを維持するために設定します。`databaseLifecycle.snapshotCloudDestination` は、`plugins.storage.backup.provider`（CLI: `--backup-provider`、環境変数: `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER`）で選択した外部バックアッププロバイダーが提供する URI スキームを使用して、各スナップショットをミラーリングします。URI のスキームは選択したプロバイダーと一致させてください。組み込みの S3 または GCS 宛先を使用するには、`dingo_extra_plugins` ビルドが必要です。このミラーの宛先は、プライマリブロブプロバイダーとは別です。
 
-> `databaseLifecycle.snapshotCloudDestination` を設定した場合、Dingo は未署名の従来のスナップショットを拒否し、自動的な署名やミラーリングを行いません。クラウド URI へのミラーリングやクラウド URI からの復元など、リモートスナップショット操作には `databaseLifecycle.snapshotTrustKeyFile` が必要です。
+> `databaseLifecycle.snapshotCloudDestination` を設定した場合、Dingo は未署名の従来のスナップショットを拒否し、自動的な署名やミラーリングを行いません。
 
 > `dingo database snapshot`、`dingo database restore <snapshot-uri>`、`dingo database truncate --slot <slot>`、`--hash <hash>`、または`--block-number <n>`をオフラインデータディレクトリに使用します。実行中の Dingo が開いているデータディレクトリには使用しないでください。`restore` は、`snapshotCloudDestination` で使用する同じクラウド URI も受け入れます。外部宛先を解決するには、`plugins.storage.backup.provider` を設定するか、`--backup-provider` を指定してください。URI のスキームは選択したプロバイダーと一致させ、リモート操作には `databaseLifecycle.snapshotTrustKeyFile` を設定します。
 
