@@ -426,13 +426,13 @@ Las restauraciones locales sin una clave de confianza requieren un directorio de
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
 | --- | --- | --- | --- | --- |
-| Destino de nube de las instantáneas | `databaseLifecycle.snapshotCloudDestination` | `--db-snapshot-cloud-destination` | `DINGO_DB_LIFECYCLE_SNAPSHOT_CLOUD_DESTINATION` | Vacío de forma predeterminada. Introduce una URI con esquema y host. Dingo requiere `databaseLifecycle.snapshotTrustKeyFile` para las operaciones remotas. El esquema de una URI atendida por un proveedor externo debe coincidir con `plugins.storage.backup.provider`; los esquemas integrados `s3` y `gcs` siguen requiriendo una compilación con `dingo_extra_plugins`. Las operaciones `dingo database snapshot` y `dingo database restore` utilizan el proveedor seleccionado cuando la URI coincide con su esquema. |
+| Destino de nube de las instantáneas | `databaseLifecycle.snapshotCloudDestination` | `--db-snapshot-cloud-destination` | `DINGO_DB_LIFECYCLE_SNAPSHOT_CLOUD_DESTINATION` | Vacío de forma predeterminada. Introduce una URI con esquema y host. Dingo requiere `databaseLifecycle.snapshotTrustKeyFile` para las operaciones remotas. Dingo acepta una URI externa cuando su esquema coincide con `plugins.storage.backup.provider`; los esquemas integrados `s3` y `gcs` siguen requiriendo una compilación con `dingo_extra_plugins`. Las operaciones `dingo database snapshot` y `dingo database restore` utilizan el proveedor seleccionado cuando la URI coincide con su esquema. |
 
 ### Proveedor de copias de seguridad externas
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
-| Proveedor externo de copias de seguridad | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | Sin configurar de forma predeterminada. Selecciona el proveedor externo y el esquema de URI que atiende para `databaseLifecycle.snapshotCloudDestination`. El mapa `plugins.storage.backup.config` contiene la configuración específica del proveedor seleccionado. |
+| Proveedor externo de copias de seguridad | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | Sin configurar de forma predeterminada. Selecciona el proveedor externo que atiende el esquema de URI de `databaseLifecycle.snapshotCloudDestination`. Configura las opciones específicas del proveedor seleccionado en el mapa `plugins.storage.backup.config`. |
 
 ### Servicio remoto de ciclo de vida de Bark
 
