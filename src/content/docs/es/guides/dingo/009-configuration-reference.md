@@ -51,12 +51,64 @@ Dingo rechaza los datos del formato envolvente si falta `Version` o `Configurati
 | Servicios y diagnósticos | `bindAddr`, `privateBindAddr`, `relayPort`, `privatePort`, `metricsBindAddr`, `metricsAuthToken`, `metricsPort`, `healthPort`, `debugPort`, `debugBindAddr`, `trustedNtCIdleTimeout`, `debugMutexProfileFraction`, `debugBlockProfileRate`, `tracing`, `tracingEndpoint`, `tracingServiceName`, `tracingSampleRatio`, `tracingAlwaysSamplePools`, `localStateQueryViewMaxLifetime` | Configura los servicios públicos y privados, métricas, sondas de estado, perfiles, trazas y duración de instantáneas LocalStateQuery. |
 | Registro y TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | Selecciona la salida de registros y protege los servicios compatibles de API o Bark. |
 | Almacenamiento y API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Elige el historial almacenado, proveedores de almacenamiento, orden de transacciones y API de aplicaciones. |
+| Instancias de cadenas con nombre | `chains` | Permite ejecutar varias instancias de cadena en un mismo proceso mediante configuración YAML. |
 | Consenso y selección de plugins | `plugins.consensus` | Seleccione el proveedor de consenso utilizado por el nodo. |
 | Arranque y sincronización | `mithril`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configura el arranque desde instantáneas o génesis, la sincronización y la validación histórica. |
 | Gestión de los pares | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | Establece objetivos de pares, cuotas de origen y políticas de pares entrantes. |
 | Producción de bloques y reglas del ledger | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configura claves de forjado, umbrales de seguridad y comportamientos opcionales del ledger. |
 | Archivo y ciclo de vida de bases de datos | `bark*`, `historyExpiry`, `databaseLifecycle` | Sirve o consume datos de archivo, hace caducar el historial local y gestiona instantáneas. |
 | Índices opcionales y diagnósticos | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configura índices opcionales, actualizaciones autenticadas del registro, diagnósticos de paridad, caché y validación de inicio. |
+
+### Instancias de cadenas con nombre
+
+Configura `chains` como un mapa YAML no vacío. Cada entrada debe ser otro mapa y hereda la configuración raíz como plantilla; la entrada solo sustituye los ajustes que cambia. Los nombres deben comenzar por una letra minúscula o un dígito y solo pueden contener letras minúsculas, dígitos, guiones y guiones bajos. `chains` no tiene una opción CLI dedicada.
+
+```yaml
+network: preview
+databasePath: ".dingo"
+socketPath: "dingo.socket"
+relayPort: 3001
+healthPort: 12799
+plugins:
+  api:
+    utxorpc:
+      config:
+        port: 9090
+
+chains:
+  preview-a:
+    network: preview
+    databasePath: ".dingo-preview-a"
+    socketPath: "dingo-preview-a.socket"
+    relayPort: 3001
+    healthPort: 12799
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9090
+  mainnet-a:
+    network: mainnet
+    databasePath: ".dingo-mainnet-a"
+    socketPath: "dingo-mainnet-a.socket"
+    relayPort: 3011
+    healthPort: 12809
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9091
+```
+
+Dingo valida estos recursos antes de iniciar las instancias:
+
+- Utiliza rutas locales de almacenamiento y sockets distintas y no solapadas.
+- Evita conflictos entre direcciones y puertos de escucha, incluidos los listeners de API.
+- No compartas un destino de metadatos, un destino remoto de blob solapado, un destino de nube de instantáneas activo ni una identidad de productor de bloques en la misma red.
+
+Los ajustes propios del proceso permanecen en la raíz y no pueden variar entre entradas. Esta regla se aplica al modo de ejecución, el registro, los listeners de métricas y depuración, el perfilado y el tracing.
+
+Cuando existe `chains`, Dingo exige una invocación de servicio. Usa `dingo serve` para ejecutar todas las instancias configuradas. `dingo load`, `dingo sync`, las operaciones de `dingo mithril ...` y los comandos de mantenimiento `dingo database ...` no son válidos con una configuración `chains`. Una invocación de `dingo` sin subcomando solo se permite cuando el modo de ejecución efectivo es un modo de servicio.
 
 ### Proveedor de consenso
 
@@ -286,6 +338,29 @@ Los ajustes de `mithril.server` controlan `dingo mithril snapshot create` y `din
 ### Validación del almacenamiento de metadatos SQLite
 
 Cuando `plugins.storage.metadata.provider` es `sqlite`, o se omite y Dingo utiliza `sqlite` de forma predeterminada, la raíz `databasePath` no puede estar vacía. Dingo rechaza el inicio si está vacía en cualquiera de esos casos.
+
+### Memoria del almacenamiento de metadatos SQLite
+
+Configura estos ajustes YAML anidados bajo `plugins.storage.metadata.config` para el proveedor `sqlite`. Todos los valores se expresan en `MiB`; no añaden una opción CLI ni una variable de entorno de nivel superior.
+
+| Configuración | Clave YAML del proveedor | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Caché de escritura | `plugins.storage.metadata.config.writeCacheSizeMb` | — | — | `128` en los modos que no son API y `256` en modo API. Controla la caché de páginas de la conexión de escritura. Cero u omisión selecciona el valor predeterminado del modo de almacenamiento; un valor positivo lo sustituye. |
+| Caché de lectura | `plugins.storage.metadata.config.readCacheSizeMb` | — | — | `32`. Controla la caché de páginas de cada conexión de lectura. Cero u omisión selecciona el valor predeterminado; un valor positivo lo sustituye. |
+| Mapa de memoria | `plugins.storage.metadata.config.mmapSizeMb` | — | — | `256` en los modos que no son API y `1024` en modo API. Controla el tamaño del mapa de memoria usado por las conexiones. Cero u omisión selecciona el valor predeterminado del modo de almacenamiento; un valor positivo lo sustituye. |
+
+```yaml
+plugins:
+  storage:
+    metadata:
+      provider: sqlite
+      config:
+        writeCacheSizeMb: 256
+        readCacheSizeMb: 32
+        mmapSizeMb: 1024
+```
+
+Un `IndexerDB` de SQLite hereda estos ajustes y utiliza los valores predeterminados del modo API. Dingo rechaza cualquiera de los tres campos cuando supera `1.048.576` MiB al abrir el almacén.
 
 ### TLS de los metadatos SQL
 
