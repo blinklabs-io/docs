@@ -248,7 +248,7 @@ EOF
 
 > 📝 Bark now derives its near tip safety window from the current ledger state. Do not look for or set a manual `barkSecurityWindow` value in this configuration.
 
-> 💡 Blockfrost, Mesh, and Kupo require `storageMode: "api"`. Configure UTxO RPC and Ogmios in either `core` or `api` storage mode. Set a provider's port to `0` to disable its listener.
+> 💡 Blockfrost, Mesh, and Kupo require `storageMode: "api"`. Configure UTxO RPC and Ogmios in either `core` or `api` storage mode. Set each provider's port to `0` to disable that listener.
 
 ```yaml
 midnight:
