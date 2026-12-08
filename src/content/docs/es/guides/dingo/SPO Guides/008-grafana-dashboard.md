@@ -153,7 +153,6 @@ Todos los paneles de métricas incluyen estas variables, que descubren automáti
 
 | Variable | Consulta | Finalidad |
 | --- | --- | --- |
-| `$datasource` | Fuentes de datos Prometheus | Selecciona la fuente de datos Prometheus que utilizan los paneles y las consultas de variables compatibles. Comienza con la fuente predeterminada de Grafana. |
 | `$datasource` | Fuentes de datos Prometheus | Permite seleccionar la fuente de datos Prometheus que utilizan los paneles y las consultas de variables compatibles. Comienza con la fuente predeterminada de Grafana. |
 | `$network` | `label_values(dingo_build_info, network)` | Selecciona la red Cardano: `preview`, `preprod` o `mainnet`. |
 | `$instance` | `label_values(dingo_build_info{network="$network"}, instance)` | Selecciona una o varias instancias Dingo. La opción predeterminada es «All». |
@@ -215,7 +214,6 @@ https://github.com/blinklabs-io/dingo/tree/main/docs/dashboards
 
 **Los paneles muestran «No data».** Comprueba en **Status → Targets** de Prometheus que el trabajo `dingo` esté activo. Verifica también las variables `$network` y `$instance` de la parte superior del panel.
 
-**No se encuentra la fuente de datos.** Con varias fuentes Prometheus, los paneles comienzan con la predeterminada. Selecciona la correcta en el desplegable **Prometheus** (`$datasource`) de la parte superior del panel o márcala como predeterminada en **Connections → Data sources**.
 **No se encuentra la fuente de datos.** Con varias fuentes Prometheus, Grafana inicia los paneles con la predeterminada. Grafana permite elegir la correcta en el desplegable **Prometheus** (`$datasource`) de la parte superior del panel o marcarla como predeterminada en **Connections → Data sources**.
 
 **Los paneles no aparecen tras el aprovisionamiento.** Comprueba que `/etc/grafana/provisioning/dashboards/dingo.yaml` indique la ruta correcta. Grafana vuelve a cargar los paneles aprovisionados cada 30 segundos. Si no aparecen después de un minuto, busca errores en sus registros con `journalctl -u grafana-server`.
