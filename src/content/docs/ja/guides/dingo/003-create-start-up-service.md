@@ -239,7 +239,7 @@ midnight:
   authTokenAssetName: ""
 ```
 
-> Dingoは、Blockfrost、Kupo、およびMeshリスナーをAPIストレージモードでのみ開始します。OgmiosとUTxO RPCは、コアストレージモードまたはAPIストレージモードで開始できます。Ogmiosのポートは既定で`0`（無効）です。有効にする場合は、`plugins.api.ogmios.config.port`に`0`以外のポートを設定してください。Midnight `gRPC`サービングには、`API`ストレージモード、`midnight.serverEnabled: true`、およびnonzero `midnight.port`が必要です。そのAPIを無効にするには、`0`にリスナーポートを設定してください。
+> Dingoは、Blockfrost、Kupo、およびMeshリスナーをAPIストレージモードでのみ開始します。OgmiosリスナーとUTxO RPCリスナーは、コアストレージモードまたはAPIストレージモードで開始できます。Ogmiosのポートは既定で`0`（無効）です。有効にする場合は、`plugins.api.ogmios.config.port`に`0`以外のポートを設定してください。Midnight `gRPC`サービングには、`API`ストレージモード、`midnight.serverEnabled: true`、およびnonzero `midnight.port`が必要です。そのAPIを無効にするには、`0`にリスナーポートを設定してください。
 
 > リリース `midnight.serverEnabled` は、Midnight `gRPC`サーバーを明示的に制御し、偽りのときにオフに保ちます。 `midnight.enabled` は、別々にインデックスを管理します。サーバーは、インデックスを実行せずに一晩中行を持続させることができます。 `midnight.reflectionEnabled` は `midnight.serverEnabled` が必要です。
 
