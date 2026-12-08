@@ -75,7 +75,7 @@ sudo systemctl reload prometheus
 
 ### 3. Prometheus データソースの追加
 
-Grafana には、既定として設定された Prometheus データソースが必要です。既存のデータソースが既定の場合のみ、この手順を省略できます。そうでなければ、次の設定を追加するか、**Connections → Data sources** で既存のものの **Default** を有効にします。
+Grafana には、初期選択に使う Prometheus データソースを既定として設定します。既存のデータソースが既定の場合のみ、この手順を省略できます。そうでなければ、次の設定を追加するか、**Connections → Data sources** で既存のものの **Default** を有効にします。
 
 ```bash
 sudo tee /etc/grafana/provisioning/datasources/prometheus.yaml >/dev/null <<'EOF'
@@ -91,6 +91,8 @@ sudo systemctl restart grafana-server
 ```
 
 Prometheus が別のホストまたはポートで動く場合は `url` を変更します。
+
+この既定の設定は、ダッシュボードの `$datasource` の初期選択に使用されます。別の Prometheus データソースの選択方法は[データソース](#datasource)を参照してください。
 
 ### 4. ダッシュボードの取り込み
 
@@ -149,7 +151,7 @@ sudo systemctl reload prometheus
 
 ## データソース
 
-すべてのダッシュボードは UID `default` で Prometheus データソースを参照します。これは、既定として設定されたデータソースを指す Grafana の組み込み別名です。Prometheus が既定であれば、UID の変更なしで参照できます。
+このページのメトリクスダッシュボードは、`$datasource` 変数を通じて Prometheus データソースを選択します。初期値には、Grafana の **Connections → Data sources** で **Default** に設定した Prometheus データソースを使用します。複数ある場合は、ダッシュボード上部の **Prometheus** ドロップダウンから別のデータソースを選択できます。パネルとテンプレート変数のクエリはこの選択を使用し、ダッシュボード間を移動しても選択を保持します。
 
 ## テンプレート変数
 
@@ -157,6 +159,7 @@ sudo systemctl reload prometheus
 
 | 変数 | クエリ | 用途 |
 | --- | --- | --- |
+| `$datasource` | Prometheus データソース | すべてのパネルとテンプレート変数のクエリで使用する Prometheus データソースを選択します。 |
 | `$network` | `label_values(dingo_build_info, network)` | Cardano ネットワーク（`preview`、`preprod`、`mainnet`）の選択。 |
 | `$instance` | `label_values(dingo_build_info{network="$network"}, instance)` | 特定の Dingo インスタンスの選択。複数選択可能で、既定値は All。 |
 
@@ -174,7 +177,7 @@ sudo systemctl reload prometheus
 
 ## ナビゲーション
 
-上部のリンクが 5 つのダッシュボードを結び、選択した時間範囲とテンプレート変数を保持します。
+上部の単一の **Dingo** メニューには、`dingo` タグが付いた読み込み済みダッシュボードが一覧表示されます。メニューから移動すると、選択した時間範囲と、移動先にも定義されている互換性のあるテンプレート変数（`$datasource` を含む）が保持されます。
 
 ## 非アクティブなメトリクス
 
@@ -220,7 +223,7 @@ https://github.com/blinklabs-io/dingo/tree/main/docs/dashboards
 Prometheus の **Status → Targets** で `dingo` ジョブが稼働しているか確認します。ダッシュボード上部の `$network` と `$instance` も確認してください。
 
 **データソースが見つからない**
-**Connections → Data sources** で Prometheus を開き、**Default** を有効にします。
+ダッシュボード上部の **Prometheus** ドロップダウンから正しいデータソースを選択します。初期値にするデータソースは、**Connections → Data sources** で **Default** に設定します。
 
 **プロビジョニング後に表示されない**
 `/etc/grafana/provisioning/dashboards/dingo.yaml` のパスを確認します。Grafana は 30 秒ごとに再読み込みします。1 分後にも表示されなければ、`journalctl -u grafana-server` でエラーを確認します。
