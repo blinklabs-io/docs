@@ -422,6 +422,18 @@ Al activar la duplicación de instantáneas en la nube, proporciona una clave de
 
 Las restauraciones locales sin una clave de confianza requieren un directorio de instantáneas privado y de confianza en Unix, y un manifiesto autenticado en Windows. Consulta la guía de arranque y mantenimiento de datos para realizar las comprobaciones operativas necesarias.
 
+### Destino de nube de las instantáneas de base de datos
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
+| --- | --- | --- | --- | --- |
+| Destino de nube de las instantáneas | `databaseLifecycle.snapshotCloudDestination` | `--db-snapshot-cloud-destination` | `DINGO_DB_LIFECYCLE_SNAPSHOT_CLOUD_DESTINATION` | Vacío de forma predeterminada. Introduce una URI con esquema y host. Dingo requiere `databaseLifecycle.snapshotTrustKeyFile` para las operaciones remotas. El esquema de una URI atendida por un proveedor externo debe coincidir con `plugins.storage.backup.provider`; los esquemas integrados `s3` y `gcs` siguen requiriendo una compilación con `dingo_extra_plugins`. Las operaciones `dingo database snapshot` y `dingo database restore` utilizan el proveedor seleccionado cuando la URI coincide con su esquema. |
+
+### Proveedor de copias de seguridad externas
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Proveedor externo de copias de seguridad | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | Sin configurar de forma predeterminada. Selecciona el proveedor externo y el esquema de URI que atiende para `databaseLifecycle.snapshotCloudDestination`. El mapa `plugins.storage.backup.config` contiene la configuración específica del proveedor seleccionado. |
+
 ### Servicio remoto de ciclo de vida de Bark
 
 El servicio remoto de ciclo de vida de Bark está desactivado de forma predeterminada. Al activarlo, ofrece `Stop`, `Restart` y `GetStatus`. Bark escucha en `127.0.0.1` de forma predeterminada cuando se monta este servicio; configura `barkHost` para exponerlo en otra interfaz.
@@ -536,6 +548,14 @@ El enlace con un agente remoto usa TLS 1.3 de forma predeterminada. Dingo autent
 ### Proveedor Kupo
 
 El proveedor Kupo opcional se configura bajo `plugins.api.kupo`. Utiliza `provider: "builtin"` para seleccionar el integrado. Kupo requiere `storageMode: api`; `--kupo-provider` selecciona el proveedor desde CLI. Un valor `0` en `plugins.api.kupo.config.port` desactiva el servicio.
+
+### Proveedor Ogmios
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Proveedor Ogmios | `plugins.api.ogmios.provider` | `--ogmios-provider` | `DINGO_PLUGINS_API_OGMIOS_PROVIDER` | `builtin` de forma predeterminada. Selecciona el proveedor Ogmios. |
+| Puerto de Ogmios | `plugins.api.ogmios.config.port` | — | `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` | `0` de forma predeterminada y desactiva el inicio. Un puerto distinto de cero activa el listener de Ogmios. Ogmios funciona con `storageMode: core` y `storageMode: api`. |
+| TLS de Ogmios | `plugins.api.ogmios.config.tls` | — | — | Ogmios utiliza la política TLS compartida de `api.tls`. Configura este bloque para sustituir la política compartida únicamente para Ogmios. |
 
 El ejemplo también contiene patrones de despliegue comentados para nodos relay, API/datos, productores, archivos, caducidad del historial y desarrollo. Revisa sus advertencias antes de activar ajustes que alteren el consenso, el forjado o la exposición a la red.
 
