@@ -5,7 +5,7 @@ description: Configura las API de aplicaciones de Dingo y el tráfico de archivo
 
 ## API de aplicaciones
 
-Las interfaces REST compatibles con Blockfrost, Mesh/Rosetta y Kupo de Dingo requieren `storageMode: api`. UTxO RPC y Ogmios pueden ejecutarse con `storageMode: core` o `storageMode: api`. Configura cada servicio bajo `plugins.api`; establece su puerto en `0` para desactivarlo.
+Las interfaces REST compatibles con Blockfrost, Mesh/Rosetta y Kupo de Dingo requieren `storageMode: api`. UTxO RPC y Ogmios pueden funcionar tanto con `storageMode: core` como con `storageMode: api`. Configura cada servicio bajo `plugins.api`; establece su puerto en `0` para desactivarlo.
 
 | Interfaz | Protocolo | Puerto predeterminado |
 | --- | --- | ---: |
@@ -29,7 +29,7 @@ plugins:
 
 La opción `--kupo-provider=builtin` selecciona el proveedor integrado desde la línea de comandos. La clave YAML del puerto es `plugins.api.kupo.config.port`; la variable de entorno correspondiente es `DINGO_PLUGINS_API_KUPO_CONFIG_PORT`. El proveedor sigue el ciclo normal de inicio y parada del nodo.
 
-La opción `--ogmios-provider=builtin` selecciona el proveedor integrado de Ogmios desde la línea de comandos. La variable de entorno correspondiente al puerto es `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT`.
+La opción `--ogmios-provider=builtin` selecciona el proveedor integrado de Ogmios desde la línea de comandos. La clave YAML del puerto es `plugins.api.ogmios.config.port`; la variable de entorno correspondiente es `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT`.
 
 Por ejemplo, activa los proveedores integrados de Blockfrost y UTxO RPC en `dingo.yaml`:
 
