@@ -92,6 +92,18 @@ Dingoノードを使用してデータを提供し、previewブロックチェ�
 
 ![dingo-query-tip](/dingo-query-tip.png)
 
+### ガバナンス状態をクエリ
+
+DingoノードのNode-to-Clientソケットを通じて、ノードの現在のガバナンス状態をクエリするには、次のコマンドを実行します。
+
+```sh
+./cardano-cli query gov-state \
+  --testnet-magic 2 \
+  --socket-path dingo.socket
+```
+
+このクエリは現在のチェーンのTipでのみ実行できます。過去のTipなど、現在のTipではない地点のガバナンス状態は取得できません。また、ガバナンスアクションが保留中の場合、またはエポック境界で必要なデータがまだ利用できない場合、Dingoはクエリに応答しないことがあります。
+
 
 ***
 
