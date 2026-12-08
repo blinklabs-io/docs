@@ -607,6 +607,16 @@ sticky-bit checks to that path. On Windows, they require an authenticated manife
 See the bootstrap and data maintenance guide for the required operational
 checks.
 
+### Database lifecycle cloud snapshot destination
+
+| Setting | YAML key | CLI flag | Environment variable | Default and validation |
+| --- | --- | --- | --- | --- |
+| Cloud snapshot destination | `databaseLifecycle.snapshotCloudDestination` | `--db-snapshot-cloud-destination` | `DINGO_DB_LIFECYCLE_SNAPSHOT_CLOUD_DESTINATION` | Empty by default. Set a URI such as `s3://bucket/prefix`, `gcs://bucket/prefix`, or a URI using an external backup provider scheme. Remote snapshot operations require `databaseLifecycle.snapshotTrustKeyFile`. Dingo requires an external URI scheme to match `plugins.storage.backup.provider`; built-in S3 and GCS destinations require a build with `dingo_extra_plugins`. |
+
+When configured, Dingo mirrors snapshots to the cloud destination. The offline
+`dingo database snapshot` and `dingo database restore` commands resolve the
+selected backup provider when a cloud URI uses its configured scheme.
+
 ### Bark remote lifecycle service
 
 The remote Bark lifecycle service is disabled by default. When enabled, it
