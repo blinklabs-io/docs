@@ -28,6 +28,7 @@ for the main runtime choices.
 | Area | Main settings | Purpose |
 | --- | --- | --- |
 | Network and paths | `network`, `networkMagic`, `cardanoConfig`, `topology`, `databasePath`, `socketPath`, `socketMode` | Select a Cardano network and locate node, topology, data files, and the node-to-client socket mode. |
+| Named chain instances | `chains` | Run multiple named node instances from one YAML configuration while keeping process settings at the root. |
 | Listeners and diagnostics | `bindAddr`, `privateBindAddr`, `relayPort`, `privatePort`, `metricsBindAddr`, `metricsAuthToken`, `metricsPort`, `healthPort`, `debugPort`, `debugBindAddr`, `trustedNtCIdleTimeout`, `debugMutexProfileFraction`, `debugBlockProfileRate`, `tracing`, `tracingEndpoint`, `tracingServiceName`, `tracingSampleRatio`, `tracingAlwaysSamplePools`, `localStateQueryViewMaxLifetime` | Configure node and private listeners, metrics, health probes, profiling, tracing, and LocalStateQuery snapshot lifetime. |
 | Logging and TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | Select log output and secure supported API or Bark listeners. |
 | Storage and APIs | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Choose stored history, storage providers, transaction ordering, and application APIs. |
@@ -37,6 +38,65 @@ for the main runtime choices.
 | Block production and ledger rules | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configure forging keys, multiple pool identities, safety thresholds, and optional ledger behaviors. |
 | Archives and database lifecycle | `bark*`, `historyExpiry`, `databaseLifecycle` | Serve or consume archive data, expire local history, and manage snapshots. |
 | Optional indexes and diagnostics | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configure optional indexing, authenticated registry refresh, parity diagnostics, caching, and startup validation. |
+
+### Named chain instances
+
+Use the top-level `chains` mapping to run multiple named node instances in one
+process. Root settings provide the template for every entry, and each entry
+overlays only the settings it changes. Configure `chains` in YAML; Dingo does
+not provide a dedicated CLI flag for it.
+
+```yaml
+databasePath: ".dingo"
+socketPath: "dingo.socket"
+relayPort: 3000
+plugins:
+  api:
+    utxorpc:
+      config:
+        port: 9080
+
+chains:
+  preview-a:
+    network: preview
+    databasePath: ".dingo-preview-a"
+    socketPath: "dingo-preview-a.socket"
+    relayPort: 3001
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9090
+  mainnet-a:
+    network: mainnet
+    databasePath: ".dingo-mainnet-a"
+    socketPath: "dingo-mainnet-a.socket"
+    relayPort: 3011
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9091
+```
+
+The `chains` value must be a nonempty mapping, and every entry must be a
+mapping. Each chain name must start with a lowercase letter or digit and can
+contain only lowercase letters, digits, hyphens, and underscores.
+
+Keep settings that belong to the process at the root. Dingo requires the same
+run mode, logging configuration, metrics and debug listeners, profiling rates,
+and tracing configuration for every named instance. Each instance still needs
+its own effective resources: use distinct, nonoverlapping local storage and
+socket paths and nonconflicting listener addresses and ports. Do not reuse a
+metadata database, an overlapping remote blob destination, an active snapshot
+cloud destination, or a block producer identity on the same network across
+instances.
+
+Use a serving invocation such as `dingo serve` to run the configured named
+instances. Dingo rejects one-shot commands that operate on one node, including
+`dingo load`, `dingo sync`, `dingo mithril ...`, and `dingo database ...`, when
+`chains` is present. A bare `dingo` invocation works only when its effective
+configured run mode is a serving mode.
 
 ### Cardano node transaction submission
 
@@ -394,6 +454,34 @@ When `plugins.storage.metadata.provider` is `sqlite`, or when the configuration
 omits the provider and Dingo defaults it to `sqlite`, set a root `databasePath`
 that is not empty. Dingo rejects startup when `databasePath` is empty in either
 case.
+
+### SQLite metadata memory settings
+
+Configure these provider fields under `plugins.storage.metadata.config`. All
+values use MiB. The fields apply to SQLite metadata connections only and do not
+add top-level CLI flags or environment variables.
+
+| Setting | Provider YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Write connection page cache | `plugins.storage.metadata.config.writeCacheSizeMb` | — | — | `128` in non-API storage and `256` in API storage. Controls the SQLite page cache for the write connection. |
+| Read connection page cache | `plugins.storage.metadata.config.readCacheSizeMb` | — | — | `32`. Controls the SQLite page cache for each read connection. |
+| Memory map size | `plugins.storage.metadata.config.mmapSizeMb` | — | — | `256` in non-API storage and `1024` in API storage. Controls the memory map size used by the connections. |
+
+Zero or omission selects the default for the current storage mode. An explicit
+positive value overrides that default. A SQLite IndexerDB inherits these
+settings and uses the API storage defaults. Dingo rejects each field when its
+value exceeds `1,048,576` MiB at store startup.
+
+```yaml
+plugins:
+  storage:
+    metadata:
+      provider: "sqlite"
+      config:
+        writeCacheSizeMb: 256
+        readCacheSizeMb: 32
+        mmapSizeMb: 1024
+```
 
 ### SQL metadata TLS
 
