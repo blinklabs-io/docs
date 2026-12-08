@@ -14,12 +14,12 @@ and start a node. This page explains the main configuration choices. Read the
 | --- | --- | --- | --- |
 | Relay | `core` | Off | Follow and validate the chain, serve node-to-node and node-to-client connections. |
 | Block producer | `core` | On, with pool keys and an operational certificate | Follow the chain and forge blocks when elected. Use the [SPO guides](../spo-guides/000-spo-guide/). |
-| API node | `api` | Off | Keep historical transaction data and serve configured Blockfrost, Mesh, or UTxO RPC APIs, or the optional built-in Kupo-compatible API. |
+| API node | `api` | Off | Keep historical transaction data and serve configured Blockfrost, Mesh, UTxO RPC, and Ogmios APIs, or the optional built-in Kupo-compatible API. |
 
 `core` is the default storage mode and stores the data needed for consensus.
 `api` also indexes historical transaction details for query services. API
-providers require `api` mode, including the optional built-in Kupo-compatible
-API. Setting an individual provider port to `0` disables that listener. Storage
+Blockfrost, Mesh, and Kupo require `api` mode; UTxO RPC and Ogmios can run in
+`core` or `api` mode. Setting an individual provider port to `0` disables that listener. Storage
 mode does not enable block production.
 Complete historical epoch output totals require `api` mode. `core` mode prunes
 spent outputs and cannot provide those totals.
