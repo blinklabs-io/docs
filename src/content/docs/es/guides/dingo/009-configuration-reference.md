@@ -291,7 +291,7 @@ Cuando `plugins.storage.metadata.provider` es `sqlite`, o se omite y Dingo utili
 
 Las conexiones PostgreSQL generadas por el proveedor utilizan `sslMode: verify-full` de forma predeterminada para verificar el certificado y el nombre del servidor. Las conexiones MySQL generadas utilizan `tls=true` si no se establece `sslMode` y el host no es de loopback; `localhost`, `127.0.0.1` y `::1` están exentos. Un `dsn` explícito tiene prioridad y evita estos valores predeterminados generados.
 
-El proveedor de metadatos MySQL requiere un servidor MySQL `8.0` o posterior, o un servidor MariaDB `10.11` o posterior, debido a la versión del controlador incluido.
+La versión del controlador incluido exige que el proveedor de metadatos MySQL use un servidor MySQL `8.0` o posterior o un servidor MariaDB `10.11` o posterior.
 
 Las operaciones de instantánea y restauración MySQL rechazan `tls=skip-verify` en lugar de degradar la conexión a TLS oportunista. Utiliza un modo explícito admitido, como `tls=false`, `tls=true` o `tls=preferred`, si la operación requiere otra configuración.
 
