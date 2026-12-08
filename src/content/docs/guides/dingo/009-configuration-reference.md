@@ -371,6 +371,21 @@ connections from another host or interface.
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` by default. Remote access or access from outside loopback requires an explicit host. |
 
+### Ogmios provider
+
+The built-in Ogmios provider can run in both `core` and `api` storage modes.
+Its listener binds to the shared `bindAddr`.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Ogmios provider | `plugins.api.ogmios.provider` | `--ogmios-provider` | `DINGO_PLUGINS_API_OGMIOS_PROVIDER` | `builtin` by default. Selects the Ogmios API provider. |
+| Ogmios port | `plugins.api.ogmios.config.port` | — | `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` | `0` by default, which disables Ogmios startup. Set a nonzero port to enable the listener. |
+
+Ogmios uses the shared `api.tls` configuration by default. Set
+`plugins.api.ogmios.config.tls` to override the shared TLS fields for Ogmios;
+configure `mode`, `certFilePath`, and `keyFilePath` under the shared or
+provider-specific TLS mapping.
+
 ### Blockfrost provider
 
 The built-in Blockfrost provider listens on loopback by default. Read-only API
