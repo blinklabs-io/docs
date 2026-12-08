@@ -5,7 +5,7 @@ description: Configura las API de aplicaciones de Dingo y el tráfico de archivo
 
 ## API de aplicaciones
 
-Las interfaces REST compatibles con Blockfrost, Mesh/Rosetta, UTxO RPC y Kupo de Dingo atienden a clientes de aplicaciones. Requieren `storageMode: api`, que conserva el historial de transacciones para las consultas. Configura cada servicio bajo `plugins.api`; establece su puerto en `0` para desactivarlo.
+Las interfaces REST compatibles con Blockfrost, Mesh/Rosetta y Kupo de Dingo requieren `storageMode: api`. UTxO RPC y Ogmios pueden ejecutarse con `storageMode: core` o `storageMode: api`. Configura cada servicio bajo `plugins.api`; establece su puerto en `0` para desactivarlo.
 
 | Interfaz | Protocolo | Puerto predeterminado |
 | --- | --- | ---: |
@@ -13,6 +13,7 @@ Las interfaces REST compatibles con Blockfrost, Mesh/Rosetta, UTxO RPC y Kupo de
 | Mesh (Rosetta) | HTTP/REST | `8080` |
 | UTxO RPC | Connect/gRPC y HTTP | `9090` |
 | API compatible con Kupo | HTTP/REST | Predeterminado: `port: 0` (desactivado); ejemplo del proveedor integrado: `1442` |
+| Ogmios | HTTP y WebSocket JSON-RPC | `0` (desactivado) |
 
 Kupo utiliza el proveedor integrado. Actívalo con `storageMode: api` y un puerto distinto de cero. Por ejemplo:
 
@@ -27,6 +28,8 @@ plugins:
 ```
 
 La opción `--kupo-provider=builtin` selecciona el proveedor integrado desde la línea de comandos. La clave YAML del puerto es `plugins.api.kupo.config.port`; la variable de entorno correspondiente es `DINGO_PLUGINS_API_KUPO_CONFIG_PORT`. El proveedor sigue el ciclo normal de inicio y parada del nodo.
+
+La opción `--ogmios-provider=builtin` selecciona el proveedor integrado de Ogmios desde la línea de comandos. La variable de entorno correspondiente al puerto es `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT`.
 
 Por ejemplo, activa los proveedores integrados de Blockfrost y UTxO RPC en `dingo.yaml`:
 
@@ -48,6 +51,10 @@ plugins:
       config:
         port: 9090
         host: "127.0.0.1"
+    ogmios:
+      provider: builtin
+      config:
+        port: 1337
 ```
 
 ### Solicitudes de modificación de Blockfrost
@@ -74,7 +81,7 @@ Este sitio incluye la referencia de configuración completa de v0.95.0 y el arch
 
 ## Acceso seguro a las API
 
-La dirección de escucha compartida de las API se aplica a los proveedores seleccionados, incluido Kupo. El proveedor integrado de UTxO RPC escucha en `127.0.0.1` de forma predeterminada. Una dirección de escucha compartida más amplia no cambia este valor. Para permitir el acceso remoto, establece explícitamente `plugins.api.utxorpc.config.host`. Los ajustes `api.tls` y `api.auth` definen valores predeterminados compartidos. Cada proveedor puede sustituir cualquiera de estas políticas en su bloque `plugins.api.<name>.config`. La configuración TLS específica del proveedor tiene prioridad sobre la compartida.
+La dirección de escucha compartida de las API se aplica a los proveedores seleccionados, incluidos Kupo y Ogmios. El proveedor integrado de UTxO RPC escucha en `127.0.0.1` de forma predeterminada. Una dirección de escucha compartida más amplia no cambia este valor. Para permitir el acceso remoto, establece explícitamente `plugins.api.utxorpc.config.host`. Los ajustes `api.tls` y `api.auth` definen valores predeterminados compartidos. Cada proveedor puede sustituir cualquiera de estas políticas en su bloque `plugins.api.<name>.config`. La configuración TLS específica del proveedor tiene prioridad sobre la compartida.
 
 La autenticación compartida de las API está desactivada de forma predeterminada. Las rutas de modificación del proveedor integrado de Blockfrost aceptan solicitudes anónimas. Los límites de admisión de modificaciones solo se aplican a esas rutas de Blockfrost, no a todas las rutas del servicio.
 
