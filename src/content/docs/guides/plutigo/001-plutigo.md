@@ -9,8 +9,8 @@ This package aims to only support Untyped Plutus Core because that is all that i
 
 ## CEK evaluation limits
 
-Cost model validation accepts zero charges for recurring machine steps. Negative charges remain invalid, and startup charges must remain non-negative.
+A cost model can set recurring machine step charges to zero. Validation still rejects negative charges, and startup charges must remain non-negative.
 
-`Machine.Run` cannot be canceled because it uses `context.Background()`. When evaluating a potentially non-terminating term with zero recurring machine step charges, use `Machine.RunContext` with a caller-controlled cancelable context to bound execution.
+`Machine.Run` cannot be canceled because it uses `context.Background()`. For potentially non-terminating terms with zero recurring machine step charges, use `Machine.RunContext` with a cancelable context controlled by the caller to bound execution.
 
 
