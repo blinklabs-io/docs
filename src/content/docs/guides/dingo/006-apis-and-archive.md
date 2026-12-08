@@ -128,7 +128,7 @@ Kupo. The built-in UTxO RPC listener binds to `127.0.0.1` by default. To allow
 remote access, set `plugins.api.utxorpc.config.host` explicitly; the shared
 API bind address alone does not expose this listener. The `api.tls` and
 `api.auth` settings define shared defaults. A provider can override either
-policy under its own `plugins.api.<name>.config` block.
+policy under its own `plugins.api.<name>.config` block, including Ogmios.
 Provider-specific TLS settings take precedence over the shared TLS defaults.
 Shared API authentication is disabled by default. The built-in Blockfrost
 mutation policy is separate: its mutation admission limits apply only to those
