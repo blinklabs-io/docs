@@ -7,7 +7,7 @@ This page covers the configuration shipped with Dingo v0.95.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
 release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example).
- The same file is available in the [Dingo v0.95.0 source](https://github.com/blinklabs-io/dingo/blob/v0.94.2/dingo.yaml.example).
+ The same file is available in the [Dingo v0.95.0 source](https://github.com/blinklabs-io/dingo/blob/v0.95.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
