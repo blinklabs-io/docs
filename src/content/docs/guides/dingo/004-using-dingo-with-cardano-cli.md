@@ -88,7 +88,7 @@ Run the following command to query the tip:
 
 Query the current governance state of the Preview network through the Dingo node-to-client socket:
 
-```sh
+```
 ./cardano-cli query gov-state \
   --testnet-magic 2 \
   --socket-path dingo.socket
