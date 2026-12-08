@@ -184,6 +184,10 @@ plugins:
       provider: "builtin"
       config:
         port: 0
+    ogmios:
+      provider: "builtin"
+      config:
+        port: 0
 
 # Mempool
 # plugins.mempool.config.capacity is an optional override.
@@ -244,7 +248,7 @@ EOF
 
 > 📝 Bark now derives its near tip safety window from the current ledger state. Do not look for or set a manual `barkSecurityWindow` value in this configuration.
 
-> 💡 API servers stay inactive outside `storageMode: "api"`, and a port value of `0` disables that API.
+> 💡 Blockfrost, Mesh, and Kupo require `storageMode: "api"`. UTxO RPC and Ogmios can run in either `core` or `api` storage mode. Set an individual provider's port to `0` to disable its listener.
 
 ```yaml
 midnight:
