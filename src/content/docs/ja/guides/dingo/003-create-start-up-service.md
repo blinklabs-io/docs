@@ -197,11 +197,11 @@ EOF
 
 > 📝 `databaseLifecycle.snapshotEnabled` はエポック境界の自動スナップショットを制御します。主 blob プロバイダーが `badger`、`s3`、`gcs` の場合も、手動の `dingo database snapshot` と Bark の `CreateSnapshot` は利用できます。Bark でライブの復元または切り詰めも提供する場合は、`barkPort`、`databaseLifecycle.snapshotDir`、`barkClientCaFilePath`、`tlsCertFilePath`/`tlsKeyFilePath` を設定します。
 
-> `databaseLifecycle.snapshotRetention` は、最新の自動スナップショットだけを維持するために設定します。 `databaseLifecycle.snapshotCloudDestination` は、Dingo が `dingo_extra_plugins` で実行したときに、各スナップショットを S3 または GCS にミラーリングします。 このミラーの宛先は、プライマリブロブプロバイダとは別です。
+> `databaseLifecycle.snapshotRetention` は、最新の自動スナップショットだけを維持するために設定します。`databaseLifecycle.snapshotCloudDestination` は、`plugins.storage.backup.provider`（CLI: `--backup-provider`、環境変数: `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER`）で選択した外部バックアッププロバイダーが提供する URI スキームを使用して、各スナップショットをミラーリングします。URI のスキームは選択したプロバイダーと一致させてください。組み込みの S3 または GCS 宛先を使用するには、`dingo_extra_plugins` ビルドが必要です。このミラーの宛先は、プライマリブロブプロバイダーとは別です。
 
-> `databaseLifecycle.snapshotCloudDestination` を設定した場合、Dingo は未署名の従来のスナップショットを拒否し、自動的な署名やミラーリングを行いません。
+> `databaseLifecycle.snapshotCloudDestination` を設定した場合、Dingo は未署名の従来のスナップショットを拒否し、自動的な署名やミラーリングを行いません。クラウド URI へのミラーリングやクラウド URI からの復元など、リモートスナップショット操作には `databaseLifecycle.snapshotTrustKeyFile` が必要です。
 
-> `dingo database snapshot`、`dingo database restore <snapshot-dir>`、`dingo database truncate --slot <slot>`、`--hash <hash>`、または`--block-number <n>`をオフラインデータディレクトリに使用。 `restore`は、`snapshotCloudDestination`が使用し、修復前に一時ディレクトリにダウンロードする同じクラウドURIも受け入れます。
+> `dingo database snapshot`、`dingo database restore <snapshot-uri>`、`dingo database truncate --slot <slot>`、`--hash <hash>`、または`--block-number <n>`をオフラインデータディレクトリに使用します。実行中の Dingo が開いているデータディレクトリには使用しないでください。`restore` は、`snapshotCloudDestination` で使用する同じクラウド URI も受け入れます。外部宛先を解決するには、`plugins.storage.backup.provider` を設定するか、`--backup-provider` を指定してください。URI のスキームは選択したプロバイダーと一致させ、リモート操作には `databaseLifecycle.snapshotTrustKeyFile` を設定します。
 
 > `barkPort` が `databaseLifecycle.snapshotDir` と共に動くとき、Bark はまた生きている `Restore` および `Truncate` アクセスをexposes します。
 
@@ -239,7 +239,7 @@ midnight:
   authTokenAssetName: ""
 ```
 
-> Dingoは、APIストレージモードでのみ、Blockfrost、Mesh、およびUTxO RPCリスナーを開始します。 Midnight `gRPC`サービングには、`API`ストレージモード、`midnight.serverEnabled: true`、およびnonzero `midnight.port`が必要です。 そのAPIを無効にするには、`0`にリスナーポートを設定してください。
+> Dingoは、Blockfrost、Kupo、およびMeshリスナーをAPIストレージモードでのみ開始します。OgmiosとUTxO RPCは、コアストレージモードまたはAPIストレージモードで開始できます。Ogmiosのポートは既定で`0`（無効）です。有効にする場合は、`plugins.api.ogmios.config.port`に`0`以外のポートを設定してください。Midnight `gRPC`サービングには、`API`ストレージモード、`midnight.serverEnabled: true`、およびnonzero `midnight.port`が必要です。そのAPIを無効にするには、`0`にリスナーポートを設定してください。
 
 > リリース `midnight.serverEnabled` は、Midnight `gRPC`サーバーを明示的に制御し、偽りのときにオフに保ちます。 `midnight.enabled` は、別々にインデックスを管理します。サーバーは、インデックスを実行せずに一晩中行を持続させることができます。 `midnight.reflectionEnabled` は `midnight.serverEnabled` が必要です。
 
