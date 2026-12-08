@@ -31,7 +31,7 @@ La opción `--kupo-provider=builtin` selecciona el proveedor integrado desde la 
 
 La opción `--ogmios-provider=builtin` selecciona el proveedor integrado de Ogmios desde la línea de comandos. La clave YAML del puerto es `plugins.api.ogmios.config.port`; la variable de entorno correspondiente es `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT`.
 
-Por ejemplo, activa los proveedores integrados de Blockfrost, UTxO RPC y Ogmios en `dingo.yaml`:
+Por ejemplo, activa los proveedores integrados de Blockfrost, UTxO RPC, y Ogmios en `dingo.yaml`:
 
 ```yaml
 storageMode: api
