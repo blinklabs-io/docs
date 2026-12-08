@@ -48,6 +48,18 @@ Consulta la punta de Preview a través del nodo Dingo:
 --socket-path dingo.socket
 ```
 
+### Consultar el estado de gobernanza
+
+Consulta el estado de gobernanza actual del nodo a través del socket de nodo a cliente de Dingo:
+
+```sh
+./cardano-cli query gov-state \
+  --testnet-magic 2 \
+  --socket-path dingo.socket
+```
+
+La consulta solo devuelve el estado de gobernanza de la punta actual. Dingo no reconstruye respuestas para puntos históricos o fijados que no coincidan con la punta actual. Dingo no responde mientras haya acciones de gobernanza pendientes, incluidas las pendientes al inicio de la época, o mientras no estén disponibles los datos necesarios del límite de época.
+
 ⚠️ El `--socket-path` anterior presupone que descargaste cardano-cli en `~/dingo`. Ajusta la ruta si lo instalaste en otra ubicación. Puedes obtener la ruta absoluta de `dingo.socket` con `realpath dingo.socket`.
 
 ![Consulta de la punta de Dingo](/dingo-query-tip.png)
