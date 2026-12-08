@@ -163,6 +163,10 @@ plugins:
       provider: "builtin"
       config:
         port: 0
+    ogmios:
+      provider: "builtin"
+      config:
+        port: 0
 
 # Mempool
 # plugins.mempool.config.capacity is an optional override.
@@ -224,7 +228,7 @@ EOF
 
 > 現在、Barkは、現在のレジャー状態から近いチップ安全ウィンドウを導き出します。この設定では、マニュアル`barkSecurityWindow`値を探し、設定しないでください。
 
-> REST API サーバーは、`storageMode: "api"` の外部に非アクティブにとどまり、`0` のポート値がその API を無効にします。
+> `plugins.api` では API ごとにポートを設定します。Blockfrost、Mesh、Kupo は API ストレージを必要とします。UTxO RPC と Ogmios は、コアストレージまたは API ストレージで設定できます。各リスナーは、対応する `plugins.api.<provider>.config.port` に `0` を設定すると無効になります。
 
 ```yaml
 midnight:
