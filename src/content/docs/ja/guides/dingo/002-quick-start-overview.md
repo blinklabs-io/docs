@@ -228,7 +228,7 @@ EOF
 
 > 現在、Barkは、現在のレジャー状態から近いチップ安全ウィンドウを導き出します。この設定では、マニュアル`barkSecurityWindow`値を探し、設定しないでください。
 
-> `plugins.api` では、各 API の `config.port` を設定します。Blockfrost、Mesh、Kupo は API ストレージを必要とします。UTxO RPC と Ogmios は、コアストレージまたは API ストレージで設定できます。各リスナーを無効にするには、対応する `plugins.api.<provider>.config.port` に `0` を設定します。
+> `plugins.api` では、各 API の `config.port` を設定します。Blockfrost、Mesh、Kupo は API ストレージを必要とします。UTxO RPC と Ogmios は、コアストレージまたは API ストレージで設定できます。各リスナーを無効にするには、対応する `config.port` に `0` を設定します。
 
 ```yaml
 midnight:
