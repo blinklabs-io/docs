@@ -77,6 +77,54 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 | ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作を設定します。 |
 | アーカイブとデータベースのライフサイクル | `bark*`, `historyExpiry`, `databaseLifecycle` | アーカイブデータの配信や取得、ローカル履歴の期限切れ、スナップショットの管理を設定します。 |
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
+| 名前付きチェーン | `chains` | 名前付きチェーンの設定には専用フラグを使用しません。 | — | ルート設定をテンプレートとして、複数のチェーンを 1 プロセスで実行します。 |
+
+<a id="named-chains"></a>
+
+### 名前付きチェーン
+
+トップレベルの `chains` は、空ではない YAML マッピングです。各エントリーもマッピングでなければなりません。名前は小文字の英字または数字で始まり、小文字の英字、数字、ハイフン、アンダースコアだけを使用します。`chains` は専用の CLI フラグや環境変数ではなく、YAML で設定します。
+
+ルート設定はすべての名前付きチェーンのテンプレートになります。各エントリーは変更する設定だけを上書きし、それ以外の設定をルートから引き継ぎます。次の例では、各チェーンがネットワーク、データベースパス、ソケットパス、リスナーと UTxO RPC API のポートを上書きします。
+
+```yaml
+chains:
+  preview-a:
+    network: preview
+    databasePath: ".dingo-preview-a"
+    socketPath: "dingo-preview-a.socket"
+    relayPort: 3001
+    healthPort: 12799
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9090
+  mainnet-a:
+    network: mainnet
+    databasePath: ".dingo-mainnet-a"
+    socketPath: "dingo-mainnet-a.socket"
+    relayPort: 3011
+    healthPort: 12809
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9091
+```
+
+プロセス単位の設定はルートに置き、チェーンごとに異なる値を指定しません。`runMode`、ログ、メトリクスリスナー、デバッグリスナー、プロファイル、トレーシングは、すべての名前付きチェーンでルートと一致する必要があります。
+
+Dingo は名前付きチェーンの設定を検証するとき、次の重複を拒否します。
+
+- チェーン間で重複または重なるローカルのストレージパスとソケットパス。
+- 同じアドレスとポートにバインドするリスナー。リスナーのアドレスが重なる場合も拒否します。
+- 同じメタデータデータベース。
+- 重複するリモート blob 保存先。
+- 使用中のスナップショットクラウド保存先。
+- 同じネットワークで使用するブロックプロデューサー識別子。
+
+名前付きチェーンは、`dingo serve` などのサービング実行で起動します。`dingo load`、`dingo sync`、`dingo mithril ...`、`dingo database ...` は、名前付きチェーン設定を使用できません。裸の `dingo` も、実効 `runMode` がサービングモードの場合に限り使用できます。
 
 ### リスナーと診断
 
@@ -346,6 +394,29 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 ### SQLite メタデータストレージの検証
 
 `plugins.storage.metadata.provider` が `sqlite` の場合、または省略して既定の `sqlite` が使用される場合、ルートの `databasePath` を空でない値に設定します。いずれの場合も `databasePath` が空なら起動を拒否します。
+
+#### SQLite メタデータのメモリ設定
+
+SQLite のメタデータストレージでは、`plugins.storage.metadata.config` の下に次の YAML キーを設定できます。これらはネストしたプロバイダー設定であり、対応する専用の CLI フラグや環境変数はありません。値はすべて MiB 単位です。値を省略するか `0` にすると、ストレージモードに対応する既定値を使用し、正の値を指定するとその値で上書きします。
+
+| 設定 | プロバイダーの YAML キー | CLI フラグ | 環境変数 | 既定値と検証・動作 |
+| --- | --- | --- | --- | --- |
+| SQLite 書き込みキャッシュ | `plugins.storage.metadata.config.writeCacheSizeMb` | — | — | SQLite の書き込み接続のページキャッシュです。API 以外では `128 MiB`、API では `256 MiB` です。 |
+| SQLite 読み取りキャッシュ | `plugins.storage.metadata.config.readCacheSizeMb` | — | — | 各読み取り接続のページキャッシュです。既定値は `32 MiB` です。 |
+| SQLite mmap サイズ | `plugins.storage.metadata.config.mmapSizeMb` | — | — | 各接続で使用するメモリマップサイズです。API 以外では `256 MiB`、API では `1024 MiB` です。 |
+
+```yaml
+plugins:
+  storage:
+    metadata:
+      provider: "sqlite"
+      config:
+        writeCacheSizeMb: 256
+        readCacheSizeMb: 32
+        mmapSizeMb: 1024
+```
+
+SQLite の IndexerDB はこの設定を引き継ぎ、API モードとして扱います。`writeCacheSizeMb`、`readCacheSizeMb`、`mmapSizeMb` の各値が `1,048,576 MiB` を超える場合、Dingo は起動時に設定を拒否します。ルートの `databasePath` には、上記の設定とは別に、引き続き空でない値が必要です。
 
 <a id="sql-metadata-tls"></a>
 
