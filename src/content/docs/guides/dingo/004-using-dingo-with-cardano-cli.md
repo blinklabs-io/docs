@@ -84,6 +84,18 @@ Run the following command to query the tip:
 
 ![dingo-query-tip](/dingo-query-tip.png)
 
+### Query Governance State
+
+Query the Preview network's current governance state through the Dingo node-to-client socket:
+
+```sh
+./cardano-cli query gov-state \
+  --testnet-magic 2 \
+  --socket-path dingo.socket
+```
+
+Dingo answers this query only at the current chain tip; it does not provide governance state for a historical or otherwise non-current pinned point. Dingo may refuse to answer while governance actions remain pending, including actions pending at the start of an epoch, or while required epoch-boundary governance data remains unavailable.
+
 
 ***
 
