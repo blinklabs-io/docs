@@ -301,7 +301,7 @@ Musashi では、Cardano ノード設定の `ConsensusMode: PraosMode` が Genes
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
 | ホスト | `plugins.api.utxorpc.config.host` | — | — | 既定値は `127.0.0.1` です。リモートアクセスには、ホストを明示的に設定する必要があります。 |
-| datum インデックス | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false`（無効）。この設定に専用の CLI フラグはありません。core モードで有効にすると、`ReadData` 用の datum 専用インデックスを作成し、バックフィルを開始します。バックフィルが完了するまで、`ReadData` は利用できません。無効の場合、datum の読み取りにはライブ UTxO セットを使用します。組み込み UTxO RPC は core モードでトランザクション履歴のバックフィルも常に選択します。このバックフィルが完了するまで、`ReadTx` は利用できません。API モードでは、設定にかかわらず完全な IndexerDB を読み取ります。 |
+| datum インデックス | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false`（無効）。この設定に専用の CLI フラグはありません。core モードで有効にすると、`ReadData` 用の datum 専用インデックスを作成してバックフィルを行います。バックフィルが完了するまで、`ReadData` は利用できません。無効にすると、datum の読み取りにはライブ UTxO セットを使用します。組み込み UTxO RPC は core モードでトランザクション履歴のバックフィルを常に選択します。このバックフィルが完了するまで、`ReadTx` は利用できません。API モードでは、設定にかかわらず完全な IndexerDB を読み取ります。 |
 
 <a id="blockfrost-provider"></a>
 
