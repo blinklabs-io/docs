@@ -671,10 +671,6 @@ Dingo rejects a source that sets both the literal form and the file form.
 | Generic plugin configuration field file | — | — | `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>_FILE` | Use instead of `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>`. Dingo reads the file as a plain string and does not parse its contents as YAML. |
 | `koios-parity` API key file | — | `--api-key-file` | `KOIOS_API_KEY_FILE` | Use instead of `--api-key` or `KOIOS_API_KEY`. CLI flags take precedence over environment variables. |
 | `koios-parity` metadata DSN file | — | `--metadata-dsn-file` | — | Use instead of `--metadata-dsn`. The file supplies the connection string as plain text. |
-| `node-parity from-genesis` Koios API key file | — | `--koios-api-key-file` | — | Use instead of `--koios-api-key`. The file supplies the API key used for the Koios request. |
-| `node-parity from-genesis` boundary capture directory | — | `--boundary-capture-dir` | — | Optional directory where the `from-genesis` UTxO comparison flow stores boundary captures when UTxO comparison is enabled. |
-| `node-parity from-genesis` transaction info batch size | — | `--koios-tx-info-batch-size` | — | `40` by default. Controls the number of transaction hashes in each `/tx_info` request. The valid range is `1` through `999`. The public host rejects request bodies over `5120` bytes, so use a larger value only with a host that accepts larger requests. |
-| `node-parity from-genesis` transaction info concurrency | — | `--koios-tx-info-concurrency` | — | `8` by default. Controls the number of `/tx_info` requests kept in flight. The valid range is `1` through `64`. |
 
 Every file-backed value must meet these requirements:
 
