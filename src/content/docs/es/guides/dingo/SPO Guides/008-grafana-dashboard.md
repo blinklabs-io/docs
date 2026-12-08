@@ -171,7 +171,7 @@ Establece `$node_instance` en el host y puerto del objetivo de recopilación nod
 
 ## Navegación
 
-Un único menú **Dingo** en la barra superior enumera todos los paneles cargados con la etiqueta `dingo`. El menú conserva el intervalo temporal seleccionado y las variables de plantilla compatibles. Una variable se conserva solo cuando el panel de destino define otra con el mismo nombre, incluida `$datasource`.
+Un único menú **Dingo** en la barra superior enumera todos los paneles cargados con la etiqueta `dingo`. El menú conserva el intervalo temporal seleccionado y las variables de plantilla compatibles. Grafana conserva una variable solo cuando el panel de destino define otra con el mismo nombre, incluida `$datasource`.
 
 ## Métricas inactivas
 
@@ -214,7 +214,6 @@ https://github.com/blinklabs-io/dingo/tree/main/docs/dashboards
 
 **Los paneles muestran «No data».** Comprueba en **Status → Targets** de Prometheus que el trabajo `dingo` esté activo. Verifica también las variables `$network` y `$instance` de la parte superior del panel.
 
-**No se encuentra la fuente de datos.** Los paneles utilizan la fuente predeterminada. Abre la fuente Prometheus en **Connections → Data sources** y activa **Default**.
 **No se encuentra la fuente de datos.** Con varias fuentes Prometheus, los paneles comienzan con la predeterminada. Selecciona la correcta en el desplegable **Prometheus** (`$datasource`) de la parte superior del panel o márcala como predeterminada en **Connections → Data sources**.
 
 **Los paneles no aparecen tras el aprovisionamiento.** Comprueba que `/etc/grafana/provisioning/dashboards/dingo.yaml` indique la ruta correcta. Grafana vuelve a cargar los paneles aprovisionados cada 30 segundos. Si no aparecen después de un minuto, busca errores en sus registros con `journalctl -u grafana-server`.
