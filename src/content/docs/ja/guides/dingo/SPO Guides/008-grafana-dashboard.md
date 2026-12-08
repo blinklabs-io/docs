@@ -92,7 +92,7 @@ sudo systemctl restart grafana-server
 
 Prometheus が別のホストまたはポートで動く場合は `url` を変更します。
 
-この設定の動作と別の Prometheus データソースの選択方法は[データソース](#datasource)を参照してください。
+この設定の動作と別の Prometheus データソースの選択方法は[データソース](#datasource)に記載します。
 
 ### 4. ダッシュボードの取り込み
 
