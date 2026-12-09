@@ -9,6 +9,7 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.225.3 - *[View Release Notes](../v0-225-3)*
 - Version: v0.225.2 - *[View Release Notes](../v0-225-2)*
 - Version: v0.225.0 - *[View Release Notes](../v0-225-0)*
   * Added execution unit and reference script measures to local transaction monitor snapshots and exposed per-snapshot mempool capacity reporting.
