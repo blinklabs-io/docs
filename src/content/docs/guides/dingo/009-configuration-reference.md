@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.94.2 Configuration Reference
-description: Complete, release-specific Dingo v0.94.2 configuration reference and example.
+title: Dingo v0.95.0 Configuration Reference
+description: Complete, release-specific Dingo v0.95.0 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.94.2. The complete
+This page covers the configuration shipped with Dingo v0.95.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example).
-The same file is available in the [Dingo v0.94.2 source](https://github.com/blinklabs-io/dingo/blob/v0.94.2/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example).
+ The same file is available in the [Dingo v0.95.0 source](https://github.com/blinklabs-io/dingo/blob/v0.95.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -28,6 +28,7 @@ for the main runtime choices.
 | Area | Main settings | Purpose |
 | --- | --- | --- |
 | Network and paths | `network`, `networkMagic`, `cardanoConfig`, `topology`, `databasePath`, `socketPath`, `socketMode` | Select a Cardano network and locate node, topology, data files, and the node-to-client socket mode. |
+| Named chain instances | `chains` | Run multiple named node instances from one YAML configuration while keeping process settings at the root. |
 | Listeners and diagnostics | `bindAddr`, `privateBindAddr`, `relayPort`, `privatePort`, `metricsBindAddr`, `metricsAuthToken`, `metricsPort`, `healthPort`, `debugPort`, `debugBindAddr`, `trustedNtCIdleTimeout`, `debugMutexProfileFraction`, `debugBlockProfileRate`, `tracing`, `tracingEndpoint`, `tracingServiceName`, `tracingSampleRatio`, `tracingAlwaysSamplePools`, `localStateQueryViewMaxLifetime` | Configure node and private listeners, metrics, health probes, profiling, tracing, and LocalStateQuery snapshot lifetime. |
 | Logging and TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | Select log output and secure supported API or Bark listeners. |
 | Storage and APIs | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Choose stored history, storage providers, transaction ordering, and application APIs. |
@@ -37,6 +38,64 @@ for the main runtime choices.
 | Block production and ledger rules | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configure forging keys, multiple pool identities, safety thresholds, and optional ledger behaviors. |
 | Archives and database lifecycle | `bark*`, `historyExpiry`, `databaseLifecycle` | Serve or consume archive data, expire local history, and manage snapshots. |
 | Optional indexes and diagnostics | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configure optional indexing, authenticated registry refresh, parity diagnostics, caching, and startup validation. |
+
+### Named chain instances
+
+Define the top-level `chains` mapping to run multiple named node instances in
+one process. Root settings provide the template for every entry, and each entry
+overlays only the settings it changes. Configure `chains` in YAML; Dingo does
+not provide a dedicated CLI flag for this mapping.
+
+```yaml
+databasePath: ".dingo"
+socketPath: "dingo.socket"
+relayPort: 3000
+plugins:
+  api:
+    utxorpc:
+      config:
+        port: 9080
+
+chains:
+  preview-a:
+    network: preview
+    databasePath: ".dingo-preview-a"
+    socketPath: "dingo-preview-a.socket"
+    relayPort: 3001
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9090
+  mainnet-a:
+    network: mainnet
+    databasePath: ".dingo-mainnet-a"
+    socketPath: "dingo-mainnet-a.socket"
+    relayPort: 3011
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9091
+```
+
+Dingo requires `chains` to contain at least one entry, and every entry must be
+a mapping. Each chain name must start with a lowercase letter or digit and can
+contain only lowercase letters, digits, hyphens, and underscores.
+
+Keep process settings at the root. Dingo requires the same run mode, logging
+configuration, metrics and debug listeners, profiling rates, and tracing
+configuration for every named instance. Give each instance distinct,
+nonoverlapping local storage and socket paths and nonconflicting listener
+addresses and ports. Do not reuse a metadata database, an overlapping remote
+blob destination, an active snapshot cloud destination, or a block producer
+identity on the same network across instances.
+
+Use a serving invocation such as `dingo serve` to run the configured named
+instances. Dingo rejects one-shot commands that operate on one node, including
+`dingo load`, `dingo sync`, `dingo mithril ...`, and `dingo database ...`, when
+`chains` is present. A bare `dingo` invocation works only when its effective
+configured run mode is a serving mode.
 
 ### Cardano node transaction submission
 
@@ -249,6 +308,39 @@ Shelley through Babbage snapshots fail during parsing with
 `ErrPreConwaySnapshotUnsupported`, before Dingo writes ledger state. See the
 bootstrap and data maintenance guide for the supported import workflow.
 
+### ImmutableDB chunk compression
+
+Configure compression for completed local ImmutableDB chunks under the built-in
+chunkfile provider:
+
+```yaml
+plugins:
+  storage:
+    immutable:
+      provider: "chunkfile"
+      config:
+        compression: "mithril"
+```
+
+Configure this setting only in YAML; Dingo exposes no top-level CLI flag or
+environment variable for it.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| ImmutableDB chunk compression | `plugins.storage.immutable.config.compression` | — | — | When omitted or empty, the setting uses `none` and keeps completed chunks as plain `.chunk`, `.primary`, and `.secondary` files. `mithril` keeps each completed chunk as a zstd-compressed tar archive in the Mithril immutable archive layout. Dingo reads existing plain files and archives, and synchronization can reuse retained Mithril archives when it resumes. This setting applies to the built-in `chunkfile` provider; S3 and GCS immutable providers do not support it. |
+
+### External snapshot backup provider
+
+Set the external backup provider when a cloud snapshot destination uses a
+provider outside the built-in S3 and GCS destinations.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| External backup provider | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | Empty by default. Selects the external provider and the URI scheme for matching cloud destinations. |
+
+Place provider-specific fields under `plugins.storage.backup.config`. Dingo
+does not define a common set of fields for external providers.
+
 ### Historical validation and ledger-state imports
 
 | Setting | YAML key | CLI flag | Environment variable | Default and validation |
@@ -277,6 +369,25 @@ connections from another host or interface.
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` by default. Remote access or access from outside loopback requires an explicit host. |
+| Datum index | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false` (disabled) by default. Set to `true` in core mode to create the datum-only index and backfill that `ReadData` uses; Dingo keeps `ReadData` unavailable until the backfill is ready. Leave it disabled to keep datum reads on the live UTxO set. API mode reads the full history index regardless of this setting. |
+
+In core mode, the built-in UTxO RPC provider always selects a transaction-history
+backfill. Dingo keeps `ReadTx` unavailable until that backfill is ready.
+
+### Ogmios provider
+
+The built-in Ogmios provider can run in both `core` and `api` storage modes.
+Its listener binds to the shared `bindAddr`.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Ogmios provider | `plugins.api.ogmios.provider` | `--ogmios-provider` | `DINGO_PLUGINS_API_OGMIOS_PROVIDER` | `builtin` by default. Selects the Ogmios API provider. |
+| Ogmios port | `plugins.api.ogmios.config.port` | — | `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` | `0` by default, which disables Ogmios startup. Set a nonzero port to enable the listener. |
+
+Ogmios uses the shared `api.tls` configuration by default. Set
+`plugins.api.ogmios.config.tls` to override the shared TLS fields for Ogmios;
+configure `mode`, `certFilePath`, and `keyFilePath` under the shared or
+provider-specific TLS mapping.
 
 ### Blockfrost provider
 
@@ -374,7 +485,38 @@ omits the provider and Dingo defaults it to `sqlite`, set a root `databasePath`
 that is not empty. Dingo rejects startup when `databasePath` is empty in either
 case.
 
+### SQLite metadata memory settings
+
+Configure these provider fields under `plugins.storage.metadata.config`. All
+values use MiB. These fields configure SQLite metadata connections only. They
+do not add top-level CLI flags or environment variables.
+
+| Setting | Provider YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Write connection page cache | `plugins.storage.metadata.config.writeCacheSizeMb` | — | — | `128` in non-API storage and `256` in API storage. Controls the SQLite page cache for the write connection. |
+| Read connection page cache | `plugins.storage.metadata.config.readCacheSizeMb` | — | — | `32`. Controls the SQLite page cache for each read connection. |
+| Memory map size | `plugins.storage.metadata.config.mmapSizeMb` | — | — | `256` in non-API storage and `1024` in API storage. Controls the memory map size used by the connections. |
+
+Set a field to zero or omit it to select the default for the current storage
+mode. Set an explicit positive value to override that default. A SQLite
+IndexerDB inherits these settings and uses the API storage defaults. Dingo
+rejects each field when its value exceeds `1,048,576` MiB at store startup.
+
+```yaml
+plugins:
+  storage:
+    metadata:
+      provider: "sqlite"
+      config:
+        writeCacheSizeMb: 256
+        readCacheSizeMb: 32
+        mmapSizeMb: 1024
+```
+
 ### SQL metadata TLS
+
+Dingo's MySQL metadata provider requires a MySQL server running version 8.0 or
+newer or a MariaDB server running version 10.11 or newer.
 
 Provider-generated PostgreSQL connections use `sslMode: verify-full` by
 default, which verifies the server certificate and hostname. Provider-generated
@@ -468,6 +610,16 @@ sticky-bit checks to that path. On Windows, they require an authenticated manife
 See the bootstrap and data maintenance guide for the required operational
 checks.
 
+### Database lifecycle cloud snapshot destination
+
+| Setting | YAML key | CLI flag | Environment variable | Default and validation |
+| --- | --- | --- | --- | --- |
+| Cloud snapshot destination | `databaseLifecycle.snapshotCloudDestination` | `--db-snapshot-cloud-destination` | `DINGO_DB_LIFECYCLE_SNAPSHOT_CLOUD_DESTINATION` | Empty by default. Set a URI such as `s3://bucket/prefix`, `gcs://bucket/prefix`, or a URI using an external backup provider scheme. Remote snapshot operations require `databaseLifecycle.snapshotTrustKeyFile`. Dingo requires an external URI scheme to match `plugins.storage.backup.provider`; built-in S3 and GCS destinations require a build with `dingo_extra_plugins`. |
+
+When configured, Dingo mirrors snapshots to the cloud destination. The offline
+`dingo database snapshot` and `dingo database restore` commands resolve the
+selected backup provider when a cloud URI uses its configured scheme.
+
 ### Bark remote lifecycle service
 
 The remote Bark lifecycle service is disabled by default. When enabled, it
@@ -519,10 +671,6 @@ Dingo rejects a source that sets both the literal form and the file form.
 | Generic plugin configuration field file | — | — | `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>_FILE` | Use instead of `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>`. Dingo reads the file as a plain string and does not parse its contents as YAML. |
 | `koios-parity` API key file | — | `--api-key-file` | `KOIOS_API_KEY_FILE` | Use instead of `--api-key` or `KOIOS_API_KEY`. CLI flags take precedence over environment variables. |
 | `koios-parity` metadata DSN file | — | `--metadata-dsn-file` | — | Use instead of `--metadata-dsn`. The file supplies the connection string as plain text. |
-| `node-parity from-genesis` Koios API key file | — | `--koios-api-key-file` | — | Use instead of `--koios-api-key`. The file supplies the API key used for the Koios request. |
-| `node-parity from-genesis` boundary capture directory | — | `--boundary-capture-dir` | — | Optional directory where the `from-genesis` UTxO comparison flow stores boundary captures when UTxO comparison is enabled. |
-| `node-parity from-genesis` transaction info batch size | — | `--koios-tx-info-batch-size` | — | `40` by default. Controls the number of transaction hashes in each `/tx_info` request. The valid range is `1` through `999`. The public host rejects request bodies over `5120` bytes, so use a larger value only with a host that accepts larger requests. |
-| `node-parity from-genesis` transaction info concurrency | — | `--koios-tx-info-concurrency` | — | `8` by default. Controls the number of `/tx_info` requests kept in flight. The valid range is `1` through `64`. |
 
 Every file-backed value must meet these requirements:
 
@@ -641,6 +789,17 @@ verification. Each setting in this table except the addresses applies to every
 address in `shelleyKesAgentAddresses`. The pin, client certificate, client key,
 plain-TCP switch, and profile all require `shelleyKesAgentAddress` or
 `shelleyKesAgentAddresses`; Dingo rejects any of them without an address.
+
+An empty `shelleyKesAgentProfile` remains valid when the remote agent serves
+only one profile because the local KES verification key (`vkey`) selects it.
+An agent with multiple profiles requires the node to set the corresponding
+profile name with the existing YAML key, `--shelley-kes-agent-profile`, or
+`SHELLEY_KES_AGENT_PROFILE`. The node also needs this setting to recover after
+a KES-key rotation. After the old local KES vkey no longer selects the profile,
+Dingo retries admission without the vkey. If the multi-profile agent refuses
+that retry while no profile is configured, Dingo adds `ErrRemoteProfileUnset`
+to the admission error, and the node cannot complete the rotated
+operational-certificate handoff.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and validation |
 | --- | --- | --- | --- | --- |

@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.94.2"
-description: Referencia y ejemplo completo de configuración de Dingo v0.94.2.
+title: "Referencia de configuración de Dingo v0.95.0"
+description: Referencia y ejemplo completo de configuración de Dingo v0.95.0.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.94.2. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.94.2](https://github.com/blinklabs-io/dingo/blob/v0.94.2/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.95.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.95.0](https://github.com/blinklabs-io/dingo/blob/v0.95.0/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -51,12 +51,64 @@ Dingo rechaza los datos del formato envolvente si falta `Version` o `Configurati
 | Servicios y diagnósticos | `bindAddr`, `privateBindAddr`, `relayPort`, `privatePort`, `metricsBindAddr`, `metricsAuthToken`, `metricsPort`, `healthPort`, `debugPort`, `debugBindAddr`, `trustedNtCIdleTimeout`, `debugMutexProfileFraction`, `debugBlockProfileRate`, `tracing`, `tracingEndpoint`, `tracingServiceName`, `tracingSampleRatio`, `tracingAlwaysSamplePools`, `localStateQueryViewMaxLifetime` | Configura los servicios públicos y privados, métricas, sondas de estado, perfiles, trazas y duración de instantáneas LocalStateQuery. |
 | Registro y TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | Selecciona la salida de registros y protege los servicios compatibles de API o Bark. |
 | Almacenamiento y API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Elige el historial almacenado, proveedores de almacenamiento, orden de transacciones y API de aplicaciones. |
+| Instancias de cadenas con nombre | `chains` | Permite ejecutar varias instancias de cadena en un mismo proceso mediante configuración YAML. |
 | Consenso y selección de plugins | `plugins.consensus` | Seleccione el proveedor de consenso utilizado por el nodo. |
 | Arranque y sincronización | `mithril`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configura el arranque desde instantáneas o génesis, la sincronización y la validación histórica. |
 | Gestión de los pares | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | Establece objetivos de pares, cuotas de origen y políticas de pares entrantes. |
 | Producción de bloques y reglas del ledger | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configura claves de forjado, umbrales de seguridad y comportamientos opcionales del ledger. |
 | Archivo y ciclo de vida de bases de datos | `bark*`, `historyExpiry`, `databaseLifecycle` | Sirve o consume datos de archivo, hace caducar el historial local y gestiona instantáneas. |
 | Índices opcionales y diagnósticos | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configura índices opcionales, actualizaciones autenticadas del registro, diagnósticos de paridad, caché y validación de inicio. |
+
+### Instancias de cadenas con nombre
+
+Configura `chains` como un mapa YAML no vacío. Cada entrada debe ser otro mapa y hereda la configuración raíz como plantilla; la entrada solo sustituye los ajustes que cambia. Los nombres deben comenzar por una letra minúscula o un dígito y solo pueden contener letras minúsculas, dígitos, guiones y guiones bajos. `chains` no tiene una opción CLI dedicada.
+
+```yaml
+network: preview
+databasePath: ".dingo"
+socketPath: "dingo.socket"
+relayPort: 3001
+healthPort: 12799
+plugins:
+  api:
+    utxorpc:
+      config:
+        port: 9090
+
+chains:
+  preview-a:
+    network: preview
+    databasePath: ".dingo-preview-a"
+    socketPath: "dingo-preview-a.socket"
+    relayPort: 3001
+    healthPort: 12799
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9090
+  mainnet-a:
+    network: mainnet
+    databasePath: ".dingo-mainnet-a"
+    socketPath: "dingo-mainnet-a.socket"
+    relayPort: 3011
+    healthPort: 12809
+    plugins:
+      api:
+        utxorpc:
+          config:
+            port: 9091
+```
+
+Dingo valida estos recursos antes de iniciar las instancias:
+
+- Utiliza rutas locales de almacenamiento y sockets distintas y no solapadas.
+- Evita conflictos entre direcciones y puertos de escucha, incluidos los listeners de API.
+- No compartas un destino de metadatos, un destino remoto de blob solapado, un destino de nube de instantáneas activo ni una identidad de productor de bloques en la misma red.
+
+Los ajustes propios del proceso permanecen en la raíz y no pueden variar entre entradas. Esta regla se aplica al modo de ejecución, el registro, los listeners de métricas y depuración, el perfilado y el tracing.
+
+Cuando existe `chains`, Dingo exige una invocación de servicio. Usa `dingo serve` para ejecutar todas las instancias configuradas. `dingo load`, `dingo sync`, las operaciones de `dingo mithril ...` y los comandos de mantenimiento `dingo database ...` no son válidos con una configuración `chains`. Dingo solo permite una invocación de `dingo` sin subcomando cuando el modo de ejecución efectivo es un modo de servicio.
 
 ### Proveedor de consenso
 
@@ -165,6 +217,23 @@ Dingo registra el número de pares distintos tras cargar el archivo y advierte s
 
 El ajuste `immutableDbPath` y el argumento posicional de `dingo load` aceptan un directorio local o una URL remota. Los orígenes remotos requieren `https://`; `http://` solo funciona con hosts de loopback. Dingo rechaza los destinos HTTPS privados o de uso especial en la URL inicial, tras cada redirección y en cada resolución DNS al conectarse. Las importaciones remotas ignoran los ajustes de proxy HTTP del entorno. Las raíces remotas deben proporcionar `tip.json` y tríadas numeradas de archivos `.chunk`, `.primary` y `.secondary`; se rechazan los datos publicados incompletos o con formato incorrecto. Dingo calcula límites agregados de transferencia, caché, datos temporales, espacio libre reservado y concurrencia según el rango de fragmentos solicitado. Si se supera un límite o falta espacio libre, la importación falla con un error y se eliminan los archivos temporales. Si la reproducción de confianza o el procesamiento fallan después de copiar bloques inmutables más allá de la punta aplicada del ledger, Dingo retrocede los bloques sin aplicar hasta esa punta antes de devolver el error original. La limpieza no deja bloques sin aplicar por delante del ledger. Si el backend rechaza el retroceso, se devuelven ambos errores y la base de datos requiere recuperación antes de otra carga. Consulta la guía de arranque y mantenimiento de datos para los requisitos de origen remoto, fragmentos e integridad.
 
+### Compresión del almacenamiento ImmutableDB
+
+Configura la compresión de los fragmentos bajo `plugins.storage.immutable.config` para el proveedor integrado `chunkfile`:
+
+```yaml
+plugins:
+  storage:
+    immutable:
+      provider: "chunkfile"
+      config:
+        compression: "mithril"
+```
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Compresión de fragmentos ImmutableDB | `plugins.storage.immutable.config.compression` | — | — | Configuración exclusiva de YAML; no existe una opción CLI ni una variable de entorno de nivel superior. El valor predeterminado es `none`, y una clave omitida o vacía también conserva los fragmentos completados como archivos planos. `mithril` conserva cada fragmento completado como un archivo tar comprimido con zstd en el formato de archivo de ImmutableDB de Mithril. Dingo puede leer los fragmentos planos y los archivos archivados existentes, y reutiliza los archivos Mithril conservados al reanudar una sincronización. Este ajuste solo funciona con el proveedor integrado `chunkfile`; los proveedores S3 y GCS no lo admiten. |
+
 ### Corroboración de arranque Genesis
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
@@ -188,6 +257,7 @@ Configura explícitamente el host cuando el proveedor deba aceptar conexiones UT
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` de forma predeterminada. El acceso remoto o desde fuera de loopback requiere un host explícito. |
+| Índice de datums | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false`, desactivado. En modo core, `true` crea el índice de datums y ejecuta el backfill que utiliza `ReadData`; `ReadData` permanece no disponible hasta que termina el backfill. Con `false`, el proveedor lee los datums desde el conjunto UTxO vivo y no abre una base de datos de perfil. En modo API, `ReadData` utiliza siempre el `IndexerDB` completo. El proveedor UTxO RPC integrado selecciona siempre el backfill del historial de transacciones en modo core; `ReadTx` permanece no disponible hasta que termina. No existe una opción CLI dedicada. |
 
 ### Proveedor Blockfrost
 
@@ -270,9 +340,34 @@ Los ajustes de `mithril.server` controlan `dingo mithril snapshot create` y `din
 
 Cuando `plugins.storage.metadata.provider` es `sqlite`, o se omite y Dingo utiliza `sqlite` de forma predeterminada, la raíz `databasePath` no puede estar vacía. Dingo rechaza el inicio si está vacía en cualquiera de esos casos.
 
+### Memoria del almacenamiento de metadatos SQLite
+
+Configura estos ajustes YAML anidados bajo `plugins.storage.metadata.config` para el proveedor `sqlite`. Dingo interpreta todos los valores en `MiB`; estas claves no añaden una opción CLI ni una variable de entorno de nivel superior.
+
+| Configuración | Clave YAML del proveedor | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Caché de escritura | `plugins.storage.metadata.config.writeCacheSizeMb` | — | — | `128` en los modos que no son API y `256` en modo API. Controla la caché de páginas de la conexión de escritura. Cero u omisión selecciona el valor predeterminado del modo de almacenamiento; un valor positivo lo sustituye. |
+| Caché de lectura | `plugins.storage.metadata.config.readCacheSizeMb` | — | — | `32`. Controla la caché de páginas de cada conexión de lectura. Cero u omisión selecciona el valor predeterminado; un valor positivo lo sustituye. |
+| Mapa de memoria | `plugins.storage.metadata.config.mmapSizeMb` | — | — | `256` en los modos que no son API y `1024` en modo API. Controla el tamaño del mapa de memoria usado por las conexiones. Cero u omisión selecciona el valor predeterminado del modo de almacenamiento; un valor positivo lo sustituye. |
+
+```yaml
+plugins:
+  storage:
+    metadata:
+      provider: sqlite
+      config:
+        writeCacheSizeMb: 256
+        readCacheSizeMb: 32
+        mmapSizeMb: 1024
+```
+
+Un `IndexerDB` de SQLite hereda estos ajustes y utiliza los valores predeterminados del modo API. Dingo rechaza cualquiera de los tres campos cuando supera `1.048.576` MiB al abrir el almacén.
+
 ### TLS de los metadatos SQL
 
 Las conexiones PostgreSQL generadas por el proveedor utilizan `sslMode: verify-full` de forma predeterminada para verificar el certificado y el nombre del servidor. Las conexiones MySQL generadas utilizan `tls=true` si no se establece `sslMode` y el host no es de loopback; `localhost`, `127.0.0.1` y `::1` están exentos. Un `dsn` explícito tiene prioridad y evita estos valores predeterminados generados.
+
+Debido a la versión del controlador incluido, el proveedor de metadatos MySQL requiere un servidor MySQL `8.0` o posterior o un servidor MariaDB `10.11` o posterior.
 
 Las operaciones de instantánea y restauración MySQL rechazan `tls=skip-verify` en lugar de degradar la conexión a TLS oportunista. Utiliza un modo explícito admitido, como `tls=false`, `tls=true` o `tls=preferred`, si la operación requiere otra configuración.
 
@@ -328,6 +423,18 @@ Al activar la duplicación de instantáneas en la nube, proporciona una clave de
 
 Las restauraciones locales sin una clave de confianza requieren un directorio de instantáneas privado y de confianza en Unix, y un manifiesto autenticado en Windows. Consulta la guía de arranque y mantenimiento de datos para realizar las comprobaciones operativas necesarias.
 
+### Destino de nube de las instantáneas de base de datos
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
+| --- | --- | --- | --- | --- |
+| Destino de nube de las instantáneas | `databaseLifecycle.snapshotCloudDestination` | `--db-snapshot-cloud-destination` | `DINGO_DB_LIFECYCLE_SNAPSHOT_CLOUD_DESTINATION` | Vacío de forma predeterminada. Introduce una URI con esquema y host. Dingo requiere `databaseLifecycle.snapshotTrustKeyFile` para las operaciones remotas. Dingo acepta una URI externa cuando su esquema coincide con `plugins.storage.backup.provider`; los esquemas integrados `s3` y `gcs` siguen requiriendo una compilación con `dingo_extra_plugins`. Las operaciones `dingo database snapshot` y `dingo database restore` utilizan el proveedor seleccionado cuando la URI coincide con su esquema. |
+
+### Proveedor de copias de seguridad externas
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Proveedor externo de copias de seguridad | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | Sin configurar de forma predeterminada. Selecciona el proveedor externo que atiende el esquema de URI de `databaseLifecycle.snapshotCloudDestination`. Configura las opciones específicas del proveedor seleccionado en el mapa `plugins.storage.backup.config`. |
+
 ### Servicio remoto de ciclo de vida de Bark
 
 El servicio remoto de ciclo de vida de Bark está desactivado de forma predeterminada. Al activarlo, ofrece `Stop`, `Restart` y `GetStatus`. Bark escucha en `127.0.0.1` de forma predeterminada cuando se monta este servicio; configura `barkHost` para exponerlo en otra interfaz.
@@ -361,10 +468,6 @@ Las entradas desde archivos son alternativas a los valores literales. Se aplica 
 | Archivo de campo genérico de configuración de plugins | — | — | `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>_FILE` | Sustituye a `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>`. Dingo lee el archivo como una cadena de texto, sin interpretarlo como YAML. |
 | Archivo de clave API de `koios-parity` | — | `--api-key-file` | `KOIOS_API_KEY_FILE` | Sustituye a `--api-key` o `KOIOS_API_KEY`. Las opciones CLI tienen prioridad sobre las variables de entorno. |
 | Archivo de DSN de metadatos de `koios-parity` | — | `--metadata-dsn-file` | — | Sustituye a `--metadata-dsn`. Aporta la cadena de conexión como texto. |
-| Archivo de clave Koios de `node-parity from-genesis` | — | `--koios-api-key-file` | — | Sustituye a `--koios-api-key`. Aporta la clave API de la solicitud Koios. |
-| Tamaño de lote de transacciones de `node-parity from-genesis` | — | `--koios-tx-info-batch-size` | — | `40` de forma predeterminada. Solo `node-parity from-genesis` admite esta opción. Controla el número de hashes de transacción por solicitud `/tx_info` y acepta valores de `1` a `999`. El host público rechaza cuerpos de solicitud de más de `5120` bytes. |
-| Concurrencia de transacciones de `node-parity from-genesis` | — | `--koios-tx-info-concurrency` | — | `8` de forma predeterminada. Solo `node-parity from-genesis` admite esta opción. Controla el número de solicitudes `/tx_info` que Dingo mantiene simultáneamente y acepta valores de `1` a `64`. |
-| Directorio de captura de límites de `node-parity from-genesis` | — | `--boundary-capture-dir` | — | El operador puede indicar un directorio de capturas de límites para la comparación de UTxO desde génesis. |
 
 Cada valor respaldado por archivos debe cumplir estos requisitos:
 
@@ -428,7 +531,7 @@ La opción `--shelley-kes-agent-socket` admite rutas de sockets del sistema de a
 | --- | --- | --- | --- | --- |
 | Dirección del agente KES remoto | `shelleyKesAgentAddress` o `blockProducerPools[].shelleyKesAgentAddress` | `--shelley-kes-agent-address` | `SHELLEY_KES_AGENT_ADDRESS` | Sin configurar. Introduce una dirección `host:port` para firmar mediante un agente remoto. En cada entrada de `blockProducerPools`, esta clave es una de las fuentes KES mutuamente excluyentes. |
 | Direcciones del agente KES remoto | `shelleyKesAgentAddresses` o `blockProducerPools[].shelleyKesAgentAddresses` | `--shelley-kes-agent-addresses` | `SHELLEY_KES_AGENT_ADDRESSES` | Sin configurar. Introduce una lista ordenada de direcciones `host:port`; Dingo valida cada entrada y utiliza la lista para el cambio ordenado entre agentes. No combines este campo con `shelleyKesAgentAddress` en el mismo nivel. |
-| Perfil del agente KES remoto | `shelleyKesAgentProfile` o `blockProducerPools[].shelleyKesAgentProfile` | `--shelley-kes-agent-profile` | `SHELLEY_KES_AGENT_PROFILE` | Sin configurar. El perfil selecciona la sesión de firma del agente remoto. Un perfil requiere `shelleyKesAgentAddress` o `shelleyKesAgentAddresses` del mismo nivel; los pools que comparten un listener remoto deben usar perfiles distintos. |
+| Perfil del agente KES remoto | `shelleyKesAgentProfile` o `blockProducerPools[].shelleyKesAgentProfile` | `--shelley-kes-agent-profile` | `SHELLEY_KES_AGENT_PROFILE` | El perfil puede quedar sin configurar cuando el agente solo sirve un perfil, porque Dingo puede seleccionar ese perfil con la clave pública KES local. Cuando el agente sirve varios perfiles, configura el nombre del perfil correspondiente mediante esta clave YAML, la opción CLI o la variable de entorno. Esta configuración también es necesaria para recuperar el nodo tras una rotación de la clave KES: cuando la clave antigua deja de seleccionar el perfil, Dingo reintenta la admisión sin la clave KES local; si el agente vuelve a rechazar la solicitud sin un perfil configurado, el error de admisión incluye `ErrRemoteProfileUnset` y el nodo no puede completar la entrega del certificado operativo rotado. Un perfil requiere `shelleyKesAgentAddress` o `shelleyKesAgentAddresses` del mismo nivel; los pools que comparten un listener remoto deben usar perfiles distintos. |
 | Pin de la clave del servidor del agente KES remoto | `shelleyKesAgentServerSpkiSha256` o `blockProducerPools[].shelleyKesAgentServerSpkiSha256` | `--shelley-kes-agent-server-spki-sha256` | `SHELLEY_KES_AGENT_SERVER_SPKI_SHA256` | Sin configurar. Introduce el SHA-256 en hexadecimal del SubjectPublicKeyInfo del certificado TLS del agente, que el agente registra al arrancar como `server_spki_sha256`. Dingo elimina los espacios en blanco iniciales y finales y exige exactamente 64 caracteres hexadecimales. Si se configura, Dingo autentica el agente solo mediante este pin, no mediante una autoridad de certificación. Si no se configura, Dingo verifica el certificado del agente con x509 estándar frente a las raíces del sistema para el nombre de host de la dirección; en Unix, `SSL_CERT_FILE` y `SSL_CERT_DIR` seleccionan una CA privada. No se puede combinar con `shelleyKesAgentPlaintext`. |
 | Certificado de cliente del agente KES remoto | `shelleyKesAgentClientCertFile` o `blockProducerPools[].shelleyKesAgentClientCertFile` | `--shelley-kes-agent-client-cert-file` | `SHELLEY_KES_AGENT_CLIENT_CERT_FILE` | Sin configurar. Ruta al certificado de cliente TLS en formato PEM de este nodo para el agente remoto. Es opcional; configúralo junto con `shelleyKesAgentClientKeyFile` o deja ambos sin configurar. Con ambos configurados, Dingo presenta el certificado cuando el agente lo solicita, y el enlace usa TLS mutuo solo en ese caso; el agente decide si lo solicita, y Bursa lo solicita solo cuando `kes_agent.attested_client_ca_file` está configurado. Sin ellos, Dingo no envía certificado de cliente. No se puede combinar con `shelleyKesAgentPlaintext`. |
 | Clave de cliente del agente KES remoto | `shelleyKesAgentClientKeyFile` o `blockProducerPools[].shelleyKesAgentClientKeyFile` | `--shelley-kes-agent-client-key-file` | `SHELLEY_KES_AGENT_CLIENT_KEY_FILE` | Sin configurar. Ruta a la clave de cliente TLS en formato PEM de este nodo para el agente remoto. Dingo rechaza una clave de cliente sin certificado de cliente, y un certificado sin clave. |
@@ -442,6 +545,14 @@ El enlace con un agente remoto usa TLS 1.3 de forma predeterminada. Dingo autent
 ### Proveedor Kupo
 
 El proveedor Kupo opcional se configura bajo `plugins.api.kupo`. Utiliza `provider: "builtin"` para seleccionar el integrado. Kupo requiere `storageMode: api`; `--kupo-provider` selecciona el proveedor desde CLI. Un valor `0` en `plugins.api.kupo.config.port` desactiva el servicio.
+
+### Proveedor Ogmios
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Proveedor Ogmios | `plugins.api.ogmios.provider` | `--ogmios-provider` | `DINGO_PLUGINS_API_OGMIOS_PROVIDER` | Dingo utiliza `builtin` de forma predeterminada. Selecciona el proveedor Ogmios mediante esta configuración. |
+| Puerto de Ogmios | `plugins.api.ogmios.config.port` | — | `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` | `0` desactiva el inicio de forma predeterminada. Un puerto distinto de cero inicia el listener de Ogmios. Ogmios funciona con `storageMode: core` y `storageMode: api`. |
+| TLS de Ogmios | `plugins.api.ogmios.config.tls` | — | — | Dingo hereda la política TLS compartida de `api.tls`. Configura este bloque para sustituir la política compartida únicamente para Ogmios. |
 
 El ejemplo también contiene patrones de despliegue comentados para nodos relay, API/datos, productores, archivos, caducidad del historial y desarrollo. Revisa sus advertencias antes de activar ajustes que alteren el consenso, el forjado o la exposición a la red.
 

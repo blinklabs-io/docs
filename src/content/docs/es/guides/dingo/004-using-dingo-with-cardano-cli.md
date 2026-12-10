@@ -48,6 +48,18 @@ Consulta la punta de Preview a través del nodo Dingo:
 --socket-path dingo.socket
 ```
 
+### Consultar el estado de gobernanza
+
+Consulta el estado de gobernanza actual del nodo a través del socket de nodo a cliente de Dingo:
+
+```
+./cardano-cli query gov-state \
+  --testnet-magic 2 \
+  --socket-path dingo.socket
+```
+
+La consulta solo devuelve el estado de gobernanza de la punta actual; Dingo no reconstruye respuestas para puntos históricos o fijados. Dingo no responde mientras haya acciones de gobernanza pendientes, incluidas las acciones pendientes en la instantánea del inicio de la época, o mientras no estén disponibles los datos necesarios del límite de la época.
+
 ⚠️ El `--socket-path` anterior presupone que descargaste cardano-cli en `~/dingo`. Ajusta la ruta si lo instalaste en otra ubicación. Puedes obtener la ruta absoluta de `dingo.socket` con `realpath dingo.socket`.
 
 ![Consulta de la punta de Dingo](/dingo-query-tip.png)
@@ -105,3 +117,14 @@ echo export CARDANO_NODE_NETWORK_ID=2 >> ~/.bashrc
 ### ¡Enhorabuena! Ya puedes utilizar el nodo Dingo con Cardano CLI.
 
 Consulta más información en la [documentación de Cardano CLI](https://developers.cardano.org/docs/get-started/cli-operations/basic-operations/get-started/).
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

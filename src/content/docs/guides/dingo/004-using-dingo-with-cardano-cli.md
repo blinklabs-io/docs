@@ -84,6 +84,18 @@ Run the following command to query the tip:
 
 ![dingo-query-tip](/dingo-query-tip.png)
 
+### Query Governance State
+
+Query the current governance state of the Preview network through the Dingo node-to-client socket:
+
+```
+./cardano-cli query gov-state \
+  --testnet-magic 2 \
+  --socket-path dingo.socket
+```
+
+Dingo answers this query only for the current chain tip; it does not return governance state for a historical or otherwise non-current pinned point. Dingo may refuse to answer while governance actions remain pending, including actions pending at epoch start, or while required epoch-boundary governance data is unavailable.
+
 
 ***
 
@@ -152,3 +164,14 @@ echo export CARDANO_NODE_NETWORK_ID=2 >> ~/.bashrc
 
 ### Congratulations! You are now ready to use your Dingo node with the Cardano CLI!
 Learn more about the Cardano CLI at [https://developers.cardano.org](https://developers.cardano.org/docs/get-started/cli-operations/basic-operations/get-started/)
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

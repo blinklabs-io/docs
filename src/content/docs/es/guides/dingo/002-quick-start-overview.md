@@ -22,7 +22,7 @@ Descarga la última versión desde [GitHub](https://github.com/blinklabs-io/ding
 ```
 mkdir -p ~/dingo
 cd ~/dingo
-wget https://github.com/blinklabs-io/dingo/releases/download/v0.94.2/dingo-v0.94.2-linux-amd64.tar.gz -O - | tar -xz
+wget https://github.com/blinklabs-io/dingo/releases/download/v0.95.0/dingo-v0.95.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 Comprueba que el binario funcione:
@@ -94,7 +94,7 @@ Al reanudar una devnet persistente sin `--reset`, Dingo solo restaura o actualiz
 
 ## Paso 2 - Crear dingo.yaml
 
-Consulta la [referencia de configuración](/es/guides/dingo/009-configuration-reference/) para conocer todos los ajustes, valores predeterminados y sustituciones mediante entorno o línea de comandos de Dingo v0.94.2. Descarga el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example) de esa versión como punto de partida.
+Consulta la [referencia de configuración](/es/guides/dingo/009-configuration-reference/) para conocer todos los ajustes, valores predeterminados y sustituciones mediante entorno o línea de comandos de Dingo v0.95.0. Descarga el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example) de esa versión como punto de partida.
 
 Dingo incorpora las configuraciones de red de Cardano, incluidos los archivos de génesis y config.json, para preview, preprod, mainnet, DijkstraNet y `prime-mainnet`. Selecciona DijkstraNet con la opción de red `dijkstra`; DijkstraNet utiliza la magia de red `6`. Para seleccionar `prime-mainnet`, configura `network: "prime-mainnet"` en `dingo.yaml`. No necesitas descargar las configuraciones por separado.
 
@@ -129,6 +129,10 @@ plugins:
       config:
         port: 0
     utxorpc:
+      provider: "builtin"
+      config:
+        port: 0
+    ogmios:
       provider: "builtin"
       config:
         port: 0
@@ -192,7 +196,7 @@ EOF
 
 📝 Bark calcula su ventana de seguridad cerca de la punta a partir del estado actual del ledger. No busques ni establezcas manualmente `barkSecurityWindow` en esta configuración.
 
-💡 Los servidores de API permanecen inactivos fuera de `storageMode: "api"`, y un puerto `0` desactiva esa API.
+💡 Blockfrost, Mesh y Kupo solo funcionan con `storageMode: "api"`; UTxO RPC y Ogmios pueden configurarse con `storageMode: "core"` o `storageMode: "api"`. El puerto `0` desactiva el listener de cada proveedor.
 
 ```yaml
 midnight:

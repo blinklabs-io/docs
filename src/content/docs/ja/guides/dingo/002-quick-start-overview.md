@@ -37,7 +37,7 @@ Go に書かれている Cardano ブロックチェーンノードは、ミニ�
 ```
 mkdir -p ~/dingo
 cd ~/dingo
- wget https://github.com/blinklabs-io/dingo/releases/download/v0.94.2/dingo-v0.94.2-linux-amd64.tar.gz -O - | tar -xz
+ wget https://github.com/blinklabs-io/dingo/releases/download/v0.95.0/dingo-v0.95.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 実行中のバイナリの動作を確認することができます。
@@ -125,7 +125,7 @@ Dingo は `cardano/keys/` ディレクトリに `faucet.skey`、`faucet.vkey`、
 
 ## ステップ2 - dingo.yaml構成ファイルを作成する
 
- すべての Dingo v0.94.2 の設定、デフォルト、および環境、またはコマンドラインのオーバーライドについては、[構成リファレンス](/ja/guides/dingo/009-configuration-reference/)を参照してください。 リリースマッチした [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example)をダウンロードし、自分の設定の開始点として使用してください。
+ すべての Dingo v0.95.0 の設定、デフォルト、および環境、またはコマンドラインのオーバーライドについては、[構成リファレンス](/ja/guides/dingo/009-configuration-reference/)を参照してください。 リリースマッチした [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example)をダウンロードし、自分の設定の開始点として使用してください。
 
 Dingoは、プレビュー、プリプロド、メインネット、`prime-mainnet`、およびテストネットであるDijkstraNetの組み込みCardanoネットワーク構成（genesisファイル、config.json）を提供します。`dijkstra` を選択するには、`network: "dijkstra"` を設定します。ネットワークに `prime-mainnet` を指定するには、`network: "prime-mainnet"` を設定します。ネットワークマジックには `6` を使用します。これらを別々にダウンロードする必要はありません。
 
@@ -160,6 +160,10 @@ plugins:
       config:
         port: 0
     utxorpc:
+      provider: "builtin"
+      config:
+        port: 0
+    ogmios:
       provider: "builtin"
       config:
         port: 0
@@ -224,7 +228,7 @@ EOF
 
 > 現在、Barkは、現在のレジャー状態から近いチップ安全ウィンドウを導き出します。この設定では、マニュアル`barkSecurityWindow`値を探し、設定しないでください。
 
-> REST API サーバーは、`storageMode: "api"` の外部に非アクティブにとどまり、`0` のポート値がその API を無効にします。
+> `plugins.api` では、各 API の `config.port` を設定します。Blockfrost、Mesh、Kupo は API ストレージを必要とします。UTxO RPC と Ogmios は、コアストレージまたは API ストレージで設定できます。各リスナーを無効にするには、対応する `config.port` に `0` を設定します。
 
 ```yaml
 midnight:

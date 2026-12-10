@@ -5,10 +5,12 @@ description: Configure Dingo APIs for applications and Bark for Dingo archive tr
 
 ## Application APIs
 
-Dingo's Blockfrost-compatible REST, Mesh/Rosetta REST, UTxO RPC, and
-Kupo-compatible REST interfaces serve application clients. They require
-`storageMode: api`, which stores historical transaction data for queries.
-Configure each listener under `plugins.api`; set its port to `0` to disable it.
+Dingo's Blockfrost-compatible REST, Mesh/Rosetta REST, UTxO RPC,
+Kupo-compatible REST, and Ogmios interfaces serve application clients.
+Blockfrost, Mesh, and Kupo require `storageMode: api`, which stores historical
+transaction data for queries. UTxO RPC and Ogmios can run in either `core` or
+`api` storage mode. Configure each listener under `plugins.api`; set its port
+to `0` to disable it.
 
 | Interface | Protocol | Default port |
 | --- | --- | ---: |
@@ -16,6 +18,7 @@ Configure each listener under `plugins.api`; set its port to `0` to disable it.
 | Mesh (Rosetta) | HTTP/REST | `8080` |
 | UTxO RPC | Connect/gRPC and HTTP | `9090` |
 | Kupo-compatible API | HTTP/REST | Default `port: 0` (disabled); built-in provider example: `1442` |
+| Ogmios | HTTP and WebSocket JSON-RPC | `0` (disabled) |
 
 Kupo uses the built-in provider. Enable it with `storageMode: api` and a
 nonzero provider port. For example:
@@ -36,7 +39,12 @@ corresponding environment variable is
 `DINGO_PLUGINS_API_KUPO_CONFIG_PORT`. The provider follows the node's normal
 start and stop lifecycle.
 
-For example, enable the built-in Blockfrost and UTxO RPC providers in
+Select the built-in provider with `--ogmios-provider=builtin`. The YAML port
+key is `plugins.api.ogmios.config.port`; the corresponding environment variable
+`DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT`. The provider follows the node's normal
+start and stop lifecycle.
+
+For example, enable the built-in Blockfrost, UTxO RPC, and Ogmios providers in
 `dingo.yaml`:
 
 ```yaml
@@ -57,6 +65,10 @@ plugins:
       config:
         port: 9090
         host: "127.0.0.1"
+    ogmios:
+      provider: builtin
+      config:
+        port: 1337
 ```
 
 ### Blockfrost mutation requests
@@ -103,8 +115,8 @@ that limit unlimited. A positive value enables the corresponding global or
 per-client limit. When requests reach an enabled limit, Dingo returns HTTP
 `429` with `Retry-After: 1`.
 
-The complete v0.94.2 configuration reference and release-matched
-[`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example) are
+The complete v0.95.0 configuration reference and release-matched
+[`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example) are
 available on this site. Use configuration files with their matching release;
 provider options can change between versions.
 
@@ -115,7 +127,7 @@ Kupo. The built-in UTxO RPC listener binds to `127.0.0.1` by default. To allow
 remote access, set `plugins.api.utxorpc.config.host` explicitly; the shared
 API bind address alone does not expose this listener. The `api.tls` and
 `api.auth` settings define shared defaults. A provider can override either
-policy under its own `plugins.api.<name>.config` block.
+policy under its own `plugins.api.<name>.config` block, including Ogmios.
 Provider-specific TLS settings take precedence over the shared TLS defaults.
 Shared API authentication is disabled by default. The built-in Blockfrost
 mutation policy is separate: its mutation admission limits apply only to those

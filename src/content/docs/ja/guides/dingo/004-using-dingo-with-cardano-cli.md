@@ -92,6 +92,18 @@ Dingoノードを使用してデータを提供し、previewブロックチェ�
 
 ![dingo-query-tip](/dingo-query-tip.png)
 
+### ガバナンス状態をクエリ
+
+DingoノードのNode-to-Clientソケットを使用して、ノードの現在のガバナンス状態を取得するには、次のコマンドを実行します。
+
+```
+./cardano-cli query gov-state \
+  --testnet-magic 2 \
+  --socket-path dingo.socket
+```
+
+Dingoはこのクエリに現在のチェーンTipでのみ回答します。過去のTipなど、現在のTipではない地点のガバナンス状態は取得できません。ガバナンスアクションが保留中の場合や、エポック境界で必要なデータをまだ利用できない場合、Dingoはクエリに応答しないことがあります。
+
 
 ***
 
@@ -168,3 +180,14 @@ echo export CARDANO_NODE_NETWORK_ID=2 >> ~/.bashrc
 
 ### おめでとうございます。Cardano CLIでDingoノードを使用する準備が整いました！
 Cardano CLIの詳細については、[https://developers.cardano.org](https://developers.cardano.org/docs/get-started/cli-operations/basic-operations/get-started/)を参照してください。
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

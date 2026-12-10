@@ -7,7 +7,7 @@ description: アプリケーション用の Dingo API と Dingo のアーカイ�
 
 ## アプリケーション API
 
-Dingo は、アプリケーションクライアント向けに Blockfrost 互換 REST、Mesh/Rosetta REST、UTxO RPC、Kupo 互換 REST インターフェイスを提供します。これらには、クエリ用の過去のトランザクションデータを保存する `storageMode: api` が必要です。各リスナーは `plugins.api` で設定し、ポートを `0` にすると無効になります。
+Dingo は、アプリケーションクライアント向けに Blockfrost 互換 REST、Mesh/Rosetta REST、UTxO RPC、Kupo 互換 REST、Ogmios のインターフェイスを提供します。Ogmios は HTTP and WebSocket JSON-RPC を使用します。Blockfrost、Mesh、Kupo には、クエリ用の過去のトランザクションデータを保存する `storageMode: api` が必要です。UTxO RPC と Ogmios は、`storageMode: core` または `storageMode: api` で実行できます。各リスナーは `plugins.api` で設定し、ポートを `0` にすると無効になります。
 
 | インターフェイス | プロトコル | 既定のポート |
 | --- | --- | ---: |
@@ -15,6 +15,7 @@ Dingo は、アプリケーションクライアント向けに Blockfrost 互�
 | Mesh (Rosetta) | HTTP/REST | `8080` |
 | UTxO RPC | Connect/gRPC and HTTP | `9090` |
 | Kupo 互換 API | HTTP/REST | 既定値は `port: 0`（無効）、組み込みプロバイダーの例は `1442` |
+| Ogmios | HTTP and WebSocket JSON-RPC | `0`（既定値、無効） |
 
 Kupo は組み込みプロバイダーを使用します。`storageMode: api` と 0 以外のプロバイダーポートを設定して有効にします。次に例を示します。
 
@@ -30,7 +31,9 @@ plugins:
 
 `--kupo-provider=builtin` オプションは、コマンドラインから組み込みプロバイダーを選択します。YAML のポートキーは `plugins.api.kupo.config.port`、対応する環境変数は `DINGO_PLUGINS_API_KUPO_CONFIG_PORT` です。プロバイダーは、ノードの通常の起動と停止のライフサイクルに従います。
 
-たとえば、`dingo.yaml` で組み込みの Blockfrost と UTxO RPC プロバイダーを有効にします。
+Ogmios は組み込みプロバイダーを使用し、YAML の `plugins.api.ogmios.config.port` に `0` 以外の値を設定すると有効になります。`--ogmios-provider=builtin` オプションは、コマンドラインから組み込みプロバイダーを選択します。対応する環境変数は `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` です。
+
+たとえば、`dingo.yaml` で組み込みの Blockfrost、UTxO RPC、Ogmios プロバイダーを有効にします。
 
 ```yaml
 storageMode: api
@@ -50,6 +53,10 @@ plugins:
       config:
         port: 9090
         host: "127.0.0.1"
+    ogmios:
+      provider: builtin
+      config:
+        port: 1337
 ```
 
 <a id="blockfrost-mutation-requests"></a>
@@ -74,13 +81,13 @@ Blockfrost の pool-list ルートには、変更リクエストとは別に任�
 
 外部からの変更アクセスを意図的に公開する場合は、ネットワーク層のアクセス制御を設定してください。意図しない公開を避けるため、既定のループバックホストを維持してください。
 
-このサイトでは、完全な v0.94.2 設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example) を参照できます。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
+このサイトでは、完全な v0.95.0 設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example) を参照できます。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
 
 <a id="secure-api-access"></a>
 
 ## API アクセスの保護
 
-共有 API バインドアドレスは、Kupo を含む選択された API プロバイダーに適用されます。組み込みの UTxO RPC プロバイダーは、`host` を設定しない場合、共有 API バインドアドレスではなく `127.0.0.1` で待ち受けます。リモートアクセスを許可するには `plugins.api.utxorpc.config.host` を明示的に設定してください。`api.tls` と `api.auth` は共有の既定値を定義します。各プロバイダーは、自身の `plugins.api.<name>.config` ブロックでどちらのポリシーも上書きできます。プロバイダー固有の TLS 設定は共有の TLS 既定値より優先されます。共有 API 認証は既定では無効です。組み込みの Blockfrost の変更ポリシーは独立しており、変更ルートは認証なしで利用できます。変更リクエストの受け入れ制限は、これらの Blockfrost 変更ルートにのみ適用され、リスナー上のすべてのルートには適用されません。
+共有 API バインドアドレスは、Kupo と Ogmios を含む選択された API プロバイダーに適用されます。組み込みの UTxO RPC プロバイダーは、`host` を設定しない場合、共有 API バインドアドレスではなく `127.0.0.1` で待ち受けます。リモートアクセスを許可するには `plugins.api.utxorpc.config.host` を明示的に設定してください。`api.tls` と `api.auth` は共有の既定値を定義します。各プロバイダーは、自身の `plugins.api.<name>.config` ブロックでどちらのポリシーも上書きできます。プロバイダー固有の TLS 設定は共有の TLS 既定値より優先されます。共有 API 認証は既定では無効です。組み込みの Blockfrost の変更ポリシーは独立しており、変更ルートは認証なしで利用できます。変更リクエストの受け入れ制限は、これらの Blockfrost 変更ルートにのみ適用され、リスナー上のすべてのルートには適用されません。
 トークン認証を有効にした場合は `Authorization: Bearer <token>` を送信します。UTxO RPC の HTTP および Connect/gRPC ルートでも Bearer トークンを使用します。
 
 認証は、ヘルスチェックを含む、そのリスナーのすべてのルートに適用されます。プローブがトークンを送信するよう設定するか、認証情報を付加できないプローブでは TCP チェックを使用してください。Dingo は不完全な TLS 証明書と鍵の組を起動時に拒否し、トークンや鍵の内容をログに出力しません。

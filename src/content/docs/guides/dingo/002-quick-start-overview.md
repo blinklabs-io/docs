@@ -33,7 +33,7 @@ Download the latest release from the <a href="https://github.com/blinklabs-io/di
 ```
 mkdir -p ~/dingo
 cd ~/dingo
-  wget https://github.com/blinklabs-io/dingo/releases/download/v0.94.2/dingo-v0.94.2-linux-amd64.tar.gz -O - | tar -xz
+  wget https://github.com/blinklabs-io/dingo/releases/download/v0.95.0/dingo-v0.95.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 You can verify the binary works by running:
@@ -137,9 +137,9 @@ data.
 
 ## Step 2 - Create dingo.yaml Configuration File
 
-For all Dingo v0.94.2 settings, defaults, and environment or command-line
+For all Dingo v0.95.0 settings, defaults, and environment or command-line
 overrides, see the [configuration reference](/guides/dingo/009-configuration-reference/).
-Download the release-matched [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example)
+Download the release-matched [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example)
 to use as a starting point for your own settings.
 
 Dingo ships with embedded Cardano network configurations for `preview`, `preprod`, `mainnet`, DijkstraNet (`dijkstra`), and `prime-mainnet`. You do not need to download them separately. Set `network: "dijkstra"` to select DijkstraNet; its network magic is `6`.
@@ -181,6 +181,10 @@ plugins:
       config:
         port: 0
     utxorpc:
+      provider: "builtin"
+      config:
+        port: 0
+    ogmios:
       provider: "builtin"
       config:
         port: 0
@@ -244,7 +248,7 @@ EOF
 
 > 📝 Bark now derives its near tip safety window from the current ledger state. Do not look for or set a manual `barkSecurityWindow` value in this configuration.
 
-> 💡 API servers stay inactive outside `storageMode: "api"`, and a port value of `0` disables that API.
+> 💡 Blockfrost, Mesh, and Kupo require `storageMode: "api"`. Configure UTxO RPC and Ogmios in either `core` or `api` storage mode. Set each provider's port to `0` to disable that listener.
 
 ```yaml
 midnight:

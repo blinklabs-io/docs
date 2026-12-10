@@ -75,7 +75,7 @@ sudo systemctl reload prometheus
 
 ### 3. Add the Prometheus datasource
 
-Grafana needs a Prometheus datasource marked as the default. Skip this step only if your existing Prometheus datasource is already the default; otherwise add this one, or turn on **Default** for yours in **Connections → Data sources**.
+Grafana uses a Prometheus datasource marked as the default for the initial dashboard selection. Skip this step only if your existing Prometheus datasource is already the default; otherwise add this one, or turn on **Default** for yours in **Connections → Data sources**. Select another Prometheus datasource from the dashboard's **Prometheus** dropdown when needed.
 
 ```bash
 sudo tee /etc/grafana/provisioning/datasources/prometheus.yaml >/dev/null <<'EOF'
@@ -149,14 +149,15 @@ sudo systemctl reload prometheus
 
 ## Datasource
 
-All dashboards reference their Prometheus datasource with UID `default`, Grafana's built-in alias for whichever datasource is marked as default. As long as your Prometheus datasource is marked as the default, the dashboards find it without any UID changes.
+For the metrics dashboards, `$datasource` selects the Prometheus datasource used by every panel and compatible template-variable query. Grafana initializes it with the datasource marked as default, and the **Prometheus** dropdown can change it. The Dingo menu preserves the selected datasource while navigating between dashboards.
 
 ## Template variables
 
-All dashboards include two template variables that auto-discover dingo instances:
+Metrics dashboards use `$datasource` plus two template variables that auto-discover dingo instances:
 
 | Variable | Query | Purpose |
 |----------|-------|---------|
+| `$datasource` | Prometheus datasources | Selects the Prometheus datasource for panels and compatible template-variable queries. |
 | `$network` | `label_values(dingo_build_info, network)` | Selects the Cardano network (`preview`, `preprod`, `mainnet`). |
 | `$instance` | `label_values(dingo_build_info{network="$network"}, instance)` | Selects specific dingo instance(s). Multi-select with "All" default. |
 
@@ -174,7 +175,7 @@ Set `$node_instance` to the hostname/port reported by your node_exporter scrape 
 
 ## Navigation
 
-Dashboard-level links at the top of each dashboard connect all 5 dashboards. Links preserve the selected time range and template variables.
+The **Dingo** menu in the top bar lists all dashboards tagged `dingo` and preserves the selected time range and compatible template variables, including `$datasource`, during navigation.
 
 ## Dormant metrics
 
@@ -220,7 +221,7 @@ Install the plugin (step 1 above) and restart Grafana. If running in a managed e
 Check that Prometheus is scraping your Dingo node: open Prometheus in the browser, go to **Status → Targets**, and confirm the `dingo` job is up. Also verify the `$network` and `$instance` template variables at the top of the dashboard are set to the correct values.
 
 **Datasource not found**
-The dashboards use whichever datasource is marked as default. In **Connections → Data sources**, open your Prometheus datasource and turn on **Default**.
+Select the correct datasource from the **Prometheus** dropdown, or open it in **Connections → Data sources** and turn on **Default**.
 
 **Dashboards not appearing after provisioning**
 Confirm `/etc/grafana/provisioning/dashboards/dingo.yaml` references the correct path. Grafana auto-reloads provisioned dashboards every 30 seconds; if it hasn't appeared after a minute, check the Grafana log (`journalctl -u grafana-server`) for errors.
