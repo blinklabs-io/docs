@@ -3,8 +3,6 @@ title: Raspberry Pi Block Producer with History Expiry
 description: SPO Guide for Dingo Pools - Run a Dingo block producer with history expiry on Ubuntu on a Raspberry Pi, with an optional Bursa KES agent and an optional Bursa signer.
 ---
 
-![A dingo pup hugging a raspberry](/dingo-pup-raspberry-pi.png)
-
 This guide sets up a Dingo block producer on a Raspberry Pi running Ubuntu Server.
 The node runs with history expiry, so it keeps only recent block bodies and fits on a small disk.
 
