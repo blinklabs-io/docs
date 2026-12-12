@@ -262,8 +262,9 @@ This step is for a local agent set up as in Option B.
 Run these on the Pi. `--out` refuses to replace an existing file, so work in a new, empty directory for each rotation:
 
 ```
-mkdir rotation-$(date +%F) && cd rotation-$(date +%F)
-sudo bursa kes-agent control \
+rotation_dir=$(mktemp -d "./rotation-$(date +%F)-XXXXXX") &&
+  cd "$rotation_dir" &&
+  sudo bursa kes-agent control \
   --config /etc/bursa/kes-agent/kes-agent.yaml gen-staged-key --out kes.vkey
 ```
 
