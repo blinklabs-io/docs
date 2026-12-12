@@ -179,7 +179,7 @@ databaseLifecycle:
   # Default: 0.
   snapshotRetention: 0
   # Optional cloud mirror for snapshots.
-  # 同じバケットを使うチェーン間では、スナップショットの宛先を同一または入れ子にできません。一方のオブジェクトプレフィックスがパスセグメント境界で他方を含む場合、検証は宛先を重複として扱います。
+  # 同じバケットを使うチェーン間では、スナップショットの宛先を同一にしたり、入れ子にしたりできません。オブジェクトプレフィックスの一方がパスセグメントの境界で他方を含む場合、検証は宛先を重複として扱います。
   # snapshotCloudDestination: ""
   # snapshotCloudDestinationPrefix: ""
   # Capture an automatic snapshot every N epoch closes.
