@@ -241,7 +241,7 @@ Copy `vrf.skey`, `node.cert`, the client certificate and its key to `/etc/dingo/
   --block-producer \
   --shelley-vrf-key /etc/dingo/keys/vrf.skey \
   --shelley-opcert /etc/dingo/keys/node.cert \
-  --shelley-kes-agent-address kes-agent.example:9443 \
+  --shelley-kes-agent-address AGENT_IP:7000 \
   --shelley-kes-agent-client-cert-file /etc/dingo/keys/kes-client.crt \
   --shelley-kes-agent-client-key-file /etc/dingo/keys/kes-client.key \
   --shelley-kes-agent-server-spki-sha256 <agent pin>
@@ -254,12 +254,16 @@ To fail over between agents, list them in order with `--shelley-kes-agent-addres
 
 ## Step 6 - Create and rotate the KES key in an agent
 
-Skip this step with a KES key file.
+This step is for a local agent set up as in Option B.
 
-Run these on the host where the agent's control socket is:
+- **KES key file:** generate a new KES key pair and operational certificate as in Steps 1 to 6 of [Generate Pool Keys](/guides/dingo/spo-guides/002-generate-pool-keys/), replace `kes.skey` and `node.cert` in `/etc/dingo/keys`, then restart the node.
+- **Remote agent:** follow Step 5 and "Rotate the KES key" in [Run Redundant Block Producers with a KES Agent](/guides/dingo/spo-guides/014-ha-block-producers-with-a-kes-agent/). That agent runs under a different user and config path than the commands below.
+
+Run these on the Pi. `--out` refuses to replace an existing file, so work in a new, empty directory for each rotation:
 
 ```
-sudo -u bursa-kes-agent bursa kes-agent control \
+mkdir rotation-$(date +%F) && cd rotation-$(date +%F)
+sudo bursa kes-agent control \
   --config /etc/bursa/kes-agent/kes-agent.yaml gen-staged-key --out kes.vkey
 ```
 
@@ -276,22 +280,21 @@ bursa cert op-cert --kes-vkey kes.vkey --cold-skey cold.skey \
 Install it in the agent and check the result:
 
 ```
-sudo -u bursa-kes-agent bursa kes-agent control \
+sudo bursa kes-agent control \
   --config /etc/bursa/kes-agent/kes-agent.yaml install-key --opcert node.cert
-sudo -u bursa-kes-agent bursa kes-agent control \
+sudo bursa kes-agent control \
   --config /etc/bursa/kes-agent/kes-agent.yaml info
 ```
 
 The agent checks the certificate against the cold verification key before it accepts the key.
 
-Then give the node the new certificate:
-
-- **Remote agent:** nothing to do. The node picks up a newer certificate from the agent.
-- **Local agent in `sign` mode, or a key file:** replace `/etc/dingo/keys/node.cert`, then reload the node:
+Then give the node the new certificate. Replace `/etc/dingo/keys/node.cert` and restart the node, in a gap between leader slots:
 
 ```
-sudo systemctl kill -s HUP dingo
+sudo systemctl restart dingo
 ```
+
+From `install-key` on, the agent signs only headers that carry the new certificate, so do the install and the restart in one sitting.
 
 Rotate before the KES key reaches its last evolution. On preview that is 62 periods of 129600 slots, about 93 days.
 
@@ -380,11 +383,20 @@ curl -fsSL https://apt.grafana.com/gpg.key | sudo gpg --dearmor -o /etc/apt/keyr
 echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" | sudo tee /etc/apt/sources.list.d/grafana.list
 sudo apt update
 sudo apt install -y grafana
-sudo systemctl enable --now grafana-server
 ```
 
-Grafana listens on port `3000` on every interface.
-Its first login is `admin` / `admin`, and it asks for a new password. Set one before you do anything else.
+Grafana listens on port `3000` on every interface, and its default login is `admin` / `admin`.
+Set your own password before the first start. In `/etc/grafana/grafana.ini`, under `[security]`:
+
+```
+admin_password = <your password>
+```
+
+Then start it:
+
+```
+sudo systemctl enable --now grafana-server
+```
 
 Then follow [Dingo Grafana Dashboards](/guides/dingo/spo-guides/008-grafana-dashboard/) from its step 1: install the Business Text plugin, add the Prometheus datasource and provision the dashboards.
 Every dashboard needs the Business Text plugin for its header panel.
