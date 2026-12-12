@@ -391,9 +391,9 @@ Badger プロバイダーで `plugins.storage.blob.config.gc` を `true` に設�
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | スナップショットのクラウド保存先 | `databaseLifecycle.snapshotCloudDestination` | — | — | クラウドスナップショットの保存先を指定します。 |
-| スナップショットのクラウド保存先プレフィックス | `databaseLifecycle.snapshotCloudDestinationPrefix` | — | — | 保存先のオブジェクトプレフィックスを指定します。 |
+| スナップショットのクラウド保存先プレフィックス | `databaseLifecycle.snapshotCloudDestinationPrefix` | — | — | その保存先で使用するオブジェクトプレフィックスを指定します。 |
 
-複数チェーン構成では、両方のチェーンが同じバケットを対象とし、一方のオブジェクトプレフィックスが他方と等しいか、パスセグメント境界で他方を含む場合、Dingo は `snapshotCloudDestination` と `snapshotCloudDestinationPrefix` の組み合わせを重複として拒否します。単なる文字列の接頭辞が一致するだけの兄弟名は、パスセグメント境界がなければ重複とはみなしません。
+複数チェーン構成で異なるチェーンが同じバケットを対象とし、一方のオブジェクトプレフィックスが他方と等しいか、パスセグメント境界で他方を含む場合、Dingo は両方の設定を拒否します。単なる文字列の接頭辞が一致するだけの兄弟名は、パスセグメント境界がなければ重複とはみなしません。
 
 <a id="database-lifecycle-snapshot-trust-key"></a>
 
