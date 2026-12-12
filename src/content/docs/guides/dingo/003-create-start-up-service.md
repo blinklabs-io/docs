@@ -178,6 +178,7 @@ databaseLifecycle:
   # Optional cloud mirror for snapshots.
   # snapshotCloudDestination: ""
   # snapshotCloudDestinationPrefix: ""
+  # Warning: Across chains, same-bucket destinations cannot be equal or nested when one object prefix contains the other on a path-segment boundary.
   # Capture an automatic snapshot every N epoch closes.
   # CLI: --db-snapshot-every-n-epochs
   snapshotEveryNEpochs: 1
