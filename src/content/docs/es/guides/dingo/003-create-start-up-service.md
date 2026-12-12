@@ -157,6 +157,8 @@ databaseLifecycle:
   # Default: 0.
   snapshotRetention: 0
   # Optional cloud mirror for snapshots.
+  # En distintas cadenas, los destinos de instantáneas del mismo bucket no pueden ser iguales ni estar anidados:
+  # un prefijo de objetos no puede contener al otro en un límite de segmento de ruta.
   # snapshotCloudDestination: ""
   # snapshotCloudDestinationPrefix: ""
   # Capture an automatic snapshot every N epoch closes.
