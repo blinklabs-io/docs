@@ -412,3 +412,14 @@ To scrape the node from another host instead, set `--metrics-bind-addr`. Metrics
 | Remote agent refuses the session | The client certificate is not listed in `sign_client_spki_sha256`, or the link is plain TCP. |
 | Node cannot open the agent socket | The `dingo` user is not in the `bursa-kes-agent` group, or `service_socket_mode` is still `0600`. |
 | Agent has no key after a reboot | The key was only in memory. Stage and install a new one. |
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
