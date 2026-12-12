@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.94.2 Configuration Reference
-description: Complete, release-specific Dingo v0.94.2 configuration reference and example.
+title: Dingo v0.96.2 Configuration Reference
+description: Complete, release-specific Dingo v0.96.2 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.94.2. The complete
+This page covers the configuration shipped with Dingo v0.96.2. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example).
-The same file is available in the [Dingo v0.94.2 source](https://github.com/blinklabs-io/dingo/blob/v0.94.2/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.2/dingo.yaml.example).
+The same file is available in the [Dingo v0.96.2 source](https://github.com/blinklabs-io/dingo/blob/v0.96.2/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -444,6 +444,18 @@ Dingo keeps configured snapshot roots and generated local snapshot and staging
 paths private. Unix directories use `0700` permissions and files use `0600`.
 Windows uses protected owner-only ACLs. Dingo rejects a snapshot directory that
 does not satisfy the ownership or writability requirements.
+
+### Database lifecycle snapshot cloud destinations
+
+| Setting | YAML key | Validation and scope |
+| --- | --- | --- |
+| Snapshot cloud destination | `databaseLifecycle.snapshotCloudDestination` | Sets the cloud destination for mirrored snapshots. |
+| Snapshot cloud destination prefix | `databaseLifecycle.snapshotCloudDestinationPrefix` | Sets the object prefix within the cloud snapshot destination. |
+
+In a multi-chain deployment, Dingo rejects equal or nested cloud snapshot
+destinations across chains when they target the same bucket and one object
+prefix equals or contains the other on a path-segment boundary. Prefixes that
+merely share leading text without a path-segment boundary do not overlap.
 
 ### Database lifecycle snapshot trust key
 
