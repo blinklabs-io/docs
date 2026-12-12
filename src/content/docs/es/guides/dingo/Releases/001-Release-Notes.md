@@ -9,6 +9,7 @@ description: Notas de la versión de Dingo
 
 Cada versión enlaza a las notas completas. La versión más reciente aparece primero.
 
+- Versión: v0.96.1 - *[Ver notas de la versión](../v0-96-1)*
 - Versión: v0.96.0 - *[Ver notas de la versión](../v0-96-0)*
 - Versión: v0.94.2 - *[Ver notas de la versión](../v0-94-2)*
 - Versión: v0.92.4 - *[Ver notas de la versión](../v0-92-4)*
