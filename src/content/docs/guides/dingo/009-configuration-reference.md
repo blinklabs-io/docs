@@ -449,8 +449,8 @@ does not satisfy the ownership or writability requirements.
 
 | Setting | YAML key | Validation and scope |
 | --- | --- | --- |
-| Snapshot cloud destination | `databaseLifecycle.snapshotCloudDestination` | Sets the cloud destination for mirrored snapshots. |
-| Snapshot cloud destination prefix | `databaseLifecycle.snapshotCloudDestinationPrefix` | Sets the object prefix within the cloud snapshot destination. |
+| Snapshot cloud destination | `databaseLifecycle.snapshotCloudDestination` | Dingo compares this destination with the corresponding destination for each other chain. |
+| Snapshot cloud destination prefix | `databaseLifecycle.snapshotCloudDestinationPrefix` | Dingo uses this prefix when checking destinations across chains. |
 
 In a multi-chain deployment, Dingo rejects equal or nested cloud snapshot
 destinations across chains when they target the same bucket and one object
