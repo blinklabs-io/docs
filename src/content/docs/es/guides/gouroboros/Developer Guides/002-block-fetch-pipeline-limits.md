@@ -60,6 +60,36 @@ Block Fetch aplica tres límites acumulativos a cada rango inclusivo. Configura 
 
 `NewConfig` aplica estos valores predeterminados. Un campo con valor cero o un argumento cero de una opción selecciona el valor predeterminado correspondiente; el valor cero no desactiva la salvaguarda.
 
+### Callback de predecodificación de bloques
+
+`Config.BlockPreDecodeFunc` configura un callback opcional del cliente. La firma del callback es `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`, y `WithBlockPreDecodeFunc` lo asigna a la configuración de Block Fetch:
+
+```go
+import (
+	"fmt"
+
+	"github.com/blinklabs-io/gouroboros/protocol/blockfetch"
+)
+
+func newBlockFetchConfig() (blockfetch.Config, error) {
+	var preDecode blockfetch.BlockPreDecodeFunc = func(
+	ctx blockfetch.CallbackContext,
+	blockType uint,
+	rawCBOR []byte,
+) error {
+	fmt.Printf("tipo de bloque: %d, bytes CBOR: %d\n", blockType, len(rawCBOR))
+	_ = ctx
+	return nil
+}
+
+	return blockfetch.NewConfig(
+		blockfetch.WithBlockPreDecodeFunc(preDecode),
+	)
+}
+```
+
+El cliente decodifica primero el envoltorio del bloque y entrega al callback el tipo del bloque envuelto y su CBOR sin procesar. El callback se ejecuta antes de la decodificación tipada de la era y antes de que el cliente envíe el bloque al pipeline. El callback puede devolver `nil` para continuar o un error de la aplicación para rechazar el bloque; si devuelve un error, el cliente hace fallar la solicitud de Block Fetch que contiene el bloque y no lo decodifica ni lo entrega. El cliente ejecuta este callback para las entregas normales y para cada bloque que expande desde una entrega comprimida.
+
 El cliente cuenta cada mensaje `MsgBlock` completo y codificado del rango:
 
 - `MaxBlocksPerRange` cuenta el número acumulativo de bloques aceptados.
@@ -94,3 +124,14 @@ Las salvaguardas de rango no sustituyen `RangeRequest.ExpectedBytes` ni `MaxInFl
 
 La contabilidad del búfer de lectura de toda la conexión sigue la capacidad retenida de cada `bytes.Buffer` durante la entrega y la compactación. Por tanto, la capacidad sobrante después de consumir un mensaje permanece incluida en la contabilidad en lugar de omitirse.
 Este comportamiento no añade una opción nueva ni requiere cambios en otra configuración.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
