@@ -9,6 +9,18 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.225.5 - *[View Release Notes](../v0-225-5)*
+- Version: v0.225.4 - *[View Release Notes](../v0-225-4)*
+- Version: v0.225.3 - *[View Release Notes](../v0-225-3)*
+- Version: v0.225.2 - *[View Release Notes](../v0-225-2)*
+- Version: v0.225.0 - *[View Release Notes](../v0-225-0)*
+  * Added execution unit and reference script measures to local transaction monitor snapshots and exposed per-snapshot mempool capacity reporting.
+- Version: v0.224.7 - *[View Release Notes](../v0-224-7)*
+  * Corrected LeiosFetch endorser block encoding and validation to match the reference node, preserving connection handling for valid replies and rejecting malformed or bare unwrapped block data.
+- Version: v0.224.5 - *[View Release Notes](../v0-224-5)*
+  * Improved Dijkstra and BLS compatibility, node-to-node handshake negotiation, and stake pool state queries across negotiated node-to-client versions.
+- Version: v0.224.4 - *[View Release Notes](../v0-224-4)*
+  * Fixed transaction parsing so valid indefinite-length arrays work, three and four component transactions receive the correct classification, Dijkstra detection uses the same decoded transaction data, and malformed arrays are rejected. Fixed Alonzo and Babbage UTxO RPC output so transactions without a datum hash or inline datum omit `Datum`, matching cardano-node behavior.
 - Version: v0.224.3 - *[View Release Notes](../v0-224-3)*
 - Version: v0.224.2 - *[View Release Notes](../v0-224-2)*
 - Version: v0.224.1 - *[View Release Notes](../v0-224-1)*
