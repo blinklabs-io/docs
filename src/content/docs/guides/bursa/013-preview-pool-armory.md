@@ -550,16 +550,16 @@ Then run the command above again with every variable set.
 
 ### Kubernetes
 
-Install the operator, which also installs the `DingoNode` CRD. Grant it read access to Secrets in the namespace that holds the producer:
+Install the operator, which also installs the `DingoNode` CRD. For `MonitorOnly` and `Assisted`, the operator only reads the keys Secret, so grant it read access in the namespace that holds the producer:
 
 ```sh
-helm install dingo-operator oci://ghcr.io/blinklabs-io/helm-charts/charts/dingo-operator \
-  --namespace dingo-operator-system --create-namespace \
-  --set 'rbac.keySecretsNamespaces={cardano}' \
-  --version 0.11.0
+helm upgrade --install dingo-operator \
+  oci://ghcr.io/blinklabs-io/helm-charts/charts/dingo-operator \
+  --namespace dingo-operator --create-namespace --version 0.11.1 \
+  --set 'rbac.keySecretsNamespaces={cardano}'
 ```
 
-Chart 0.11.0 deploys dingo-operator v0.7.0 and needs Kubernetes 1.30 or later.
+`Auto` also needs write access to the keys Secret; switch to the chart command in [Grant the operator access](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#grant-the-operator-access) only when you move to `Auto`. The chart needs Kubernetes 1.30 or later.
 
 Bursa needs a node socket on the host, which a pod does not give it. Run a local or Docker relay for Bursa, or run Bursa in a pod that mounts the producer's socket.
 
@@ -628,25 +628,15 @@ The operator lets only one block producer forge per pool on a network ([dingo-op
 
 #### Auto rotation with the armory
 
+The Kubernetes side of this setup, from the signer's mutual TLS to the operator chart's RBAC, is in [Rotate KES Keys Automatically Through a Bursa Signer](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/).
+
 In `Auto` mode the operator generates a new KES key and asks the Bursa signer service for its opcert, and the signer asks the armory. The operator sends the pool's on-chain counter; the armory issues that counter plus one and refuses a counter below its floor. The operator then writes the new `kes.skey` and opcert into the keys Secret and rolls the pod onto them.
 
 The signer issues an opcert only for a KES verification key its caller configuration grants by name ([bursa#1349](https://github.com/blinklabs-io/bursa/pull/1349), Bursa v0.26.0). The operator cannot add that grant itself, so each rotation waits for you to add the new key; see [Grant each new KES key](#grant-each-new-kes-key).
 
-`Auto` with the Bursa signer needs dingo-operator v0.7.0 (chart 0.11.0) or later. Earlier operators generate a new KES key on every attempt, so no grant can ever match. Grant the operator write access to the keys Secret:
+`Auto` with the Bursa signer needs dingo-operator v0.7.0 or later. Earlier operators generate a new KES key on every attempt, so no grant can ever match. Give the operator write access to the keys Secret and read access to `bursa-signer-mtls` with the chart values in [Grant the operator access](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#grant-the-operator-access). Without a KES agent, list only the keys Secret and `bursa-signer-mtls` in `rbac.readSecretNames`.
 
-```sh
-helm upgrade --install dingo-operator oci://ghcr.io/blinklabs-io/helm-charts/charts/dingo-operator \
-  --namespace dingo-operator-system --create-namespace \
-  --set 'rbac.keySecretsNamespaces={cardano}' \
-  --set rbac.keySecretsUpdate=true \
-  --set 'rbac.keySecretNames={producer-pool-keys}' \
-  --set 'rbac.readSecretNames={bursa-signer-mtls}' \
-  --version 0.11.0
-```
-
-`rbac.readSecretNames` (chart 0.5.0) limits read access to the named Secrets plus `keySecretNames`, instead of every Secret in the namespace. List every Secret the operator reads: each producer's `keys.secretRef` and the signer client certificate in `mtlsSecretRef`. Leave it out to keep read access to every Secret there.
-
-Run the signer on the host the armory is plugged into, with an armory backend and a host key registered on the device (see [Register host keys](#register-host-keys)). The operator connects with a TLS client certificate, so the signer needs a server certificate and the CA that issued the client certificate. Use a CA that issues only this client certificate: the signer accepts any certificate from `client_ca_cert` whose subject matches a caller, so a shared cluster issuer lets any workload that can get a `dingo-operator` certificate request opcerts. Listen only on the address the operator reaches, not `0.0.0.0`. Allow the pool's cold key only `opcert` requests, and only for that client, and grant that client the KES key of the opcert you issued in Step 5:
+Run the signer on the host the armory is plugged into, with an armory backend and a host key registered on the device (see [Register host keys](#register-host-keys)). The operator connects with a TLS client certificate, so the signer needs a server certificate and the CA that issued the client certificate. Create them as in [Create the certificates](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#create-the-certificates). Listen only on the address the operator reaches, not `0.0.0.0`. Allow the pool's cold key only `opcert` requests, and only for that client, and grant that client the KES key of the opcert you issued in Step 5:
 
 ```yaml
 signer:
@@ -698,14 +688,7 @@ A client certificate whose subject is not a caller gets HTTP 403, and so does a 
 
 The `watermark` keeps the signer's own counter records for each cold key, besides the device's: the chain counter the operator last reported, as a floor, and the last issue number it signed. In `enforce` mode it refuses with HTTP 409 a chain counter below its floor or above the last issued counter, and an issue number below the last issued counter. After signing it writes both records in one transaction. `warn` mode logs such a request and signs it; see the [watermark section of the signer runbook](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/runbook.md#7-anti-double-sign-watermark). The signer also answers a request the armory refuses for its floor, its last issued counter or a backdated reissue with HTTP 409, whatever the mode.
 
-Store the client certificate, its key and the signer's CA for the operator:
-
-```sh
-kubectl create secret generic bursa-signer-mtls -n cardano \
-  --from-file=tls.crt=client.crt --from-file=tls.key=client.key --from-file=ca.crt=signer-ca.crt
-```
-
-Then set the producer's rotation to `Auto`:
+Store the client certificate, its key and the signer's CA in the `bursa-signer-mtls` Secret, as in [Configure the DingoNode](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#configure-the-dingonode). Then set the producer's rotation to `Auto`:
 
 ```yaml
   blockProducer:
@@ -724,13 +707,9 @@ Then set the producer's rotation to `Auto`:
         coldKeyHash: <pool id hex>
 ```
 
-- `nodeToClient.enabled` lets the operator read the on-chain counter from the node. The NetworkPolicy the operator renders admits the node-to-client port only from pods labelled `dingo.blinklabs.io/node-to-client=allowed`, and from another namespace only when that namespace carries the label too. The operator also reads the node's KES period from its metrics port, which the same policy admits from another namespace only when the pod and its namespace carry `dingo.blinklabs.io/metrics=allowed`. The chart labels the operator pod with both; label its namespace yourself: `kubectl label namespace dingo-operator-system dingo.blinklabs.io/node-to-client=allowed dingo.blinklabs.io/metrics=allowed`.
-- `endpoint` must be an `https` URL.
-- `coldKeyHash` is the pool ID in hex, as `armory-pool keys` prints it. The operator refuses any other value.
-- `renewBeforePeriods` is how many KES periods before expiry the operator rotates.
-- `profile` (chart 0.5.2) names the signer profile that holds the cold key, for example `mypool@preview`. It is needed only when the signer holds the key in several profiles; see [More than one pool](#more-than-one-pool).
+The `coldSigner` fields, `nodeToClient.enabled` and the NetworkPolicy labels the operator needs are described in [Configure the DingoNode](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#configure-the-dingonode). Set `coldKeyHash` to the pool ID in hex, as `armory-pool keys` prints it.
 
-The operator reports each attempt in the `OpCertIssued` condition and as an event. When it cannot get an opcert, for example because the signer is unreachable, the condition is `False` with a reason such as `IssueFailed`, the keys Secret and the running opcert stay as they are, and the operator tries again after 10 minutes. See [Troubleshooting](#troubleshooting).
+The operator reports each attempt in the `OpCertIssued` condition. The reasons, and what to do for each, are in [When a rotation stalls](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#when-a-rotation-stalls). The keys Secret and the running opcert stay as they are until a new opcert is issued, and the operator retries after 10 minutes. See [Troubleshooting](#troubleshooting).
 
 ##### Grant each new KES key
 
@@ -743,7 +722,7 @@ kubectl get dingonode producer -n cardano \
 
 Add the hex to the caller's `kes_vkeys` for the pool and restart the signer, which reads its configuration only at start. The operator's next retry, within 10 minutes, gets the opcert, promotes the pending key to `kes.skey` and rolls the pod. Keep `renewBeforePeriods` large enough to leave time for this.
 
-To rotate without editing the signer for every key, run the KES key in a Bursa KES agent and pin that agent under the cold key's `opcerts[].kes_agents`; the [signer runbook](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/runbook.md) describes it. That setup is not covered here. An agent without a key store keeps the KES key in memory only and loses it when it restarts; [Sign Through a Bursa KES Agent](/guides/dingo-operator/001-sign-through-a-kes-agent/) describes what happens then and how to keep the key.
+To rotate without editing the signer for every key, run the KES key in a Bursa KES agent and pin that agent under the cold key's `opcerts[].kes_agents`; the [signer runbook](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/runbook.md) describes it. [Rotate KES Keys Automatically Through a Bursa Signer](/guides/dingo-operator/005-rotate-kes-keys-automatically-through-a-bursa-signer/#remove-the-per-key-grant) covers that setup. An agent without a key store keeps the KES key in memory only and loses it when it restarts; [Sign Through a Bursa KES Agent](/guides/dingo-operator/001-sign-through-a-kes-agent/) describes what happens then and how to keep the key.
 
 ## Step 4: Register the pool
 
