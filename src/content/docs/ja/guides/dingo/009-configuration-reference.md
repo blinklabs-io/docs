@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.94.2 設定リファレンス
-description: Dingo v0.94.2 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.96.2 設定リファレンス
+description: Dingo v0.96.2 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.94.2 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example)にあります。同じファイルは [Dingo v0.94.2 のソース](https://github.com/blinklabs-io/dingo/blob/v0.94.2/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.96.2 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.2/dingo.yaml.example)にあります。同じファイルは [Dingo v0.96.2 のソース](https://github.com/blinklabs-io/dingo/blob/v0.96.2/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -383,6 +383,17 @@ Badger プロバイダーで `plugins.storage.blob.config.gc` を `true` に設�
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | ローカルスナップショットディレクトリ | `databaseLifecycle.snapshotDir` | `--db-snapshot-dir` | — | 既定値は空です。自動スナップショットと Bark からのスナップショットを保存するローカルファイルシステムのディレクトリを指定します。`snapshotEnabled` を有効にする場合と、Bark の DatabaseService をマウントする場合に必要です。Unix では保存先をプロセスユーザーまたは root の所有に限定し、ディレクトリを `0700`、スナップショットファイルを `0600` にします。Windows では保護された所有者だけの ACL を使用します。ディレクトリの所有権または書き込み権限が要件を満たさない場合、起動を拒否します。 |
+
+<a id="database-lifecycle-snapshot-cloud-destination"></a>
+
+### データベーススナップショットのクラウド保存先
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| スナップショットのクラウド保存先 | `databaseLifecycle.snapshotCloudDestination` | — | — | クラウドスナップショットの保存先を指定します。 |
+| スナップショットのクラウド保存先プレフィックス | `databaseLifecycle.snapshotCloudDestinationPrefix` | — | — | その保存先で使用するオブジェクトプレフィックスを指定します。 |
+
+複数チェーン構成では、異なるチェーンの保存先が同じバケットにあり、一方のオブジェクトプレフィックスが他方と等しいか、パスセグメント境界に沿って他方を含む場合、Dingo は設定を拒否します。単なる文字列の接頭辞が一致するだけの兄弟名は、パスセグメント境界がなければ重複とはみなしません。
 
 <a id="database-lifecycle-snapshot-trust-key"></a>
 

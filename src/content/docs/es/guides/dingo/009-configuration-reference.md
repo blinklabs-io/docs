@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.94.2"
-description: Referencia y ejemplo completo de configuración de Dingo v0.94.2.
+title: "Referencia de configuración de Dingo v0.96.2"
+description: Referencia y ejemplo completo de configuración de Dingo v0.96.2.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.94.2. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.94.2/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.94.2](https://github.com/blinklabs-io/dingo/blob/v0.94.2/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.96.2. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.2/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.96.2](https://github.com/blinklabs-io/dingo/blob/v0.96.2/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -315,6 +315,15 @@ Dingo mantiene desactivada la recolección del registro de valores tanto en `loa
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y requisitos |
 | --- | --- | --- | --- | --- |
 | Directorio local de instantáneas | `databaseLifecycle.snapshotDir` | `--db-snapshot-dir` | — | Vacío de forma predeterminada. Cuando se configura, Dingo valida que el directorio sea propiedad del usuario que ejecuta el proceso o de root en Unix y que pueda escribirse; fija permisos privados `0700`. Las carpetas de instantáneas utilizan `0700` y sus archivos `0600`. En Windows, Dingo aplica una ACL protegida de propietario único. |
+
+### Destinos cloud de instantáneas de base de datos
+
+| Configuración | Clave YAML | Validación y comportamiento |
+| --- | --- | --- |
+| Destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestination` | Destino opcional de las copias de instantáneas en la nube. |
+| Prefijo del destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestinationPrefix` | Prefijo opcional de los objetos de las copias de instantáneas en la nube. |
+
+En una implementación con varias cadenas, Dingo rechaza la configuración cuando dos cadenas usan el mismo bucket y uno de los prefijos de objeto es igual al otro o contiene al otro respetando un límite de segmento de ruta. Los prefijos que solo comparten el texto inicial, como `snapshots/a` y `snapshots/ab`, no se consideran solapados.
 
 ### Clave de confianza de las instantáneas de base de datos
 
