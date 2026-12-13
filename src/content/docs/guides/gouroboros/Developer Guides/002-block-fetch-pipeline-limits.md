@@ -93,15 +93,17 @@ callback for ordinary block deliveries and for every block that it expands
 from a compressed delivery.
 
 ```go
-preDecode := blockfetch.BlockPreDecodeFunc(func(ctx blockfetch.CallbackContext, blockType uint, raw []byte) error {
-	log.Printf("block type %d, raw CBOR length %d", blockType, len(raw))
-	_ = ctx
-	return nil // Return an application error here to reject the request.
-})
+func newBlockFetchConfig() (blockfetch.Config, error) {
+	preDecode := blockfetch.BlockPreDecodeFunc(func(ctx blockfetch.CallbackContext, blockType uint, raw []byte) error {
+		log.Printf("block type %d, raw CBOR length %d", blockType, len(raw))
+		_ = ctx
+		return nil // Return an application error here to reject the request.
+	})
 
-config := blockfetch.NewConfig(
-	blockfetch.WithBlockPreDecodeFunc(preDecode),
-)
+	return blockfetch.NewConfig(
+		blockfetch.WithBlockPreDecodeFunc(preDecode),
+	)
+}
 ```
 
 The client counts every complete encoded `MsgBlock` message in the range:
