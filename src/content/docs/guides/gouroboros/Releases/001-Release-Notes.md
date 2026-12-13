@@ -9,6 +9,7 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.225.6 - *[View Release Notes](../v0-225-6)*
 - Version: v0.225.5 - *[View Release Notes](../v0-225-5)*
 - Version: v0.225.4 - *[View Release Notes](../v0-225-4)*
 - Version: v0.225.3 - *[View Release Notes](../v0-225-3)*
