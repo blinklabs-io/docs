@@ -65,14 +65,21 @@ export default defineConfig({
 					tag: 'meta',
 					attrs: {
 						property: 'og:image:width',
-						content: '1200',
+						content: '768',
 					},
 				},
 				{
 					tag: 'meta',
 					attrs: {
 						property: 'og:image:height',
-						content: '630',
+						content: '420',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image:alt',
+						content: 'Blink Labs UTxO blockchain engineering',
 					},
 				},
 				{
@@ -80,6 +87,13 @@ export default defineConfig({
 					attrs: {
 						name: 'twitter:image',
 						content: 'https://blinklabs.io/images/blinklabs-twitter-share-image.jpg',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						name: 'twitter:image:alt',
+						content: 'Blink Labs UTxO blockchain engineering',
 					},
 				},
 			],
