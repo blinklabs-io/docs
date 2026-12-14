@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.96.2"
-description: Referencia y ejemplo completo de configuración de Dingo v0.96.2.
+title: "Referencia de configuración de Dingo v0.96.3"
+description: Referencia y ejemplo completo de configuración de Dingo v0.96.3.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.96.2. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.2/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.96.2](https://github.com/blinklabs-io/dingo/blob/v0.96.2/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.96.3. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.3/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.96.3](https://github.com/blinklabs-io/dingo/blob/v0.96.3/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
