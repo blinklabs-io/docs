@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.96.2 設定リファレンス
-description: Dingo v0.96.2 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.96.3 設定リファレンス
+description: Dingo v0.96.3 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.96.2 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.2/dingo.yaml.example)にあります。同じファイルは [Dingo v0.96.2 のソース](https://github.com/blinklabs-io/dingo/blob/v0.96.2/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.96.3 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.3/dingo.yaml.example)にあります。同じファイルは [Dingo v0.96.3 のソース](https://github.com/blinklabs-io/dingo/blob/v0.96.3/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
