@@ -54,6 +54,34 @@ export default defineConfig({
 					tag: 'noscript',
 					content: '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">',
 				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image',
+						content: 'https://blinklabs.io/images/blinklabs-twitter-share-image.jpg',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image:width',
+						content: '1200',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image:height',
+						content: '630',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						name: 'twitter:image',
+						content: 'https://blinklabs.io/images/blinklabs-twitter-share-image.jpg',
+					},
+				},
 			],
 			title: 'Blink Labs',
 			description: 'Guides and reference documentation for Blink Labs Cardano nodes, APIs, developer libraries, monitoring, and automation tools.',
