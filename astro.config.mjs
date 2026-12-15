@@ -58,49 +58,42 @@ export default defineConfig({
 					tag: 'meta',
 					attrs: {
 						property: 'og:image',
-						content: 'https://docs.blinklabs.io/blink-logo.png',
+						content: 'https://blinklabs.io/images/blinklabs-twitter-share-image.jpg',
 					},
 				},
 				{
 					tag: 'meta',
 					attrs: {
 						property: 'og:image:width',
-						content: '1280',
+						content: '768',
 					},
 				},
 				{
 					tag: 'meta',
 					attrs: {
 						property: 'og:image:height',
-						content: '1280',
+						content: '420',
 					},
 				},
 				{
 					tag: 'meta',
 					attrs: {
 						property: 'og:image:alt',
-						content: 'Blink Labs logo',
-					},
-				},
-				{
-					tag: 'meta',
-					attrs: {
-						name: 'twitter:card',
-						content: 'summary',
+						content: 'Blink Labs UTxO blockchain engineering',
 					},
 				},
 				{
 					tag: 'meta',
 					attrs: {
 						name: 'twitter:image',
-						content: 'https://docs.blinklabs.io/blink-logo.png',
+						content: 'https://blinklabs.io/images/blinklabs-twitter-share-image.jpg',
 					},
 				},
 				{
 					tag: 'meta',
 					attrs: {
 						name: 'twitter:image:alt',
-						content: 'Blink Labs logo',
+						content: 'Blink Labs UTxO blockchain engineering',
 					},
 				},
 			],
