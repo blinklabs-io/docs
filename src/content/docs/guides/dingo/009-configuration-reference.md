@@ -505,9 +505,7 @@ its mounted service, Bark requires both shared TLS files and
 `barkClientCaFilePath` before startup. The CA bundle must contain at least one
 parseable PEM `CERTIFICATE` block; empty, malformed, or non-certificate bundles
 fail startup. The CA verifies a presented certificate but does not authorize it:
-add the certificate fingerprint to the corresponding list. A
-missing client certificate returns `Unauthenticated`, and a verified certificate
-whose fingerprint is not listed returns `PermissionDenied`. Fingerprints use the
+add the certificate fingerprint to the corresponding list. Fingerprints use the
 SHA-256 digest of the client certificate DER bytes; hexadecimal values accept
 either letter case and optional colons, while malformed or incorrectly sized
 values fail validation. Bark fails startup when a pinned mounted service lacks a
