@@ -58,21 +58,21 @@ export default defineConfig({
 					tag: 'meta',
 					attrs: {
 						property: 'og:image',
-						content: 'https://blinklabs.io/images/blinklabs-twitter-share-image.jpg',
+						content: 'https://docs.blinklabs.io/blinklabs-share-image.jpg',
 					},
 				},
 				{
 					tag: 'meta',
 					attrs: {
 						property: 'og:image:width',
-						content: '768',
+						content: '1200',
 					},
 				},
 				{
 					tag: 'meta',
 					attrs: {
 						property: 'og:image:height',
-						content: '420',
+						content: '630',
 					},
 				},
 				{
@@ -86,7 +86,7 @@ export default defineConfig({
 					tag: 'meta',
 					attrs: {
 						name: 'twitter:image',
-						content: 'https://blinklabs.io/images/blinklabs-twitter-share-image.jpg',
+						content: 'https://docs.blinklabs.io/blinklabs-share-image.jpg',
 					},
 				},
 				{
