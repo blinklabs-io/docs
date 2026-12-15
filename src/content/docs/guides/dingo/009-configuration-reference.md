@@ -512,7 +512,10 @@ SHA-256 digest of the client certificate DER bytes; hexadecimal values accept
 either letter case and optional colons, while malformed or incorrectly sized
 values fail validation. Bark fails startup when a pinned mounted service lacks a
 TLS certificate, TLS key, or client CA bundle, and warns that the client CA is
-ignored when no complete server certificate and key pair enables TLS.
+ignored when no complete server certificate and key pair enables TLS. Bark
+rejects a call without a client certificate as `Unauthenticated` and rejects a
+verified certificate that the corresponding list does not contain as
+`PermissionDenied`.
 DatabaseService credentials remain separate and do not grant LifecycleService
 access. `Restart` is available on Unix platforms; other platforms return an
 unsupported operation error.
