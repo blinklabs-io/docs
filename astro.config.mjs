@@ -85,6 +85,13 @@ export default defineConfig({
 				{
 					tag: 'meta',
 					attrs: {
+						name: 'twitter:card',
+						content: 'summary_large_image',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
 						name: 'twitter:image',
 						content: 'https://docs.blinklabs.io/blinklabs-share-image.jpg',
 					},
