@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.96.3 設定リファレンス
-description: Dingo v0.96.3 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.96.4 設定リファレンス
+description: Dingo v0.96.4 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.96.3 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.3/dingo.yaml.example)にあります。同じファイルは [Dingo v0.96.3 のソース](https://github.com/blinklabs-io/dingo/blob/v0.96.3/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.96.4 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.4/dingo.yaml.example)にあります。同じファイルは [Dingo v0.96.4 のソース](https://github.com/blinklabs-io/dingo/blob/v0.96.4/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -415,11 +415,15 @@ Bark のリモートライフサイクルサービスは既定で無効です。
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と要件 |
 | --- | --- | --- | --- | --- |
-| ライフサイクルサービスの有効化 | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`。有効にするには、0 以外の `barkPort` が必要です。`barkClientCaFilePath`、`tlsCertFilePath`、`tlsKeyFilePath`、`barkLifecycleOperatorCertificateFingerprints` は不要です。サーバー TLS の証明書と鍵は任意で設定できます。 |
-| ライフサイクルオペレーターの証明書 | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | 既定では空です。設定しても従来互換のため受け付けますが、Dingo は認証に使用せず、効果を持ちません。 |
+| ライフサイクルサービスの有効化 | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`。有効にするには、0 以外の `barkPort` が必要です。`barkLifecycleOperatorCertificateFingerprints` が空の場合に限り、TLS 証明書と鍵は任意です。ライフサイクルの証明書固定を有効にする場合は、`barkClientCaFilePath`、`tlsCertFilePath`、`tlsKeyFilePath` も必要です。 |
+| Bark クライアント CA ファイル | `barkClientCaFilePath` | `--bark-client-ca-file-path` | `DINGO_BARK_CLIENT_CA_FILE_PATH` | 空。Bark の DatabaseService とライフサイクルサービスのクライアント証明書を検証する PEM CA バンドルを指定します。いずれかの証明書フィンガープリントリストを設定する場合は、少なくとも 1 つの解析可能な PEM `CERTIFICATE` ブロックを含むファイルが必要です。CA は証明書を検証しますが、フィンガープリントリストに一致しない証明書を認可しません。 |
+| DatabaseService オペレーター証明書 | `barkOperatorCertificateFingerprints` | `--bark-operator-certificate-fingerprints` | `DINGO_BARK_OPERATOR_CERTIFICATE_FINGERPRINTS` | 空のリスト（既定）。SHA-256 で計算したクライアント証明書の DER バイト列のフィンガープリントを指定します。空の場合は DatabaseService を匿名のままにし、1 つ以上指定すると、CA が検証し、リストに一致する証明書だけを DatabaseService に許可します。 |
+| ライフサイクルオペレーターの証明書 | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | 空のリスト（既定）。SHA-256 で計算したクライアント証明書の DER バイト列のフィンガープリントを指定します。空の場合はライフサイクルサービスを匿名のままにし、1 つ以上指定すると、CA が検証し、リストに一致する証明書だけをライフサイクルサービスに許可します。 |
+| TLS 証明書ファイル | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | 空。Bark リスナーの共有 TLS 証明書ファイルを指定します。証明書フィンガープリントを設定する場合は、`tlsKeyFilePath` とともに必要です。どちらのサービスにもフィンガープリントを設定しない場合、TLS は任意です。 |
+| TLS 秘密鍵ファイル | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | 空。Bark リスナーの共有 TLS 秘密鍵ファイルを指定します。証明書フィンガープリントを設定する場合は、`tlsCertFilePath` とともに必要です。どちらのサービスにもフィンガープリントを設定しない場合、TLS は任意です。 |
 | ブロックダウンロードのプライベートまたは特殊用途アドレス | `barkBlockDownloadAllowPrivateAddresses` | `--bark-block-download-allow-private-addresses` | `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES` | `false`。`true` にすると、Bark のブロックダウンロード先で、名前解決後のプライベートまたは特殊用途アドレスを許可します。オリジン許可リスト、HTTPS 要件、リダイレクト検証、プロキシ無効化は維持されます。ブロックダウンロードにのみ影響し、Bark RPC 通信には影響しません。 |
 
-`GetStatus`、`Stop`、`Restart` は、認証情報やクライアント証明書なしの平文 HTTP リクエストを受け付けます。`barkClientCaFilePath` は従来の入力として受け付けますが、Dingo は認証に使用せず、効果を持ちません。DatabaseService のオペレーター認証情報は独立しており、ライフサイクルアクセスを認可しません。`Restart` は Unix で使用でき、それ以外では未対応操作のエラーを返します。
+Bark の各サービスは既定で匿名アクセスを受け付けます。`barkOperatorCertificateFingerprints` に空でないリストを設定すると DatabaseService だけが、`barkLifecycleOperatorCertificateFingerprints` に空でないリストを設定するとライフサイクルサービスだけが、CA で検証され、対応するリストに一致するクライアント証明書を要求します。一方のサービスのリストは、もう一方のサービスを認可しません。`ArchiveService` と `EventService` は、Bark リスナーが TLS を使用していても匿名アクセスを受け付けます。いずれかのリストを設定する場合は、共有の `tlsCertFilePath`、`tlsKeyFilePath`、`barkClientCaFilePath` が必要です。フィンガープリントはクライアント証明書の DER バイト列の SHA-256 値で、大文字と小文字を区別せず、コロンを任意で使用できます。形式不正または 32 バイトに対応しない値は拒否されます。クライアント CA ファイルには、解析可能な PEM `CERTIFICATE` ブロックを少なくとも 1 つ含めます。CA だけでは証明書を認可せず、TLS なしで CA を設定しても呼び出し元を制限せず、警告を出して無視します。`barkLifecycleEnabled` には 0 以外の `barkPort` が必要で、ライフサイクルの証明書固定を有効にしない場合は TLS も任意です。DatabaseService のオペレーター認証情報は独立しており、ライフサイクルアクセスを認可しません。`Restart` は Unix で使用でき、それ以外では未対応操作のエラーを返します。
 
 <a id="bark-archive-lookup-budgets"></a>
 
