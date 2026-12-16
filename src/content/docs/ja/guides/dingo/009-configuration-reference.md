@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.96.4 設定リファレンス
-description: Dingo v0.96.4 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.97.0 設定リファレンス
+description: Dingo v0.97.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.96.4 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.4/dingo.yaml.example)にあります。同じファイルは [Dingo v0.96.4 のソース](https://github.com/blinklabs-io/dingo/blob/v0.96.4/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.97.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.97.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.97.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -83,6 +83,7 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
 | プライベートリスナーのポート | `privatePort` | — | — | 既定値は `0` です。`0` は NtC TCP リスナーを無効にしますが、Unix ソケットは引き続き使用できます。TCP アクセスには 0 以外のポートを設定します。 |
+| リレーリスナーのポート | `relayPort` | — | — | 設定した値をリレーリスナーと、接続マネージャーが発信接続を開始するときの送信元ポートに使用します。発信接続は設定したポートから開始されるため、リモートピアはその接続を双方向接続として再利用でき、重複する発信接続を減らせます。 |
 
 <a id="consensus-provider"></a>
 
