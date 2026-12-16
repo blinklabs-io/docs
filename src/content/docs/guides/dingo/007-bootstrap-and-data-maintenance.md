@@ -26,10 +26,11 @@ validates blocks from the imported point onward. API storage mode also
 backfills historical query data after loading the snapshot; core mode keeps
 the consensus state and block data without the full historical API index.
 
-API mode generates zero-amount leader reward rows for eligible block-producing
-pools only when it calculates the reward round after the fix. Older rounds
-require recalculation or resynchronization to backfill those rows; for example,
-rebuild IndexerDB from genesis.
+API mode creates zero-amount leader reward rows for eligible block-producing
+pools when it calculates a reward round after this behavior is available. A
+reward round calculated earlier does not contain those rows. Recalculate or
+resynchronize older rounds to backfill them; for example, rebuild IndexerDB
+from genesis.
 
 See the [quick start](/guides/dingo/002-quick-start-overview/) for a complete
 first-run walkthrough. Snapshot size, disk use, and load time vary by network
