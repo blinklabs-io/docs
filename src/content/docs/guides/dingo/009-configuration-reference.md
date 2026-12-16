@@ -40,7 +40,7 @@ for the main runtime choices.
 
 ### Relay port
 
-The release-matched example documents the `relayPort` YAML setting. Dingo uses the
+The release-matched example documents `relayPort` as a YAML setting. Dingo uses the
 configured relay port for inbound relay connections and as the outbound source
 port for connection attempts. Outbound connections therefore originate
 from the configured port, allowing remote peers to reuse them as duplex
