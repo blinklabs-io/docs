@@ -77,7 +77,7 @@ NNNNN.secondary
 
 ### 台帳状態のインポート検証
 
-インポートした台帳状態を永続化する前に、先端ハッシュと nonce の幅、証明書とステークスナップショット、プール分布とガバナンス状態、プロトコルパラメーター、手数料ポット間の関係などのコンセンサス入力を検証します。スナップショットの現在の時代が Conway より前（Shelley から Babbage）の場合、解析中に `ErrPreConwaySnapshotUnsupported` で直ちに拒否されます。通常の `dingo load` による台帳状態インポートは Conway 以降のスナップショットだけを受け付けます。新規 Mithril ブートストラップでは、この拒否を検出すると、検証済み immutable ファイルの再生へ切り替えます。
+インポートした台帳状態を永続化する前に、先端ハッシュと nonce の幅、証明書とステークスナップショット、プール分布とガバナンス状態、プロトコルパラメーター、手数料ポット間の関係などのコンセンサス入力を検証します。スナップショットの現在の時代が Conway より前（Shelley から Babbage）の場合、解析中に `ErrPreConwaySnapshotUnsupported` で直ちに拒否されます。通常の `dingo load` による台帳状態インポートは Conway 以降のスナップショットだけを受け付けます。
 
 <a id="snapshot-restore-and-truncate"></a>
 
