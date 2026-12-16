@@ -13,6 +13,15 @@ Use Go 1.26 or later, Helm, kubectl, and a selected Kubernetes context.
 Provision a private PostgreSQL metadata database accessible to Dingo and the
 local app before deploying the node.
 
+Dingo can create a missing derived schema during startup. If the metadata
+database already contains a derived consensus schema or a derived
+`dingo_indexer_` profile schema, the role in the Dingo PostgreSQL DSN must own
+the schema or reach its owner through recursive role membership. A schema with
+`pg_database_owner` ownership qualifies only when the connecting
+role owns the database or reaches the database owner through recursive role
+membership.
+Superuser status alone does not satisfy this check.
+
 ```sh
 tar -xzf dingo-application-examples-v0.73.4.tar.gz
 cd dingo-dev-guides/dingo-gov-lens
@@ -31,6 +40,12 @@ helm upgrade --install dingo-governance oci://ghcr.io/blinklabs-io/helm-charts/c
 
 After Dingo creates its schema, edit `sql/create-readonly-user.sql` for the
 database, Dingo owner, and app password, then set POSTGRES_ADMIN_DSN for your administrator connection and run it:
+
+If Dingo refuses an existing schema at startup, use PostgreSQL administration
+to change its owner to the role in the Dingo DSN or establish an accepted
+recursive ownership relationship. Alternatively, drop the invalid derived
+schema so Dingo can recreate it, then restart Dingo. Grants alone do not
+resolve the startup refusal.
 
 ```sh
 psql "$POSTGRES_ADMIN_DSN" --set ON_ERROR_STOP=1 --file sql/create-readonly-user.sql
@@ -98,3 +113,14 @@ feature flags affect which records exist. Keep PostgreSQL private, give the app
 read-only access, and use a supported governance application for signing and
 submitting proposals or votes. Go library documentation is at
 [pkg.go.dev](https://pkg.go.dev/github.com/blinklabs-io/dingo).
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

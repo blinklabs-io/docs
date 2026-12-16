@@ -17,6 +17,12 @@ dingo serve --config ./dingo.yaml
 
 インストールした Dingo バージョンが対応するコマンドを使用してください。正確なフラグは `dingo mithril --help` で確認できます。Mithril スナップショット検証は、証明書チェーンと署名付きスナップショットデータを確認します。インポート後は、そのポイント以降のブロックを検証します。API ストレージモードは、さらに過去のクエリデータをバックフィルします。core モードは、過去の完全な API インデックスを持たず、コンセンサス状態とブロックデータを保持します。
 
+API ストレージモードで過去の報酬履歴をバックフィルする場合、0 ADA のリーダー報酬行は、この行の保持に対応した後に計算したラウンドでのみ生成されます。過去に計算済みのラウンドには自動で追加されないため、必要な行を補うには対象データを再計算または再同期してください。例として、IndexerDB を genesis から再構築できます。
+
+新規データベースへの Mithril ブートストラップでは、付属する台帳状態のインポートが `ErrPreConwaySnapshotUnsupported` で拒否された場合に限り、検証済みの immutable ファイルを genesis から再生して同期を続行します。この再生が生成するデータベースの先端について、認証済み ImmutableDB の先端とスロットおよびブロックハッシュが一致することを検証します。再生に失敗するか一致しない場合、同期は再開可能な状態で残るため、後で再試行してください。成功するとインポート進捗を消去し、インポート済み状態の境界は記録せず、immutable のインポート済みマーカーを記録します。このフォールバックは新規ブートストラップだけに適用され、キャッチアップや報酬修復には適用されません。
+
+付属台帳状態の存在確認では、従来の単一ファイル形式 `ledger/<slot>` も認識します。シンボリックリンクの従来形式や、チェックサムファイルだけを含むディレクトリは受け付けません。
+
 初回実行の詳しい手順は[クイックスタート](/ja/guides/dingo/002-quick-start-overview/)を参照してください。スナップショットのサイズ、ディスク使用量、ロード時間はネットワークによって異なり、チェーンの進行とともに増えます。インポート中は、ダウンロードファイルとデータベースの両方に必要な空き領域を確保してください。
 
 ### Mithril ロード時のクリーンアップと再開
@@ -38,7 +44,9 @@ dingo mithril serve --config ./dingo.yaml
 
 作成や配信の前に `mithril.server.artifactStore` を設定します。`mithril.server.publicBaseUrl` には、認証情報、パス、クエリ、フラグメントを含まない有効な絶対オリジンを指定し、スキームには `http://` または `https://` を使用します。配信ポートは `mithril.server.port` です。サーバーはアーティファクトの読み取りを公開し、クライアントは HTTP Range リクエストでダウンロードできます。
 
-公開オブジェクトストアへのアーカイブリクエストのリダイレクトには `mithril.server.redirectBaseUrl`、共有 Dingo 証明書による HTTPS の有効化には `mithril.server.tlsEnabled`、最新のスナップショットの保持数には `mithril.server.keepSnapshots` を使用します。Dingo が署名を収集してスナップショットを認証する必要がある場合は、任意の `mithril.server.aggregator` 設定を有効にします。署名者の登録と登録の終了は匿名で実行できるため、オペレーター用のトークンを構成する必要はありません。`server` と `aggregator` の全設定は、[`mithril` の設定リファレンス](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.3/dingo.yaml.example)を参照してください。
+公開オブジェクトストアへのアーカイブリクエストのリダイレクトには `mithril.server.redirectBaseUrl`、共有 Dingo 証明書による HTTPS の有効化には `mithril.server.tlsEnabled`、最新のスナップショットの保持数には `mithril.server.keepSnapshots` を使用します。Dingo が署名を収集してスナップショットを認証する必要がある場合は、任意の `mithril.server.aggregator` 設定を有効にします。署名者の登録と登録の終了は匿名で実行できるため、オペレーター用のトークンを構成する必要はありません。`server` と `aggregator` の全設定は、[`mithril` の設定リファレンス](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example)を参照してください。
+
+Shelley から Babbage までの Cardano 台帳状態から Mithril スナップショットを作成する場合、完全なスナップショット解析がその状態を受け付けなくても、Dingo は台帳状態から epoch だけを抽出して作成を続行します。epoch を表す CBOR が null または undefined の場合は無効で、epoch 0 として扱わず、epoch の解析とスナップショット作成に失敗します。Byron の状態や読み取れない状態は引き続き拒否します。
 
 Mithril v2 ブートストラップは、設定されたアグリゲーターのオリジンまたは公式の `storage.googleapis.com` Mithril オリジンからの取得先とリダイレクトのみを受け入れます。`https://` の要件と、ループバック宛てのローカル開発例外は維持されます。各ブートストラップは、アーティファクトとリダイレクトのリクエスト数およびバイト数をまとめて全体予算に計上し、24 時間のダウンロード期限を適用します。immutable アーカイブは 100000 個に制限し、アーティファクトの各構成要素の取得先を重複排除して最大 4 個に制限します。展開時もエントリー数と展開後のバイト数を制限し、必要な空き領域を予約します。これらの保護には組み込みの上限を適用します。
 
@@ -69,7 +77,7 @@ NNNNN.secondary
 
 ### 台帳状態のインポート検証
 
-インポートした台帳状態を永続化する前に、先端ハッシュと nonce の幅、証明書とステークスナップショット、プール分布とガバナンス状態、プロトコルパラメーター、手数料ポット間の関係などのコンセンサス入力を検証します。スナップショットの現在の時代が Conway より前（Shelley から Babbage）の場合、解析中に `ErrPreConwaySnapshotUnsupported` で直ちに拒否されます。Dingo は台帳状態や UTxO 状態を部分的に永続化する前にこの検証を実行するため、Conway 以降のスナップショットだけをインポートできます。
+インポートした台帳状態を永続化する前に、先端ハッシュと nonce の幅、証明書とステークスナップショット、プール分布とガバナンス状態、プロトコルパラメーター、手数料ポット間の関係などのコンセンサス入力を検証します。スナップショットの現在の時代が Conway より前（Shelley から Babbage）の場合、解析中に `ErrPreConwaySnapshotUnsupported` で直ちに拒否されます。通常の `dingo load` による台帳状態インポートは Conway 以降のスナップショットだけを受け付けます。
 
 <a id="snapshot-restore-and-truncate"></a>
 
@@ -95,7 +103,7 @@ MySQL のスナップショットと復元は `tls=skip-verify` を拒否しま�
 
 ## 履歴の期限切れとアーカイブ
 
-履歴の期限切れ処理は、台帳のインデックスとメタデータを保持したまま、古い immutable ブロックファイルをローカルストレージから削除します。そのブロックを読むには設定済みの [Bark アーカイブ](/ja/guides/dingo/006-apis-and-archive/)が必要で、なければ履歴期限切れエラーを返します。アーカイブサービスは、署名付きダウンロード URL を発行できるオブジェクトストレージプロバイダーを使用します。期限切れ処理の頻度、アーカイブストレージ、ダウンロードホストの許可リストは、Dingo v0.96.3 の[設定サンプル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.3/dingo.yaml.example)で設定してください。設定オプションはバージョン間で変わる場合があるため、このサンプルは Dingo v0.96.3 でのみ使用してください。
+履歴の期限切れ処理は、台帳のインデックスとメタデータを保持したまま、古い immutable ブロックファイルをローカルストレージから削除します。そのブロックを読むには設定済みの [Bark アーカイブ](/ja/guides/dingo/006-apis-and-archive/)が必要で、なければ履歴期限切れエラーを返します。アーカイブサービスは、署名付きダウンロード URL を発行できるオブジェクトストレージプロバイダーを使用します。期限切れ処理の頻度、アーカイブストレージ、ダウンロードホストの許可リストは、Dingo v0.97.0 の[設定サンプル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example)で設定してください。設定オプションはバージョン間で変わる場合があるため、このサンプルは Dingo v0.97.0 でのみ使用してください。
 
 Mithril オブジェクトごとの圧縮ダウンロードサイズ上限は、`dingo.yaml` の `mithril.downloadMaxBytes`、CLI の `--mithril-download-max-bytes`、環境変数の `DINGO_MITHRIL_DOWNLOAD_MAX_BYTES` で設定します。`0` は組み込み上限を使用します。`v1` は `512 GiB`、`v2` は immutable アーカイブに `1 GiB`、ダイジェスト一覧に `256 MiB`、付属データに `64 GiB` です。正のバイト数を設定すると、各ダウンロードオブジェクトで組み込み上限をその値に置き換えます。負の値は無効で、設定検証に失敗します。
 

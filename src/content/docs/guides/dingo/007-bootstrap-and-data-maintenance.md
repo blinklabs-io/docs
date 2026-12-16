@@ -26,6 +26,11 @@ validates blocks from the imported point onward. API storage mode also
 backfills historical query data after loading the snapshot; core mode keeps
 the consensus state and block data without the full historical API index.
 
+API mode creates zero-amount leader reward rows for eligible block-producing
+pools in reward rounds calculated after this behavior is available. Earlier
+rounds do not contain those rows. Recalculate or resynchronize older rounds to
+backfill them; rebuilding IndexerDB from genesis is one example.
+
 See the [quick start](/guides/dingo/002-quick-start-overview/) for a complete
 first-run walkthrough. Snapshot size, disk use, and load time vary by network
 and grow as the chain advances; leave space for both downloaded files and the
@@ -41,6 +46,13 @@ dingo mithril snapshot create --db-dir <cardano-node db>
 dingo mithril serve --config ./dingo.yaml
 ```
 
+When `dingo mithril snapshot create` reads a Shelley through Babbage ledger
+state, Dingo extracts the ledger-state epoch and uses it to create the snapshot
+instead of rejecting the state because full snapshot parsing does not support
+that era. A `NewEpochState[0]` value encoded as CBOR null or undefined is
+invalid, so epoch parsing and snapshot creation fail. Dingo also refuses Byron
+and unreadable ledger states.
+
 Configure `mithril.server.artifactStore` before creating or serving artifacts.
 Set `mithril.server.publicBaseUrl` to an absolute HTTP or HTTPS origin without
 credentials, a path, query, or fragment. Set `mithril.server.port` for the serving
@@ -53,7 +65,7 @@ certificate, and `mithril.server.keepSnapshots` to retain a defined number of
 newest snapshots. Enable the optional `mithril.server.aggregator` settings when Dingo
 must collect signatures and certify snapshots. The registration and closure
 endpoints accept anonymous requests. Dingo accepts the legacy
-`operatorTokenFile` setting but ignores it. See the [`mithril` configuration reference](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.3/dingo.yaml.example)
+`operatorTokenFile` setting but ignores it. See the [`mithril` configuration reference](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example)
 for the complete `server` and `aggregator` settings.
 
 Mithril v2 bootstrap accepts artifact locations and redirects only from the configured
@@ -68,6 +80,19 @@ Dingo applies built-in limits for these protections.
 Before extraction, Dingo verifies the signed ancillary manifest and its permitted
 paths and digests. Immutable archives do not provide unauthenticated ledger trees;
 Dingo restores ledger state only from the signed ancillary archive.
+
+During a fresh `dingo mithril sync`, if ancillary ledger-state import returns
+`ErrPreConwaySnapshotUnsupported`, Dingo replays the snapshot's verified
+immutable files from genesis. Dingo verifies that the replayed database tip
+matches the certified ImmutableDB tip by slot and block hash. If replay fails
+or either tip value differs, synchronization remains resumable for a later
+retry. After a successful replay, Dingo clears import progress, records no
+imported-state boundary, and records the immutable-import marker. Dingo uses
+this fallback only for fresh bootstraps, not catch-up or reward-repair flows.
+
+During Mithril bootstrap, Dingo also recognizes ancillary ledger state in the
+legacy single-file `ledger/<slot>` layout. Dingo rejects a symlinked legacy
+entry and a directory that contains only a checksum file.
 
 ## Load an ImmutableDB from a local or remote source
 
@@ -124,8 +149,10 @@ and governance state, protocol parameters, and fee-pot relationships. Dingo
 stops a failed preflight before the UTxO phase.
 Dingo refuses current-era snapshots from Shelley through Babbage during parsing
 with `ErrPreConwaySnapshotUnsupported`, before it writes partial ledger or UTxO
-state. Dingo supports Conway and later snapshots. Dingo continues to refuse Byron
-snapshots.
+state. This refusal applies to `dingo load` and other ordinary ledger-state
+imports, which support Conway and later snapshots only. A fresh Mithril
+bootstrap can use the replay fallback described above after this refusal. Dingo
+continues to refuse Byron snapshots.
 
 ## Snapshot, restore, and truncate
 
@@ -180,9 +207,9 @@ retaining ledger indexes and metadata. Reads for those blocks then need a
 configured [Bark archive](/guides/dingo/006-apis-and-archive/) or return an
 expired-history error. An archive service uses an object storage provider that
 can issue signed download URLs. Configure expiry frequency, archive storage,
-and download host allowlists in the Dingo v0.96.3 release
-[example configuration](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.3/dingo.yaml.example). Use this example
-only with Dingo v0.96.3; configuration options can change between versions.
+and download host allowlists in the Dingo v0.97.0 release
+[example configuration](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example). Use this example
+only with Dingo v0.97.0; configuration options can change between versions.
 
 Configure the compressed download limit for each Mithril object with `mithril.downloadMaxBytes` in `dingo.yaml`, `--mithril-download-max-bytes` on the command line, or `DINGO_MITHRIL_DOWNLOAD_MAX_BYTES` in the environment. Set the value to `0` to use the built-in limits. The `v1` limit is `512 GiB`; `v2` uses `1 GiB` for immutable archives, `256 MiB` for the digest list, and `64 GiB` for ancillary data. A positive byte value replaces the built-in limit for each downloaded object. A negative value is invalid and causes configuration validation to fail.
 
