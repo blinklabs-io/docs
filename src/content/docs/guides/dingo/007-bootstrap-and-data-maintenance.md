@@ -27,10 +27,9 @@ backfills historical query data after loading the snapshot; core mode keeps
 the consensus state and block data without the full historical API index.
 
 API mode creates zero-amount leader reward rows for eligible block-producing
-pools when it calculates a reward round after this behavior is available. A
-reward round calculated earlier does not contain those rows. Recalculate or
-resynchronize older rounds to backfill them; for example, rebuild IndexerDB
-from genesis.
+pools in reward rounds calculated after this behavior is available. Earlier
+rounds do not contain those rows. Recalculate or resynchronize older rounds to
+backfill them; rebuilding IndexerDB from genesis is one example.
 
 See the [quick start](/guides/dingo/002-quick-start-overview/) for a complete
 first-run walkthrough. Snapshot size, disk use, and load time vary by network
