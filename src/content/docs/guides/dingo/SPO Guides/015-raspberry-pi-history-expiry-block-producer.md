@@ -60,7 +60,7 @@ Download the `linux-arm64` archive from the [Dingo releases](https://github.com/
 Replace the version with the latest release:
 
 ```
- DINGO_VERSION=v0.96.3
+ DINGO_VERSION=v0.97.0
 curl -LO https://github.com/blinklabs-io/dingo/releases/download/${DINGO_VERSION}/dingo-${DINGO_VERSION}-linux-arm64.tar.gz
 tar -xzf dingo-${DINGO_VERSION}-linux-arm64.tar.gz
 sudo install -m 0755 dingo /usr/local/bin/dingo
