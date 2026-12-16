@@ -21,9 +21,9 @@ Edita el DSN de PostgreSQL de los valores copiados para indicar el propietario y
 helm upgrade --install dingo-governance oci://ghcr.io/blinklabs-io/helm-charts/charts/dingo --version 0.1.3 --namespace dingo-governance --create-namespace --values gov-lens-values.local.yaml
 ```
 
-Si el esquema derivado de consenso no existe, Dingo puede crearlo. Si ya existe, el esquema derivado de consenso o cualquier esquema de perfil cuyo nombre empiece por `dingo_indexer_` debe ser propiedad del rol utilizado en el DSN de Dingo, de un rol al que este llegue mediante membresía recursiva, o de `pg_database_owner` cuando el rol de conexión sea, o alcance mediante esa membresía, al propietario de la base de datos. Los permisos concedidos al esquema no sustituyen esta condición, y el estado de superusuario por sí solo tampoco valida un propietario distinto.
+Si el esquema derivado de consenso no existe, Dingo puede crearlo. Si ya existe, el esquema derivado de consenso o cualquier esquema de perfil cuyo nombre empiece por `dingo_indexer_` debe tener como propietario al rol utilizado en el DSN de Dingo o a un rol propietario al que ese rol llegue mediante membresía recursiva. También se acepta `pg_database_owner` cuando el rol de conexión sea el propietario de la base de datos o llegue a él mediante esa membresía. Los permisos concedidos al esquema no sustituyen esta condición, y el estado de superusuario por sí solo tampoco valida un propietario distinto.
 
-Si Dingo rechaza un esquema existente por esta comprobación, cambia su propietario al rol de conexión de Dingo o establece una relación de pertenencia recursiva aceptada. Como alternativa, utiliza la administración de PostgreSQL para eliminar y volver a crear el esquema inválido con el rol de Dingo, y reinicia Dingo.
+Si Dingo rechaza un esquema existente por esta comprobación, cambia su propietario al rol de conexión de Dingo o establece una relación recursiva de pertenencia con el rol propietario. Como alternativa, utiliza la administración de PostgreSQL para eliminar y volver a crear el esquema inválido con el rol de Dingo, y reinicia Dingo.
 
 Después de que Dingo cree el esquema, edita `sql/create-readonly-user.sql` para indicar la base de datos, el propietario de Dingo y la contraseña de la aplicación. Establece POSTGRES_ADMIN_DSN para la conexión de administrador y ejecuta:
 
