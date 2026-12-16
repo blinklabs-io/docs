@@ -16,7 +16,7 @@ cp k8s/dingo-values.yaml gov-lens-values.local.yaml
 
 コピーした設定の PostgreSQL DSN を、データベース所有者とデータベースに合わせて編集します。Dingo イメージのシステム CA が信頼するサーバー証明書と、一致する DNS ホスト名を使用してください。認証情報はローカル設定に保持します。既存の設定は Dingo 0.73.4 に固定し、Preview と API ストレージを選択し、PostgreSQL メタデータと Badger ブロックを使用して、任意の API リスナーを無効にします。
 
-PostgreSQL の派生スキーマについて、Dingo は存在しない派生コンセンサススキーマや `dingo_indexer_` プロファイルスキーマを作成できます。既存のスキーマを使う場合は、Dingo DSN の接続ロール自身がスキーマを所有するか、ロールメンバーシップを再帰的にたどってスキーマ所有者へ到達できる必要があります。`pg_database_owner` がスキーマ所有者の場合も、接続ロール自身がデータベース所有者であるか、ロールメンバーシップを再帰的にたどってデータベース所有者へ到達できる場合だけ認めます。接続ロールに権限を付与しただけでは不十分で、スーパーユーザーでも無関係なロールが所有するスキーマは使えません。
+PostgreSQL の派生スキーマについて、Dingo は存在しない派生コンセンサススキーマや `dingo_indexer_` プロファイルスキーマを作成できます。既存のスキーマを使う場合は、Dingo DSN の接続ロール自身がスキーマを所有するか、ロールメンバーシップを再帰的にたどってスキーマ所有者へ到達できる必要があります。スキーマ所有者が `pg_database_owner` の場合は、接続ロール自身がそのデータベースの所有者であるか、ロールメンバーシップを再帰的にたどってそのデータベースの所有者へ到達できる場合に限り、既存スキーマを認めます。接続ロールに権限を付与しただけでは不十分で、スーパーユーザーでも関係のないロールが所有するスキーマは使えません。
 
 ```sh
 helm upgrade --install dingo-governance oci://ghcr.io/blinklabs-io/helm-charts/charts/dingo --version 0.1.3 --namespace dingo-governance --create-namespace --values gov-lens-values.local.yaml
@@ -24,7 +24,7 @@ helm upgrade --install dingo-governance oci://ghcr.io/blinklabs-io/helm-charts/c
 
 Dingo がスキーマを作成した後、`sql/create-readonly-user.sql` のデータベース名、Dingo 所有者、アプリのパスワードを編集します。管理者接続用の POSTGRES_ADMIN_DSN を設定し、実行します。
 
-既存スキーマがこの条件を満たさず Dingo が起動を拒否した場合は、PostgreSQL 管理者として、スキーマの所有者を Dingo DSN の接続ロールに変更するか、接続ロールから所有者ロールへ再帰的にたどれるロールメンバーシップを設定します。別の方法として、無効な派生スキーマを PostgreSQL の管理操作で削除して再作成し、Dingo を再起動します。権限の付与だけでは解決しません。
+既存スキーマがこの条件を満たさず Dingo が起動を拒否した場合は、PostgreSQL 管理者がスキーマの所有者を Dingo DSN の接続ロールに変更するか、接続ロールから所有者ロールへロールメンバーシップを再帰的にたどれるように設定します。別の方法として、無効な派生スキーマを PostgreSQL の管理操作で削除して再作成し、Dingo を再起動します。権限の付与だけでは解決しません。
 
 ```sh
 psql "$POSTGRES_ADMIN_DSN" --set ON_ERROR_STOP=1 --file sql/create-readonly-user.sql
