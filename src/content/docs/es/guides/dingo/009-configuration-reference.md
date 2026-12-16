@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.96.4"
-description: Referencia y ejemplo completo de configuración de Dingo v0.96.4.
+title: "Referencia de configuración de Dingo v0.97.0"
+description: Referencia y ejemplo completo de configuración de Dingo v0.97.0.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.96.4. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.4/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.96.4](https://github.com/blinklabs-io/dingo/blob/v0.96.4/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.97.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.97.0](https://github.com/blinklabs-io/dingo/blob/v0.97.0/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -57,6 +57,12 @@ Dingo rechaza los datos del formato envolvente si falta `Version` o `Configurati
 | Producción de bloques y reglas del ledger | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configura claves de forjado, umbrales de seguridad y comportamientos opcionales del ledger. |
 | Archivo y ciclo de vida de bases de datos | `bark*`, `historyExpiry`, `databaseLifecycle` | Sirve o consume datos de archivo, hace caducar el historial local y gestiona instantáneas. |
 | Índices opcionales y diagnósticos | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configura índices opcionales, actualizaciones autenticadas del registro, diagnósticos de paridad, caché y validación de inicio. |
+
+### Red y escucha
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Comportamiento |
+| --- | --- | --- | --- | --- |
+| Puerto relay | `relayPort` | `--relay-port` | `DINGO_RELAY_PORT` | Dingo utiliza este puerto también como puerto de origen para las conexiones salientes del gestor de conexiones. Así, las conexiones salientes se originan en el puerto configurado y los pares pueden reutilizarlas como conexiones dúplex, lo que reduce las conexiones salientes duplicadas. |
 
 ### Proveedor de consenso
 
