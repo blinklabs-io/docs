@@ -17,8 +17,9 @@ Dingo can create a missing derived schema during startup. If the metadata
 database already contains a derived consensus schema or a derived
 `dingo_indexer_` profile schema, the role in the Dingo PostgreSQL DSN must own
 the schema or reach its owner through recursive role membership. A schema
-owned by `pg_database_owner` qualifies only when the connecting role owns the
-database or reaches the database owner through recursive role membership.
+A schema with `pg_database_owner` ownership qualifies only when the connecting
+role owns the database or reaches the database owner through recursive role
+membership.
 Superuser status alone does not satisfy this check.
 
 ```sh
