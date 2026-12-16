@@ -43,7 +43,7 @@ for the main runtime choices.
 The existing `relayPort` setting uses the YAML, command-line, and environment
 variable forms documented in the release-matched example. Dingo uses the
 configured relay port for inbound relay connections and as the outbound source
-port for connection-manager dials. Outbound connections therefore originate
+port for connection attempts. Outbound connections therefore originate
 from the configured port, allowing remote peers to reuse them as duplex
 connections and reducing duplicate outbound connections.
 
