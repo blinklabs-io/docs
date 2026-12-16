@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.96.4 Configuration Reference
-description: Complete, release-specific Dingo v0.96.4 configuration reference and example.
+title: Dingo v0.97.0 Configuration Reference
+description: Complete, release-specific Dingo v0.97.0 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.96.4. The complete
+This page covers the configuration shipped with Dingo v0.97.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.96.4/dingo.yaml.example).
-The same file is available in the [Dingo v0.96.4 source](https://github.com/blinklabs-io/dingo/blob/v0.96.4/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example).
+The same file is available in the [Dingo v0.97.0 source](https://github.com/blinklabs-io/dingo/blob/v0.97.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -37,6 +37,15 @@ for the main runtime choices.
 | Block production and ledger rules | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configure forging keys, multiple pool identities, safety thresholds, and optional ledger behaviors. |
 | Archives and database lifecycle | `bark*`, `historyExpiry`, `databaseLifecycle` | Serve or consume archive data, expire local history, and manage snapshots. |
 | Optional indexes and diagnostics | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configure optional indexing, authenticated registry refresh, parity diagnostics, caching, and startup validation. |
+
+### Relay port
+
+The existing `relayPort` setting uses the YAML, command-line, and environment
+variable forms documented in the release-matched example. Dingo uses the
+configured relay port for inbound relay connections and as the outbound source
+port for connection-manager dials. Outbound connections therefore originate
+from the configured port, allowing remote peers to reuse them as duplex
+connections and reducing duplicate outbound connections.
 
 ### Cardano node transaction submission
 
