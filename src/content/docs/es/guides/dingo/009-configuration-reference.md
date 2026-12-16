@@ -62,7 +62,7 @@ Dingo rechaza los datos del formato envolvente si falta `Version` o `Configurati
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Comportamiento |
 | --- | --- | --- | --- | --- |
-| Puerto relay | `relayPort` | `--relay-port` | `DINGO_RELAY_PORT` | Dingo usa el puerto configurado también como puerto de origen al establecer conexiones salientes mediante el gestor de conexiones. Los pares pueden reutilizar esas conexiones como conexiones dúplex, lo que reduce las conexiones salientes duplicadas. |
+| Puerto relay | `relayPort` | — | — | Dingo utiliza el puerto configurado para las conexiones relay entrantes y también como puerto de origen al establecer conexiones salientes mediante el gestor de conexiones. Los pares pueden reutilizar esas conexiones como conexiones dúplex, lo que reduce las conexiones salientes duplicadas. |
 
 ### Proveedor de consenso
 
