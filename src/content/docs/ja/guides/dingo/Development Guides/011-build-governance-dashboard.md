@@ -73,3 +73,14 @@ go run .
 ```
 
 このアプリは、安定した公開 API ではない Dingo の内部メタデータスキーマを照会します。使用する Dingo バージョンのデータベース設計を確認し、アップグレード後に再テストしてください。バックフィル中は履歴が不完全な場合があり、保持設定や機能フラグによって存在するレコードが変わります。PostgreSQL は非公開にし、アプリには読み取り専用アクセスを与えてください。提案や投票の署名と送信には、対応するガバナンスアプリを使用してください。Go ライブラリのドキュメントは [pkg.go.dev](https://pkg.go.dev/github.com/blinklabs-io/dingo) にあります。
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

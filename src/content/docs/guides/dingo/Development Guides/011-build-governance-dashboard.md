@@ -113,3 +113,14 @@ feature flags affect which records exist. Keep PostgreSQL private, give the app
 read-only access, and use a supported governance application for signing and
 submitting proposals or votes. Go library documentation is at
 [pkg.go.dev](https://pkg.go.dev/github.com/blinklabs-io/dingo).
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

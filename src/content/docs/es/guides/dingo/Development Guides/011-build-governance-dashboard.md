@@ -74,3 +74,14 @@ go run .
 ```
 
 Esta aplicación consulta el esquema interno de metadatos de Dingo, que no es una API pública estable. Revisa el diseño de la base de datos de la versión de Dingo que despliegues y repite las pruebas después de actualizar. El historial puede estar incompleto durante la carga, y la retención y las opciones de funciones afectan a los registros disponibles. Mantén PostgreSQL privado, concede a la aplicación acceso de solo lectura y utiliza una aplicación de gobernanza compatible para firmar y enviar propuestas o votos. La documentación de la biblioteca Go está en [pkg.go.dev](https://pkg.go.dev/github.com/blinklabs-io/dingo).
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
