@@ -117,15 +117,15 @@ limits with these keys:
 | --- | --- | ---: | --- |
 | Blockfrost | `plugins.api.blockfrost.config.maxRequestBodyBytes` | `128 MiB` | HTTP transaction and evaluation requests can return `413`. |
 | Mesh | `plugins.api.mesh.config.maxRequestBodyBytes` | `16 MiB` | Dingo rejects the request before JSON or transaction decoding. |
-| Ogmios | `plugins.api.ogmios.config.maxRequestBytes` | `32 MiB` | HTTP requests can return `413`; WebSocket messages are rejected by the WebSocket read limit. |
-| UTxO RPC | `plugins.api.utxorpc.config.maxRequestBody` | `8 MiB` | Connect messages fail with resource-exhaustion behavior. |
+| Ogmios | `plugins.api.ogmios.config.maxRequestBytes` | `32 MiB` | HTTP requests can return `413`; the WebSocket limit rejects oversized messages. |
+| UTxO RPC | `plugins.api.utxorpc.config.maxRequestBody` | `8 MiB` | Dingo returns a resource exhaustion error for Connect messages. |
 | Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | Dingo rejects oversized HTTP requests at the configured limit. |
-| Bark | `barkMaxRequestBytes` (`--bark-max-request-bytes`, `DINGO_BARK_MAX_REQUEST_BYTES`) | `16 MiB` | Connect messages fail with resource-exhaustion behavior. |
+| Bark | `barkMaxRequestBytes` (`--bark-max-request-bytes`, `DINGO_BARK_MAX_REQUEST_BYTES`) | `16 MiB` | Dingo returns a resource exhaustion error for Connect messages. |
 
 Dingo enforces these limits before unbounded decoding or processing. Set a limit
 to `0` to restore unlimited behavior. Dingo rejects negative values during
-configuration or provider validation. See the [v0.98.0 configuration
-reference](/reference/configuration/v0.98.0/) for the complete setting table.
+configuration or provider validation. See the [Dingo configuration
+reference](/guides/dingo/009-configuration-reference/) for the complete setting table.
 
 ### Ogmios ledger-state queries
 
