@@ -476,6 +476,16 @@ Dingo keeps value-log GC disabled in both `load` and `sync` bulk-import modes,
 even when the Badger provider configuration sets
 `plugins.storage.blob.config.gc` to `true`.
 
+### History expiry scheduling
+
+| Setting | YAML key | CLI flag | Environment variable | Default and validation | Observable effect |
+| --- | --- | --- | --- | --- | --- |
+| History expiry frequency | `historyExpiry.frequency` | — | — | Uses the configured frequency for normal and error rounds. | Dingo expires at most `64` blocks per round, including held-block rechecks. When a round reaches that cap with more blocks due, Dingo starts the next round after `min(10s, historyExpiry.frequency)`. A normal or error round waits for the configured frequency before the next round. |
+
+The `64` block cap counts both expired blocks and held-block rechecks. The
+backlog pause applies only when the cap leaves more due work; normal completion
+and error handling continue to use the configured frequency.
+
 ### Database lifecycle snapshot pause bound
 
 | Setting | YAML key | CLI flag | Environment variable | Default | Validation and scope |
