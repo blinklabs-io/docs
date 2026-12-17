@@ -342,6 +342,7 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | STM 当選確率 | `mithril.server.aggregator.phiF` | `--mithril-aggregator-phi-f` | `DINGO_MITHRIL_AGGREGATOR_PHI_F` | 設定されるまでは `0` です。`0` より大きく `1` 以下の値を指定します。 |
 | アグリゲーターのジェネシス署名鍵 | `mithril.server.aggregator.genesisSigningKeyFile` | `--mithril-aggregator-genesis-signing-key-file` | `DINGO_MITHRIL_AGGREGATOR_GENESIS_SIGNING_KEY_FILE` | アグリゲーターを有効にする場合は必須です。Ed25519 Mithril JSON hex 鍵を指定します。 |
 | アグリゲーターのオペレータートークン | `mithril.server.aggregator.operatorTokenFile` | `--mithril-aggregator-operator-token-file` | `DINGO_MITHRIL_AGGREGATOR_OPERATOR_TOKEN_FILE` | 既定では空です。アグリゲーターを有効にする場合も不要です。設定しても従来互換のため受け付けますが、Dingo は認証に使用せず、効果を持ちません。 |
+| 登録終了に必要なステーク割合 | `mithril.server.aggregator.closeStakeFraction` | `--mithril-aggregator-close-stake-fraction` | `DINGO_MITHRIL_AGGREGATOR_CLOSE_STAKE_FRACTION` | `0` または未設定では既定値 `2/3` を使用します。`0` 以上 `1` 以下の値を指定し、範囲外の値は設定検証で拒否されます。登録済み署名者のステークが総ステークの割合以上（境界値を含む）になるまで、登録終了リクエストは HTTP `409` で拒否され、登録を継続します。 |
 
 <a id="sqlite-metadata-storage-validation"></a>
 
@@ -443,6 +444,12 @@ Bark のリモートライフサイクルサービスは既定で無効です。
 | TLS 証明書ファイル | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | 空。Bark リスナーの共有 TLS 証明書ファイルを指定します。証明書フィンガープリントを設定する場合は、`tlsKeyFilePath` とともに必要です。 |
 | TLS 秘密鍵ファイル | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | 空。Bark リスナーの共有 TLS 秘密鍵ファイルを指定します。証明書フィンガープリントを設定する場合は、`tlsCertFilePath` とともに必要です。 |
 | ブロックダウンロードのプライベートまたは特殊用途アドレス | `barkBlockDownloadAllowPrivateAddresses` | `--bark-block-download-allow-private-addresses` | `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES` | `false`。`true` にすると、Bark のブロックダウンロード先で、名前解決後のプライベートまたは特殊用途アドレスを許可します。オリジン許可リスト、HTTPS 要件、リダイレクト検証、プロキシ無効化は維持されます。ブロックダウンロードにのみ影響し、Bark RPC 通信には影響しません。 |
+
+### Bark のリクエストサイズ制限
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| リクエストの最大サイズ | `barkMaxRequestBytes` | `--bark-max-request-bytes` | `DINGO_BARK_MAX_REQUEST_BYTES` | `16 MiB`。`0` または未設定は無制限です。負の値は起動時に拒否されます。上限を超える Bark Connect メッセージは `RESOURCE_EXHAUSTED` で失敗します。 |
 
 Bark の各サービスは既定で匿名アクセスを受け付けます。`barkOperatorCertificateFingerprints` に空でないリストを設定すると、DatabaseService は CA が検証した証明書のうち、対応するリストに一致するクライアント証明書だけを受け付けます。`barkLifecycleOperatorCertificateFingerprints` に空でないリストを設定すると、ライフサイクルサービスも同じ規則をそのサービス専用のリストに適用します。一方のサービスのリストは、もう一方のサービスを認可しません。`ArchiveService` と `EventService` は、Bark リスナーが TLS を使用していても匿名アクセスを受け付けます。いずれかのリストを設定する場合は、共有の `tlsCertFilePath`、`tlsKeyFilePath`、`barkClientCaFilePath` を設定します。これらの前提条件が不足している場合、または CA の内容が不正な場合、Dingo は起動に失敗します。フィンガープリントはクライアント証明書の DER バイト列の SHA-256 値で、大文字と小文字を区別せず、コロンを任意で使用できます。形式不正または 32 バイトに対応しない値は起動時に拒否されます。クライアント CA ファイルには、解析可能な PEM `CERTIFICATE` ブロックを少なくとも 1 つ含めます。CA だけでは証明書を認可しません。TLS なしで CA を設定しても呼び出し元を制限せず、Dingo は警告を出してその設定を無視します。`barkLifecycleEnabled` には 0 以外の `barkPort` が必要で、ライフサイクルの証明書固定を有効にしない場合は TLS も任意です。DatabaseService のオペレーター認証情報は独立しており、ライフサイクルアクセスを認可しません。`Restart` は Unix で使用でき、それ以外では未対応操作のエラーを返します。
 
@@ -563,6 +570,16 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 ### Kupo プロバイダー
 
 任意の Kupo プロバイダーは `plugins.api.kupo` の下に設定します。組み込みプロバイダーには `provider: "builtin"` を使用します。Kupo には `storageMode: api` が必要です。CLI では `--kupo-provider` でプロバイダーを選択します。`plugins.api.kupo.config.port` を `0` にすると Kupo リスナーを無効にします。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| リクエスト本文の最大サイズ | `plugins.api.kupo.config.maxRequestBodyBytes` | — | — | `4 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。Kupo は上限を超える HTTP リクエスト本文を拒否します。 |
+
+<a id="history-expiry"></a>
+
+### 履歴期限切れ
+
+履歴期限切れを有効にすると、1 回の処理ラウンドで期限切れにできるブロック数を最大 `64` 件に制限します。保持中のブロックを再確認して期限切れにした件数も、この上限に含めます。上限に達した時点で、期限切れ対象が残っている場合は、次のラウンドを `min(10s, historyExpiry.frequency)` 後に実行します。ラウンドが通常完了した場合、またはエラーで終了した場合は、設定した `historyExpiry.frequency` の間隔で次のラウンドを実行します。
 
 サンプルには、リレー、API/データ、ブロックプロデューサー、アーカイブ、履歴期限切れ、開発用ノードの構成例もコメントとして含まれます。コンセンサス、ブロック生成、ネットワーク公開範囲を変更する設定を有効にする前に、各構成例の注意事項を確認してください。
 
