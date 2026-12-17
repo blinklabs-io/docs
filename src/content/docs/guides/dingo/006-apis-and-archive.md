@@ -135,7 +135,7 @@ Ogmios v7 provides these ledger-state methods:
 | --- | --- | --- |
 | `acquireLedgerState` | WebSocket only | Acquires a ledger state at the requested point or at the tip. |
 | `releaseLedgerState` | WebSocket only | Releases the acquired ledger state. |
-| `queryLedgerState/tip` | WebSocket or HTTP POST | Returns the tip for the held state, or for a temporary state at the current tip when no state is held. |
+| `queryLedgerState/tip` | WebSocket or HTTP POST | Returns the tip for the held state, or for a temporary state at the current tip when the client holds no state. |
 | `queryLedgerState/epoch` | WebSocket or HTTP POST | Returns the epoch for the held state or a temporary tip state. |
 | `queryLedgerState/eraStart` | WebSocket or HTTP POST | Returns the era start for the held state or a temporary tip state. |
 | `queryLedgerState/eraSummaries` | WebSocket or HTTP POST | Returns era summaries for the held state or a temporary tip state. |
