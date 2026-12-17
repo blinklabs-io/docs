@@ -122,8 +122,8 @@ limits with these keys:
 | Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | Dingo rejects oversized HTTP requests at the configured limit. |
 | Bark | `barkMaxRequestBytes` (`--bark-max-request-bytes`, `DINGO_BARK_MAX_REQUEST_BYTES`) | `16 MiB` | Dingo returns a resource exhaustion error for Connect messages. |
 
-Dingo enforces these limits before unbounded decoding or processing. Set a limit
-to `0` to restore unlimited behavior. Dingo rejects negative values during
+Dingo enforces these limits before it decodes or processes the request. Set a
+limit to `0` to restore unlimited behavior. Dingo rejects negative values during
 configuration or provider validation. See the [Dingo configuration
 reference](/guides/dingo/009-configuration-reference/) for the complete setting table.
 
