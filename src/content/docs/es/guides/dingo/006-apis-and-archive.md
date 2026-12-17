@@ -77,13 +77,13 @@ Dingo limita el tamaño de las solicitudes de cada API de forma predeterminada. 
 | API | Clave de configuración | Límite predeterminado | Resultado cuando se supera |
 | --- | --- | ---: | --- |
 | Blockfrost | `plugins.api.blockfrost.config.maxRequestBodyBytes` | `128 MiB` | HTTP `413` |
-| Mesh | `plugins.api.mesh.config.maxRequestBodyBytes` | `16 MiB` | Rechazo del cuerpo antes de la decodificación |
+| Mesh | `plugins.api.mesh.config.maxRequestBodyBytes` | `16 MiB` | Rechazo HTTP del cuerpo antes de decodificarlo |
 | Ogmios | `plugins.api.ogmios.config.maxRequestBytes` | `32 MiB` | HTTP `413` o rechazo del mensaje WebSocket |
 | UTxO RPC | `plugins.api.utxorpc.config.maxRequestBody` | `8 MiB` | `ResourceExhausted` o `RESOURCE_EXHAUSTED` en Connect/gRPC |
-| Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | Rechazo de la solicitud HTTP |
+| Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | Rechazo HTTP de la solicitud |
 | Bark | `barkMaxRequestBytes` | `16 MiB` | `ResourceExhausted` o `RESOURCE_EXHAUSTED` en Connect |
 
-Establece un límite en `0` para permitir un tamaño ilimitado. Dingo rechaza los valores negativos como configuración no válida. Los resultados dependen del transporte: las API HTTP devuelven errores HTTP, Ogmios puede rechazar un mensaje WebSocket y UTxO RPC o Bark devuelven errores de capacidad de Connect/gRPC. Consulta la tabla completa en la referencia de configuración enlazada al final de esta sección.
+Establece un límite en `0` para permitir un tamaño ilimitado. Dingo rechaza los valores negativos como configuración no válida. El transporte determina el resultado: las solicitudes HTTP reciben errores HTTP, Ogmios puede cerrar la conexión ante un mensaje WebSocket demasiado grande y UTxO RPC o Bark devuelven errores de capacidad de Connect/gRPC. Consulta la tabla completa en la referencia de configuración enlazada al final de esta sección.
 
 ### Estado de ledger de Ogmios v7
 
