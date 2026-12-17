@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.97.0 設定リファレンス
-description: Dingo v0.97.0 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.98.0 設定リファレンス
+description: Dingo v0.98.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.97.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.97.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.97.0/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.98.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.98.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.98.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -235,6 +235,25 @@ Musashi では、Cardano ノード設定の `ConsensusMode: PraosMode` が Genes
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
 | ホスト | `plugins.api.utxorpc.config.host` | — | — | 既定値は `127.0.0.1` です。リモートアクセスには、ホストを明示的に設定する必要があります。 |
+| リクエスト本文の最大サイズ | `plugins.api.utxorpc.config.maxRequestBody` | — | — | `8 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。上限を超える Connect リクエストは `RESOURCE_EXHAUSTED` で失敗します。`EvalTx` はトランザクションをデコードする前にサイズを検査します。 |
+
+<a id="mesh-provider"></a>
+
+### Mesh プロバイダー
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| リクエスト本文の最大サイズ | `plugins.api.mesh.config.maxRequestBodyBytes` | — | — | `16 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。上限を超えるリクエストは JSON のデコード前に拒否されます。`/construction/submit` には台帳のトランザクション最大サイズに基づく本文上限も適用されます。 |
+
+<a id="ogmios-provider"></a>
+
+### Ogmios プロバイダー
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| リクエスト本文またはメッセージの最大サイズ | `plugins.api.ogmios.config.maxRequestBytes` | — | — | `32 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。HTTP JSON-RPC 本文の上限超過には HTTP `413` を返し、WebSocket メッセージにも同じ上限を適用します。 |
+| ミニプロトコルごとのキュー内リクエスト数上限 | `plugins.api.ogmios.config.maxQueuedRequests` | — | — | 接続内の各ミニプロトコルに適用します。`0` または未設定は無制限です。負の値はプロバイダー登録時に拒否されます。上限を超えると、Ogmios は WebSocket を close status `1008` で閉じます。 |
+| ミニプロトコルごとのキュー内バイト数上限 | `plugins.api.ogmios.config.maxQueuedBytes` | — | — | 接続内の各ミニプロトコルに適用します。`0` または未設定は無制限です。負の値はプロバイダー登録時に拒否されます。キューに既にリクエストがある場合に上限を適用し、超過すると WebSocket を close status `1008` で閉じます。空のキューにはこの上限を適用しないため、単独の大きなリクエストは既存の `maxRequestBytes` の範囲で受け付けます。 |
 
 <a id="blockfrost-provider"></a>
 
@@ -245,6 +264,7 @@ Musashi では、Cardano ノード設定の `ConsensusMode: PraosMode` が Genes
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | ホスト | `plugins.api.blockfrost.config.host` | — | — | 既定値は `127.0.0.1` です。明示的に空にするとルートの `bindAddr` を使用します。別のインターフェイスで公開するにはホストを設定します。 |
+| リクエスト本文の最大サイズ | `plugins.api.blockfrost.config.maxRequestBodyBytes` | — | — | `128 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。トランザクション送信と評価で上限を超える本文には HTTP `413` を返します。 |
 | 認証トークン | `plugins.api.blockfrost.config.authToken` | — | — | 既定では空です。設定しても従来互換のため受け付けますが、Dingo は認証に使用せず、効果を持ちません。トランザクションの送信と評価に必要ありません。 |
 | 変更操作全体の同時実行数 | `plugins.api.blockfrost.config.maxConcurrentMutations` | — | — | `0`（未設定も同じ）は無制限です。正の値を設定すると、プロバイダー全体のトランザクション送信と評価の同時実行数に上限を設けます。 |
 | クライアントごとの変更操作の同時実行数 | `plugins.api.blockfrost.config.maxConcurrentMutationsPerClient` | — | — | `0`（未設定も同じ）は無制限です。正の値を設定すると、1 つのリモートアドレスからの処理に上限を設けます。プロバイダー全体の上限が `0` でも、この上限だけを有効にできます。全体の上限が正の場合は、その値以下である必要があります。 |
