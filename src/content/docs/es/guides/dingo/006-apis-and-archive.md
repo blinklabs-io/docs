@@ -70,7 +70,55 @@ Conserva la validación de las solicitudes. Dingo comprueba la capacidad antes d
 
 Las rutas de modificación aceptan acceso HTTP sin TLS. Conserva el host de loopback predeterminado salvo que decidas expresamente permitir el acceso externo a estas operaciones.
 
-Este sitio incluye la referencia de configuración completa de v0.97.0 y el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example) correspondiente. Utiliza archivos de configuración de la misma versión que el programa; las opciones de los proveedores pueden cambiar entre versiones.
+### Límites de tamaño de las solicitudes
+
+Dingo limita el tamaño de las solicitudes de cada API de forma predeterminada. Configura cada límite con la clave indicada:
+
+| API | Clave de configuración | Límite predeterminado | Resultado cuando se supera |
+| --- | --- | ---: | --- |
+| Blockfrost | `plugins.api.blockfrost.config.maxRequestBodyBytes` | `128 MiB` | HTTP `413` |
+| Mesh | `plugins.api.mesh.config.maxRequestBodyBytes` | `16 MiB` | Rechazo del cuerpo antes de la decodificación |
+| Ogmios | `plugins.api.ogmios.config.maxRequestBytes` | `32 MiB` | HTTP `413` o rechazo del mensaje WebSocket |
+| UTxO RPC | `plugins.api.utxorpc.config.maxRequestBody` | `8 MiB` | `ResourceExhausted` o `RESOURCE_EXHAUSTED` en Connect/gRPC |
+| Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | Rechazo de la solicitud HTTP |
+| Bark | `barkMaxRequestBytes` | `16 MiB` | `ResourceExhausted` o `RESOURCE_EXHAUSTED` en Connect |
+
+Establece un límite en `0` para permitir un tamaño ilimitado. Dingo rechaza los valores negativos como configuración no válida. Los resultados dependen del transporte: las API HTTP devuelven errores HTTP, Ogmios puede rechazar un mensaje WebSocket y UTxO RPC o Bark devuelven errores de capacidad de Connect/gRPC. Consulta la [referencia de configuración de v0.98.0](/es/reference/configuration/) para ver la tabla completa.
+
+### Estado de ledger de Ogmios v7
+
+Ogmios v7 ofrece estos métodos de estado de ledger:
+
+- `acquireLedgerState`: adquiere un estado en un punto de la cadena o en la punta congelada.
+- `releaseLedgerState`: libera el estado adquirido.
+- `queryLedgerState/tip`: consulta la punta del estado adquirido.
+- `queryLedgerState/epoch`: consulta la época del estado adquirido.
+- `queryLedgerState/eraStart`: consulta el inicio de la era.
+- `queryLedgerState/eraSummaries`: consulta los resúmenes de eras.
+
+`acquireLedgerState` y `releaseLedgerState` solo funcionan mediante WebSocket; las solicitudes HTTP no pueden acceder a estos métodos. Las consultas usan el estado adquirido mientras este se mantenga. Cuando ninguna adquisición permanece activa, Ogmios adquiere temporalmente un estado en la punta de la cadena para responder a la consulta.
+
+Ogmios devuelve estos códigos de error cuando no puede completar una operación:
+
+| Código | Situación |
+| ---: | --- |
+| `2000` | La adquisición del estado solicitado falla. |
+| `2002` | La consulta solicita información de era que no está disponible. |
+| `2003` | El punto adquirido ha caducado. |
+
+### Límites de cola de Ogmios
+
+Configura límites opcionales por conexión y mini protocolo WebSocket con `plugins.api.ogmios.config.maxQueuedRequests` y `plugins.api.ogmios.config.maxQueuedBytes`. Los valores omitidos o establecidos en `0` dejan ilimitada la cola correspondiente. Dingo rechaza los valores negativos.
+
+Cuando una cola supera el límite de solicitudes o de bytes, Dingo cierra la conexión WebSocket con el estado `1008` en lugar de seguir acumulando solicitudes. El límite de bytes no se aplica cuando la cola está vacía, por lo que una única solicitud puede entrar en ella; `maxRequestBytes` sigue limitando el tamaño de esa solicitud.
+
+### Cursores hash de Midnight
+
+`GetUtxoEvents` valida `start_position.block_hash` contra el estado canónico de la instantánea utilizada para leer los eventos. Dingo devuelve `FailedPrecondition` cuando el servidor no tiene un resolvedor de hashes, cuando no puede resolver el hash, cuando el hash no es canónico o pertenece a un bloque reemplazado, o cuando el hash corresponde a un número de bloque distinto del cursor.
+
+Después de una reversión o un reemplazo de cadena, reinicia la paginación desde un cursor anterior o omite `start_position.block_hash`.
+
+Este sitio incluye la [referencia de configuración completa de v0.98.0](/es/reference/configuration/) y el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example) correspondiente. Utiliza archivos de configuración de la misma versión que el programa; las opciones de los proveedores pueden cambiar entre versiones.
 
 ## Acceso seguro a las API
 
