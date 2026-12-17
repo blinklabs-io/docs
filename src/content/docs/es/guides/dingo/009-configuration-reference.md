@@ -194,7 +194,7 @@ Configura explícitamente el host cuando el proveedor deba aceptar conexiones UT
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` de forma predeterminada. El acceso remoto o desde fuera de loopback requiere un host explícito. |
-| Tamaño máximo del cuerpo de solicitud | `plugins.api.utxorpc.config.maxRequestBody` | — | — | `8 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación. Los mensajes Connect que superan el límite fallan con `RESOURCE_EXHAUSTED`; Dingo comprueba el tamaño de `EvalTx` antes de decodificar la transacción. |
+| Tamaño máximo del cuerpo de solicitud | `plugins.api.utxorpc.config.maxRequestBody` | — | — | `8 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación. Connect devuelve `RESOURCE_EXHAUSTED` cuando un mensaje supera el límite; Dingo comprueba el tamaño de `EvalTx` antes de decodificar la transacción. |
 
 ### Proveedor Blockfrost
 
@@ -226,7 +226,7 @@ Antes de procesar cada solicitud de lista de pools, Dingo aplica los límites de
 | --- | --- | --- | --- | --- |
 | Tamaño máximo de solicitud | `plugins.api.ogmios.config.maxRequestBytes` | — | — | `32 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación. Los cuerpos JSON-RPC HTTP que superan el límite devuelven HTTP `413`; el transporte WebSocket rechaza los mensajes que lo superan. |
 | Solicitudes máximas en cola | `plugins.api.ogmios.config.maxQueuedRequests` | — | — | `0` o sin configurar no impone un límite. Dingo aplica el límite a cada conexión y mini protocolo. Rechaza los valores negativos durante la validación. Cuando se alcanza el límite, cierra el WebSocket con el código `1008` en lugar de seguir aumentando la cola. |
-| Bytes máximos en cola | `plugins.api.ogmios.config.maxQueuedBytes` | — | — | `0` o sin configurar no impone un límite. Dingo aplica el límite a cada conexión y mini protocolo. Rechaza los valores negativos durante la validación. Cuando se alcanza el límite, cierra el WebSocket con el código `1008`. Si la cola está vacía, Dingo permite una única solicitud aunque supere este límite; `maxRequestBytes` sigue limitando el tamaño del mensaje. |
+| Bytes máximos en cola | `plugins.api.ogmios.config.maxQueuedBytes` | — | — | `0` o sin configurar no impone un límite. Dingo aplica el límite a cada conexión y mini protocolo. Rechaza los valores negativos durante la validación. Cuando se alcanza el límite, cierra el WebSocket con el código `1008`. Si la cola está vacía, Dingo no aplica este límite a la primera solicitud; el mensaje aún debe cumplir `maxRequestBytes`. |
 
 ### Agente de usuario HTTP saliente compartido
 
@@ -393,7 +393,7 @@ Dingo cobra en ambos presupuestos un cargo base por cada referencia de `FetchBlo
 
 ### Expiración del historial
 
-Cuando la expiración del historial está activa, Dingo expira como máximo `64` bloques por ronda, incluidos los bloques retenidos que vuelven a comprobarse. Si la ronda alcanza ese límite y aún quedan bloques pendientes de expirar, Dingo espera `min(10s, historyExpiry.frequency)` antes de iniciar la siguiente ronda. Las rondas que terminan normalmente o por un error esperan la frecuencia configurada mediante `historyExpiry.frequency`.
+Con la expiración del historial activada, Dingo expira como máximo `64` bloques por ronda, incluidos los bloques retenidos que vuelven a comprobarse. Si la ronda alcanza ese límite y aún quedan bloques pendientes de expirar, Dingo espera `min(10s, historyExpiry.frequency)` antes de iniciar la siguiente ronda. En las rondas normales o con error, Dingo espera la frecuencia configurada mediante `historyExpiry.frequency`.
 
 ### Secretos y entradas de paridad desde archivos
 
