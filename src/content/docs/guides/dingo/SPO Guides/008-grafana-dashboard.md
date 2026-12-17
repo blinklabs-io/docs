@@ -179,14 +179,14 @@ Dashboard-level links at the top of each dashboard connect all 6 dashboards. Lin
 
 ## Header peer tiles
 
-The `duplex` tile shows full-duplex connections out of all connections, with the outbound (`out`, we dialed) and inbound (`in`, they dialed) counts below. Its colour depends on the node's role, read from `cardano_node_metrics_forging_enabled`:
+The `duplex` tile shows full-duplex connections and displays the outbound (`out`, we dialed) and inbound (`in`, they dialed) counts below. The tile reads the node's role from `cardano_node_metrics_forging_enabled` to determine its colour:
 
 | Role | Green | Orange | Red |
 |------|-------|--------|-----|
 | Block producer | 2 or more in and 2 or more out | the lower of in and out is 1 | the lower of in and out is 0 |
 | Relay | 15 or more connections | 5 to 14 | under 5 |
 
-Hovering the tile shows the rule in use and the current counts. The tiles to its right follow peer selection from `known` through `cold` and `warm` to `hot`, with established peers under `hot`.
+The tile's tooltip shows the rule in use and the current counts. The peer selection tiles to its right follow `known`, `cold`, `warm`, then `hot`, with established peers under `hot`.
 
 ## Dormant metrics
 
