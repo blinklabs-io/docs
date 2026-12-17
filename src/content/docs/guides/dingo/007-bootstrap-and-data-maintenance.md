@@ -64,9 +64,9 @@ object store, `mithril.server.tlsEnabled` to enable HTTPS with the shared Dingo
 certificate, and `mithril.server.keepSnapshots` to retain a defined number of
 newest snapshots. Enable the optional `mithril.server.aggregator` settings when Dingo
 must collect signatures and certify snapshots. The registration and closure
-endpoints accept anonymous requests, but closure succeeds only when registered
-pools represent at least an exact inclusive `2/3` of total trusted stake by
-default. Configure `closeStakeFraction` with
+endpoints accept anonymous requests, but Dingo uses an exact inclusive `2/3`
+threshold by default: closure succeeds when registered pools represent `2/3`
+or more of total trusted stake. Configure `closeStakeFraction` with
 `DINGO_MITHRIL_AGGREGATOR_CLOSE_STAKE_FRACTION` or
 `--mithril-aggregator-close-stake-fraction`. If `POST /close-registrations` is
 called below the threshold, Dingo returns HTTP `409` and leaves registration
@@ -216,11 +216,11 @@ can issue signed download URLs. Configure expiry frequency, archive storage,
 and download host allowlists in the Dingo v0.98.0 release
 [example configuration](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example). Use this example
 only with Dingo v0.98.0; configuration options can change between versions.
-Each history-expiry housekeeping round processes at most `64` block
-expirations. Rechecks for held blocks count toward the same limit. When a
-capped round still has due work, the next round waits
-`min(10s, historyExpiry.frequency)`. A round that completes normally or ends
-with an error follows the configured `historyExpiry.frequency` schedule.
+Each history-expiry housekeeping round handles at most `64` block expirations.
+Rechecks for held blocks count toward the same limit. When a capped round still
+has due work, Dingo waits `min(10s, historyExpiry.frequency)` before starting
+the next round. When a round completes normally or ends with an error, Dingo
+uses the configured `historyExpiry.frequency` schedule.
 
 Configure the compressed download limit for each Mithril object with `mithril.downloadMaxBytes` in `dingo.yaml`, `--mithril-download-max-bytes` on the command line, or `DINGO_MITHRIL_DOWNLOAD_MAX_BYTES` in the environment. Set the value to `0` to use the built-in limits. The `v1` limit is `512 GiB`; `v2` uses `1 GiB` for immutable archives, `256 MiB` for the digest list, and `64 GiB` for ancillary data. A positive byte value replaces the built-in limit for each downloaded object. A negative value is invalid and causes configuration validation to fail.
 
