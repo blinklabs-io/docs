@@ -302,10 +302,6 @@ environment variable appears in the table.
 | Kupo request body size | `plugins.api.kupo.config.maxRequestBodyBytes` | — | — | `4 MiB`. `0` is unlimited; Dingo rejects negative values. | Kupo bounds HTTP request bodies. |
 | Bark request message size | `barkMaxRequestBytes` | `--bark-max-request-bytes` | `DINGO_BARK_MAX_REQUEST_BYTES` | `16 MiB`. `0` is unlimited; Dingo rejects negative values. | Bark bounds Connect messages. |
 
-The request size limit applies to each provider's transport. It does not
-replace the Ogmios queue bounds described below: `maxRequestBytes` limits one
-HTTP body or WebSocket message, while queue bounds limit waiting messages.
-
 ### Ogmios provider queue bounds
 
 Configure these optional bounds for each Ogmios connection and mini-protocol
