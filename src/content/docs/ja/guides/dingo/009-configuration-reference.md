@@ -342,7 +342,7 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | STM 当選確率 | `mithril.server.aggregator.phiF` | `--mithril-aggregator-phi-f` | `DINGO_MITHRIL_AGGREGATOR_PHI_F` | 設定されるまでは `0` です。`0` より大きく `1` 以下の値を指定します。 |
 | アグリゲーターのジェネシス署名鍵 | `mithril.server.aggregator.genesisSigningKeyFile` | `--mithril-aggregator-genesis-signing-key-file` | `DINGO_MITHRIL_AGGREGATOR_GENESIS_SIGNING_KEY_FILE` | アグリゲーターを有効にする場合は必須です。Ed25519 Mithril JSON hex 鍵を指定します。 |
 | アグリゲーターのオペレータートークン | `mithril.server.aggregator.operatorTokenFile` | `--mithril-aggregator-operator-token-file` | `DINGO_MITHRIL_AGGREGATOR_OPERATOR_TOKEN_FILE` | 既定では空です。アグリゲーターを有効にする場合も不要です。設定しても従来互換のため受け付けますが、Dingo は認証に使用せず、効果を持ちません。 |
-| 登録終了に必要なステーク割合 | `mithril.server.aggregator.closeStakeFraction` | `--mithril-aggregator-close-stake-fraction` | `DINGO_MITHRIL_AGGREGATOR_CLOSE_STAKE_FRACTION` | `0` または未設定では既定値 `2/3` を使用します。`0` 以上 `1` 以下の値を指定し、範囲外の値は設定検証で拒否されます。登録済み署名者のステークが総ステークの割合以上（境界値を含む）になるまで、登録終了リクエストは HTTP `409` で拒否され、登録を継続します。 |
+| 登録終了に必要なステーク割合 | `mithril.server.aggregator.closeStakeFraction` | `--mithril-aggregator-close-stake-fraction` | `DINGO_MITHRIL_AGGREGATOR_CLOSE_STAKE_FRACTION` | `0` または未設定では既定値 `2/3` を使用します。`0` 以上 `1` 以下の値を指定し、範囲外の値は設定検証で拒否されます。登録済み署名者のステークが総ステークの割合以上（境界値を含む）になるまで、`POST /close-registrations` は HTTP `409` で拒否され、登録を継続します。 |
 
 <a id="sqlite-metadata-storage-validation"></a>
 
@@ -579,7 +579,7 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 
 ### 履歴期限切れ
 
-履歴期限切れを有効にすると、1 回の処理ラウンドで期限切れにできるブロック数を最大 `64` 件に制限します。保持中のブロックを再確認して期限切れにした件数も、この上限に含めます。上限に達した時点で、期限切れ対象が残っている場合は、次のラウンドを `min(10s, historyExpiry.frequency)` 後に実行します。ラウンドが通常完了した場合、またはエラーで終了した場合は、設定した `historyExpiry.frequency` の間隔で次のラウンドを実行します。
+履歴期限切れを有効にすると、1 回の処理ラウンドで期限切れにするブロック数を最大 `64` 件に制限します。保持中のブロックを再確認して期限切れにした件数も、この上限に含めます。上限に達し、期限切れ対象が残っている場合は、次のラウンドを `min(10s, historyExpiry.frequency)` 後に実行します。ラウンドが通常完了した場合、またはエラーで終了した場合は、設定した `historyExpiry.frequency` の間隔で次のラウンドを実行します。
 
 サンプルには、リレー、API/データ、ブロックプロデューサー、アーカイブ、履歴期限切れ、開発用ノードの構成例もコメントとして含まれます。コンセンサス、ブロック生成、ネットワーク公開範囲を変更する設定を有効にする前に、各構成例の注意事項を確認してください。
 
