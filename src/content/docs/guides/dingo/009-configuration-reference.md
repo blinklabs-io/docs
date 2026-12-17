@@ -296,7 +296,7 @@ environment variable appears in the table.
 | Setting | YAML key | CLI flag | Environment variable | Default and validation | Observable effect |
 | --- | --- | --- | --- | --- | --- |
 | Blockfrost request body size | `plugins.api.blockfrost.config.maxRequestBodyBytes` | — | — | `128 MiB`. `0` is unlimited; Dingo rejects negative values. | Blockfrost maps oversized transaction submission and evaluation reads to HTTP `413`. |
-| Mesh request body size | `plugins.api.mesh.config.maxRequestBodyBytes` | — | — | `16 MiB`. `0` is unlimited; Dingo rejects negative values. | Mesh rejects oversized input before JSON decoding. The `/construction/submit` endpoint also applies a transaction size derived cap before it reads and decodes the transaction. |
+| Mesh request body size | `plugins.api.mesh.config.maxRequestBodyBytes` | — | — | `16 MiB`. `0` is unlimited; Dingo rejects negative values. | Mesh rejects oversized input before JSON decoding. The `/construction/submit` endpoint also applies a transaction-size-derived cap before it reads and decodes the transaction. |
 | Ogmios request size | `plugins.api.ogmios.config.maxRequestBytes` | — | — | `32 MiB`. `0` is unlimited; Dingo rejects negative values. | Ogmios applies the limit to HTTP request bodies and WebSocket messages. |
 | UTxO RPC request body size | `plugins.api.utxorpc.config.maxRequestBody` | — | — | `8 MiB`. `0` is unlimited; Dingo rejects negative values. | UTxO RPC rejects oversized Connect and EvalTx inputs before decoding. |
 | Kupo request body size | `plugins.api.kupo.config.maxRequestBodyBytes` | — | — | `4 MiB`. `0` is unlimited; Dingo rejects negative values. | Kupo bounds HTTP request bodies. |
@@ -313,7 +313,7 @@ Dingo rejects negative values during provider validation.
 | Queued request count per mini-protocol | `plugins.api.ogmios.config.maxQueuedRequests` | — | — | `0` or unset is unlimited. Dingo requires a nonnegative value. | When the configured count would be exceeded, Ogmios closes the WebSocket with status `1008`. |
 | Queued request bytes per mini-protocol | `plugins.api.ogmios.config.maxQueuedBytes` | — | — | `0` or unset is unlimited. Dingo requires a nonnegative value. | When the configured queued byte bound would be exceeded, Ogmios closes the WebSocket with status `1008`. An empty queue accepts one request even when that request exceeds `maxQueuedBytes`; `maxRequestBytes` still limits the individual request. |
 
-The queue bounds apply to messages waiting for a mini-protocol worker. The
+The queue bounds apply separately to each mini-protocol's waiting messages. The
 separate `plugins.api.ogmios.config.maxRequestBytes` setting continues to
 limit each HTTP body and WebSocket message.
 
