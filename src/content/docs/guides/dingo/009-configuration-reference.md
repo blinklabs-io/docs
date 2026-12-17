@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.97.0 Configuration Reference
-description: Complete, release-specific Dingo v0.97.0 configuration reference and example.
+title: Dingo v0.98.0 Configuration Reference
+description: Complete, release-specific Dingo v0.98.0 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.97.0. The complete
+This page covers the configuration shipped with Dingo v0.98.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example).
-The same file is available in the [Dingo v0.97.0 source](https://github.com/blinklabs-io/dingo/blob/v0.97.0/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example).
+The same file is available in the [Dingo v0.98.0 source](https://github.com/blinklabs-io/dingo/blob/v0.98.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -286,6 +286,41 @@ connections from another host or interface.
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` by default. Remote access or access from outside loopback requires an explicit host. |
 
+### API request size limits
+
+Dingo enables these limits by default. Set a limit to `0` to allow unlimited
+request size. Dingo rejects every negative value during configuration
+validation. Provider fields in this table are YAML only unless a CLI flag or
+environment variable appears in the table.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and validation | Observable effect |
+| --- | --- | --- | --- | --- | --- |
+| Blockfrost request body size | `plugins.api.blockfrost.config.maxRequestBodyBytes` | — | — | `128 MiB`. `0` is unlimited; Dingo rejects negative values. | Blockfrost maps oversized transaction submission and evaluation reads to HTTP `413`. |
+| Mesh request body size | `plugins.api.mesh.config.maxRequestBodyBytes` | — | — | `16 MiB`. `0` is unlimited; Dingo rejects negative values. | Mesh rejects oversized input before JSON decoding. The `/construction/submit` endpoint also applies a transaction size derived cap before it reads and decodes the transaction. |
+| Ogmios request size | `plugins.api.ogmios.config.maxRequestBytes` | — | — | `32 MiB`. `0` is unlimited; Dingo rejects negative values. | Ogmios applies the limit to HTTP request bodies and WebSocket messages. |
+| UTxO RPC request body size | `plugins.api.utxorpc.config.maxRequestBody` | — | — | `8 MiB`. `0` is unlimited; Dingo rejects negative values. | UTxO RPC rejects oversized Connect and EvalTx inputs before decoding. |
+| Kupo request body size | `plugins.api.kupo.config.maxRequestBodyBytes` | — | — | `4 MiB`. `0` is unlimited; Dingo rejects negative values. | Kupo bounds HTTP request bodies. |
+| Bark request message size | `barkMaxRequestBytes` | `--bark-max-request-bytes` | `DINGO_BARK_MAX_REQUEST_BYTES` | `16 MiB`. `0` is unlimited; Dingo rejects negative values. | Bark bounds Connect messages. |
+
+The request size limit applies to each provider's transport. It does not
+replace the Ogmios queue bounds described below: `maxRequestBytes` limits one
+HTTP body or WebSocket message, while queue bounds limit waiting messages.
+
+### Ogmios provider queue bounds
+
+Configure these optional bounds for each Ogmios connection and mini-protocol
+queue. Both settings use `0` or an unset value for unlimited capacity, and
+Dingo rejects negative values during provider validation.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and validation | Observable effect |
+| --- | --- | --- | --- | --- | --- |
+| Queued request count per mini-protocol | `plugins.api.ogmios.config.maxQueuedRequests` | — | — | `0` or unset is unlimited. Dingo requires a nonnegative value. | When the configured count would be exceeded, Ogmios closes the WebSocket with status `1008`. |
+| Queued request bytes per mini-protocol | `plugins.api.ogmios.config.maxQueuedBytes` | — | — | `0` or unset is unlimited. Dingo requires a nonnegative value. | When the configured queued byte bound would be exceeded, Ogmios closes the WebSocket with status `1008`. An empty queue accepts one request even when that request exceeds `maxQueuedBytes`; `maxRequestBytes` still limits the individual request. |
+
+The queue bounds apply to messages waiting for a mini-protocol worker. The
+separate `plugins.api.ogmios.config.maxRequestBytes` setting continues to
+limit each HTTP body and WebSocket message.
+
 ### Blockfrost provider
 
 The built-in Blockfrost provider listens on loopback by default. Read-only API
@@ -374,6 +409,11 @@ download locations.
 | STM win probability | `mithril.server.aggregator.phiF` | `--mithril-aggregator-phi-f` | `DINGO_MITHRIL_AGGREGATOR_PHI_F` | `0` until configured. Set a value greater than `0` and no greater than `1`. |
 | Aggregator genesis signing key | `mithril.server.aggregator.genesisSigningKeyFile` | `--mithril-aggregator-genesis-signing-key-file` | `DINGO_MITHRIL_AGGREGATOR_GENESIS_SIGNING_KEY_FILE` | Required when the aggregator is enabled. Set an Ed25519 Mithril JSON hex key. |
 | Aggregator operator token | `mithril.server.aggregator.operatorTokenFile` | `--mithril-aggregator-operator-token-file` | `DINGO_MITHRIL_AGGREGATOR_OPERATOR_TOKEN_FILE` | Dingo accepts this legacy value for compatibility but ignores it; it has no effect. The aggregator does not require this setting. |
+| Aggregator close stake fraction | `mithril.server.aggregator.closeStakeFraction` | `--mithril-aggregator-close-stake-fraction` | `DINGO_MITHRIL_AGGREGATOR_CLOSE_STAKE_FRACTION` | `2/3` by default. An unset value or `0` selects `2/3`; Dingo rejects values outside the valid fraction range. | Dingo closes registrations only when registered stake is greater than or equal to the configured fraction of total stake. Below the threshold, the close request returns HTTP `409` and registration remains open. |
+
+The aggregator compares the registered and required stake exactly and includes
+the threshold value itself: registered stake equal to the configured fraction
+can close registrations.
 
 ### SQLite metadata storage validation
 
