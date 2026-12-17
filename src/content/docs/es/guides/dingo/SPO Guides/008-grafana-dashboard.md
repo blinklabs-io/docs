@@ -175,7 +175,7 @@ Los enlaces de la parte superior conectan los seis paneles y conservan el interv
 
 ## Mosaicos de pares de la cabecera
 
-El mosaico `duplex` muestra el número de conexiones dúplex completas dentro del total de conexiones. Debajo muestra los recuentos de conexiones salientes (`out`, iniciadas por el nodo) y entrantes (`in`, iniciadas por el par).
+El mosaico `duplex` muestra el valor de las conexiones dúplex completas dentro del total de conexiones y, debajo, los recuentos de conexiones salientes (`out`, iniciadas por el nodo) y entrantes (`in`, iniciadas por el par).
 
 La cabecera determina el rol del nodo mediante `cardano_node_metrics_forging_enabled` y aplica el umbral correspondiente:
 
@@ -184,7 +184,7 @@ La cabecera determina el rol del nodo mediante `cardano_node_metrics_forging_ena
 | Productor de bloques | 2 o más conexiones `in` y 2 o más conexiones `out` | El menor de los recuentos `in` y `out` es 1 | El menor de los recuentos `in` y `out` es 0 |
 | Relé | 15 o más conexiones totales | De 5 a 14 conexiones | Menos de 5 conexiones |
 
-Al pasar el cursor sobre el mosaico, la información emergente muestra la regla aplicada y los recuentos actuales. Los mosaicos de pares a su derecha siguen el orden `known` → `cold` → `warm` → `hot`, con los pares establecidos bajo `hot`.
+Al pasar el cursor sobre el mosaico, la información emergente muestra la regla en uso y los recuentos actuales. Los mosaicos de pares a su derecha siguen el orden `known` → `cold` → `warm` → `hot`, con los pares establecidos bajo `hot`.
 
 ## Métricas inactivas
 
