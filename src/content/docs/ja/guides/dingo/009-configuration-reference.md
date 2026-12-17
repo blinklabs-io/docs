@@ -251,7 +251,7 @@ Musashi では、Cardano ノード設定の `ConsensusMode: PraosMode` が Genes
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
-| リクエスト本文またはメッセージの最大サイズ | `plugins.api.ogmios.config.maxRequestBytes` | — | — | `32 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。HTTP JSON-RPC 本文の上限超過には HTTP `413` を返し、WebSocket メッセージにも同じ上限を適用します。 |
+| リクエスト本文またはメッセージの最大サイズ | `plugins.api.ogmios.config.maxRequestBytes` | — | — | `32 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。HTTP JSON-RPC 本文の上限超過には HTTP `413` を返します。WebSocket メッセージにも同じ上限を適用し、上限を超えるメッセージは読み取りエラーになります。 |
 | ミニプロトコルごとのキュー内リクエスト数上限 | `plugins.api.ogmios.config.maxQueuedRequests` | — | — | 接続内の各ミニプロトコルに適用します。`0` または未設定は無制限です。負の値はプロバイダー登録時に拒否されます。上限を超えると、Ogmios は WebSocket を close status `1008` で閉じます。 |
 | ミニプロトコルごとのキュー内バイト数上限 | `plugins.api.ogmios.config.maxQueuedBytes` | — | — | 接続内の各ミニプロトコルに適用します。`0` または未設定は無制限です。負の値はプロバイダー登録時に拒否されます。キューに既にリクエストがある場合に上限を適用し、超過すると WebSocket を close status `1008` で閉じます。空のキューにはこの上限を適用しないため、単独の大きなリクエストは既存の `maxRequestBytes` の範囲で受け付けます。 |
 
