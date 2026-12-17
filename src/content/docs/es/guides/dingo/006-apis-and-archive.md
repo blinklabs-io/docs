@@ -83,7 +83,7 @@ Dingo limita el tamaño de las solicitudes de cada API de forma predeterminada. 
 | Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | Rechazo de la solicitud HTTP |
 | Bark | `barkMaxRequestBytes` | `16 MiB` | `ResourceExhausted` o `RESOURCE_EXHAUSTED` en Connect |
 
-Establece un límite en `0` para permitir un tamaño ilimitado. Dingo rechaza los valores negativos como configuración no válida. Los resultados dependen del transporte: las API HTTP devuelven errores HTTP, Ogmios puede rechazar un mensaje WebSocket y UTxO RPC o Bark devuelven errores de capacidad de Connect/gRPC. Consulta la [referencia de configuración de v0.98.0](/es/reference/configuration/) para ver la tabla completa.
+Establece un límite en `0` para permitir un tamaño ilimitado. Dingo rechaza los valores negativos como configuración no válida. Los resultados dependen del transporte: las API HTTP devuelven errores HTTP, Ogmios puede rechazar un mensaje WebSocket y UTxO RPC o Bark devuelven errores de capacidad de Connect/gRPC. Consulta la tabla completa en la referencia de configuración enlazada al final de esta sección.
 
 ### Estado de ledger de Ogmios v7
 
