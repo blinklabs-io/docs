@@ -87,7 +87,7 @@ Dingo は、各 API のリクエスト本文またはメッセージに既定の
 | Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | HTTP リクエストを拒否します。 |
 | Bark | `barkMaxRequestBytes`、`--bark-max-request-bytes`、`DINGO_BARK_MAX_REQUEST_BYTES` | `16 MiB` | Connect は `ResourceExhausted` または `RESOURCE_EXHAUSTED` を返します。 |
 
-`0` を設定すると、該当する制限が無制限になります。負の値は無効であり、Dingo はその設定での起動またはプロバイダー登録を拒否します。HTTP、WebSocket、Connect/gRPC はそれぞれ異なる方法で超過を通知するため、クライアントは使用するトランスポートに対応する動作を処理してください。完全な表については、v0.98.0 の設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example) を参照してください。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
+`0` を設定すると、該当する制限が無制限になります。負の値は無効であり、Dingo はその設定での起動またはプロバイダー登録を拒否します。HTTP、WebSocket、Connect/gRPC はそれぞれ異なる方法で超過を通知するため、クライアントは使用するトランスポートごとのエラー処理を実装する必要があります。完全な表については、v0.98.0 の設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example) を参照してください。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
 
 ### Ogmios v7 の ledger state
 
@@ -102,7 +102,7 @@ Ogmios v7 は、チェーンポイントで保持した ledger state と、そ�
 | era の開始位置のクエリ | `queryLedgerState/eraStart` | Ogmios |
 | era の概要のクエリ | `queryLedgerState/eraSummaries` | Ogmios |
 
-`acquireLedgerState` は指定したチェーンポイント、または取得時点の tip で ledger state を保持します。保持中の `queryLedgerState` は、その取得済み状態に対して一貫した `tip`、`epoch`、`eraStart`、`eraSummaries` を返します。保持状態がない場合、各クエリはチェーンの現在の tip で一時的に状態を取得してから回答します。不要になった保持状態は `releaseLedgerState` で解放してください。
+`acquireLedgerState` は指定したチェーンポイント、または取得時点の tip で ledger state を保持します。保持中の `queryLedgerState` は、その取得済み状態に対して一貫した `tip`、`epoch`、`eraStart`、`eraSummaries` を返します。保持状態がない場合、各クエリはチェーンの現在の tip で一時的に状態を取得してから回答します。不要になった保持状態は `releaseLedgerState` で解放します。
 
 Ogmios は ledger state の取得またはクエリに失敗した場合、次のエラーコードを返します。
 
