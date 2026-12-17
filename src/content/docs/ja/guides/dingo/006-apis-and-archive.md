@@ -120,9 +120,9 @@ Ogmios は、mini-protocol ごとの WebSocket リクエストキューに任意
 
 ### Midnight の `GetUtxoEvents` ハッシュカーソル
 
-`GetUtxoEvents` で `start_position.block_hash` に空でないハッシュを指定すると、Dingo はイベントの読み取りに使用した canonical なスナップショットを基準に、そのハッシュを検証します。ブロックハッシュの解決機能が設定されていない場合、ハッシュが見つからない場合、ハッシュが canonical でない場合、ロールバックで置き換えられたブロックのハッシュである場合、またはハッシュが示すブロック番号とカーソルのブロック番号が一致しない場合、Dingo は `FailedPrecondition` を返します。
+`GetUtxoEvents` で `start_position.block_hash` に空でないハッシュを指定すると、Dingo はイベントの読み取りに使用した canonical なスナップショットを基準に、そのハッシュを検証します。Dingo にブロックハッシュを解決する機能がない場合、Dingo がハッシュを解決できない場合、ハッシュが canonical ではない場合、ハッシュがロールバックで置き換わったブロックを示す場合、またはハッシュが示すブロック番号とカーソルのブロック番号が一致しない場合、Dingo は `FailedPrecondition` を返します。
 
-ロールバックまたはブロック置換の後にこのエラーを受け取ったクライアントは、より前のカーソルから再開するか、`start_position.block_hash` を省略して再試行してください。
+ロールバックまたはブロック置換の後にこのエラーを受け取ったクライアントは、より前のカーソルから再開するか、`start_position.block_hash` を省略して再試行する必要があります。
 
 <a id="secure-api-access"></a>
 
