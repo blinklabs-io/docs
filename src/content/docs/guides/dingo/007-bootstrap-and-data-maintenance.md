@@ -69,8 +69,9 @@ threshold by default: closure succeeds when registered pools represent `2/3`
 or more of total trusted stake. Configure `closeStakeFraction` with
 `DINGO_MITHRIL_AGGREGATOR_CLOSE_STAKE_FRACTION` or
 `--mithril-aggregator-close-stake-fraction`. If `POST /close-registrations` is
-called below the threshold, Dingo returns HTTP `409` and leaves registration
-open. Dingo accepts the legacy `operatorTokenFile` setting but ignores it. See
+called before registered pools reach the threshold, Dingo returns HTTP `409`
+and leaves registration open. Dingo accepts the legacy `operatorTokenFile`
+setting but ignores it. See
 the [`mithril` configuration reference](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example)
 for the complete `server` and `aggregator` settings.
 
