@@ -42,7 +42,7 @@ for the main runtime choices.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
-| Known peer target | `targetNumberOfKnownPeers` | `--target-known-peers` | — | `150` by default; `0` selects the default and `-1` means unlimited. The target covers the combined cold, warm, and hot known-peer set. When the total exceeds the configured target, Dingo removes only cold peers. |
+| Known peer target | `targetNumberOfKnownPeers` | `--target-known-peers` | — | `150` by default; `0` selects the default and `-1` means unlimited. Dingo counts cold, warm, and hot peers together toward the target. When the total exceeds the configured target, Dingo removes only cold peers. |
 
 ### Relay port
 
