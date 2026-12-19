@@ -78,7 +78,7 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 | アーカイブとデータベースのライフサイクル | `bark*`, `historyExpiry`, `databaseLifecycle` | アーカイブデータの配信や取得、ローカル履歴の期限切れ、スナップショットの管理を設定します。 |
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
 
-`targetNumberOfKnownPeers` は、cold、warm、hot の合計ピア数に対する目標です。合計が目標を超えた場合、Dingo は cold ピアだけを削除対象にし、warm ピアと hot ピアは削除しません。
+`targetNumberOfKnownPeers` は、cold、warm、hot の合計ピア数に対する目標です。合計が目標を超えると、Dingo は cold ピアだけを削除し、warm ピアと hot ピアは削除しません。
 
 ### リスナーと診断
 
