@@ -89,7 +89,11 @@ Praos es el proveedor predeterminado. Por compatibilidad con las bases de datos 
 | Agrupación de filas del ledger | `ledgerApplyRowBatchingEnabled` | `--ledger-apply-row-batching-enabled` | `DINGO_LEDGER_APPLY_ROW_BATCHING_ENABLED` | `false`, desactivado. En modo core, agrupa varias filas de los deltas de bloques sin validar que lo permiten. Se transmite a `serve` y `dingo load`; el modo API ya utiliza agrupación. No afecta al consenso. |
 | Lectura anticipada del ledger | `ledgerPrefetchAheadEnabled` | `--ledger-prefetch-ahead-enabled` | `DINGO_LEDGER_PREFETCH_AHEAD_ENABLED` | `true`, activado. Para bloques validados, lee por adelantado los UTxO de entrada del siguiente bloque desde una transacción de solo lectura mientras se aplica el actual. Desactivarlo también desactiva la validación anticipada. No afecta al consenso. |
 | Validación anticipada del ledger | `ledgerValidateAheadEnabled` | `--ledger-validate-ahead-enabled` | `DINGO_LEDGER_VALIDATE_AHEAD_ENABLED` | `true`, activado. Verifica las firmas de testigos de bloques validados antes de aplicarlos. Requiere `ledgerPrefetchAheadEnabled`; desactivar la lectura anticipada también desactiva esta validación. No afecta al consenso. |
+| Caché de bloques del conjunto UTxO vivo | `ledgerUtxoBlockCacheSize` | `--ledger-utxo-block-cache-size` | `DINGO_LEDGER_UTXO_BLOCK_CACHE_SIZE` | `0` bytes, que conserva el valor predeterminado de Badger de `256 MiB`. Configura en bytes la caché de bloques del almacén Badger del conjunto UTxO vivo. Dingo rechaza los valores negativos. |
+| Tamaño de memtable del conjunto UTxO vivo | `ledgerUtxoMemTableSize` | `--ledger-utxo-mem-table-size` | `DINGO_LEDGER_UTXO_MEM_TABLE_SIZE` | `0` bytes, que conserva el valor predeterminado de Badger de `64 MiB`. Configura en bytes la memtable del almacén Badger del conjunto UTxO vivo. Dingo rechaza los valores negativos y exige al menos `6.990.507` bytes cuando el valor no es cero. |
 | Umbral bajo de Blockfetch | `blockfetchLowWatermarkEnabled` | `--blockfetch-low-watermark-enabled` | `DINGO_BLOCKFETCH_LOW_WATERMARK_ENABLED` | `false`, desactivado. Si la cabecera está lejos de la punta del par, inicia blockfetch tras encolar un rango de cabeceras en lugar de esperar a cuatro. No cambia la capacidad de la cola ni afecta al consenso. |
+
+Estos ajustes controlan el almacenamiento del conjunto UTxO vivo. Son independientes de las cachés configuradas bajo `plugins.storage.blob.config`, que pertenecen a otra configuración de Badger.
 
 ### Servicio de métricas
 
@@ -238,6 +242,21 @@ El agente de usuario HTTP saliente compartido no tiene clave YAML ni opción CLI
 | Resumen fijado de Mithril | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | Vacío de forma predeterminada. Si se configura para un arranque nuevo, debe identificar un artefacto v2 de base de datos Cardano. Dingo rechaza las fijaciones y resúmenes de instantáneas v1. |
 
 Las importaciones de estados del ledger admiten Conway y las eras posteriores. Dingo rechaza los estados de Shelley a Babbage antes de persistirlos y devuelve el error `ErrPreConwaySnapshotUnsupported`.
+
+### Firmante Mithril
+
+`mithril.signer` habilita el firmante que se ejecuta junto con el nodo mediante `dingo serve`. Los comandos de una sola ejecución no lo inician, aunque compartan el archivo de configuración.
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
+| --- | --- | --- | --- | --- |
+| Activación del firmante | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false`, desactivada. `dingo serve` inicia el firmante cuando se activa. Los comandos de una sola ejecución no lo inician. |
+| Clave de firma KES | `mithril.signer.kesKey` | `--mithril-signer-kes-key` | `DINGO_MITHRIL_SIGNER_KES_KEY` | Vacía de forma predeterminada. Es obligatoria cuando el firmante está habilitado y debe identificar un archivo regular. Cuando se activa la producción de bloques, debe ser la clave `shelleyKesKey` de un pool productor del nodo. |
+| Certificado operativo | `mithril.signer.operationalCert` | `--mithril-signer-operational-cert` | `DINGO_MITHRIL_SIGNER_OPERATIONAL_CERT` | Vacío de forma predeterminada. Es obligatorio cuando el firmante está habilitado y debe identificar un archivo regular. Cuando se activa la producción de bloques, debe ser el certificado `shelleyOperationalCertificate` del mismo pool productor que la clave KES. |
+| Clave pública cold | `mithril.signer.coldVkey` | `--mithril-signer-cold-vkey` | `DINGO_MITHRIL_SIGNER_COLD_VKEY` | Vacía de forma predeterminada. Es obligatoria cuando el firmante está habilitado y debe identificar un archivo regular. |
+| Clave STM del firmante | `mithril.signer.stmKey` | `--mithril-signer-stm-key` | `DINGO_MITHRIL_SIGNER_STM_KEY` | Vacía de forma predeterminada y obligatoria cuando el firmante está habilitado. Dingo la crea durante el primer inicio del firmante; conserva el archivo porque el agregador registra su clave pública. |
+| Endpoint del agregador | `mithril.signer.aggregatorEndpoint` | `--mithril-signer-aggregator-endpoint` | `DINGO_MITHRIL_SIGNER_AGGREGATOR_ENDPOINT` | Vacío de forma predeterminada. Dingo utiliza este endpoint; si está vacío, utiliza `mithril.aggregatorUrl` y después el endpoint predeterminado de la red. Debe servir la API del agregador Mithril de referencia, no la del agregador propio de Dingo. Usa `https`; `http` solo es válido cuando `mithril.allowInsecureHttp` está activado. No puede incluir información de usuario, consulta ni fragmento. |
+
+Cuando `mithril.signer.enabled` está activado, Dingo requiere las cuatro rutas de claves. Mantén las rutas de `kesKey`, `operationalCert`, `coldVkey` y `stmKey` fuera de `databasePath`, porque una restauración de la base de datos puede eliminar ese directorio. La configuración del firmante valida las rutas de las tres claves y del certificado que deben existir como archivos regulares; `stmKey` se crea durante el primer inicio y debe conservarse.
 
 ### Límite de descarga de Mithril
 
