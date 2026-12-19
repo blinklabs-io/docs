@@ -45,8 +45,8 @@ For a persistent or non-default setup, save the downloaded file as
 can change between releases.
 
 For peer targets, `targetNumberOfKnownPeers` counts cold, warm, and hot peers
-as one combined target. After warm and hot peers consume the target, Dingo
-prunes only cold peers.
+together. When warm and hot peers consume the target, Dingo prunes only cold
+peers.
 
 Providers are configured under `plugins`: storage providers keep block data
 and metadata, mempool providers order pending transactions, and API providers
