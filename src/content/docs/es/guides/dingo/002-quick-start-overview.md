@@ -68,6 +68,8 @@ npx @blinklabs/dingo devnet
 
 Sin `--data-dir`, Dingo guarda la configuración, las claves de prueba y los datos de la cadena en un directorio temporal privado que elimina al terminar el proceso. Cada ejecución inicia una cadena nueva.
 
+El socket del nodo se encuentra como `dingo.socket` dentro del directorio de estado privado. El `dingo.yaml` generado en ese estado contiene la ruta real en `socketPath`, y el inicio muestra `Node socket: <socketPath>`. Usa la ruta impresa o el valor de `socketPath` en los scripts y clientes; no supongas que existe un socket en el directorio actual. En Unix, si la ruta del estado es demasiado larga para una dirección de socket, Dingo usa un directorio privado `0700` llamado `dingo-devnet-<hash>` bajo el directorio temporal del sistema. Dingo elimina ese directorio al salir; con `--data-dir`, la ruta permanece asociada a ese estado. En Windows, Dingo usa la tubería con nombre `\\.\pipe\dingo-devnet-<hash>` y muestra su nombre al iniciar.
+
 Usa `--data-dir` para conservar y reanudar una cadena:
 
 ```
@@ -91,6 +93,31 @@ Dingo proporciona `faucet.skey`, `faucet.vkey` y `faucet.addr` en `cardano/keys/
 - Dingo restringe el acceso a los archivos del faucet y su directorio al propietario.
 
 Al reanudar una devnet persistente sin `--reset`, Dingo solo restaura o actualiza los archivos del faucet y reescribe la configuración local. Conserva las credenciales del productor, la asignación de génesis existente y los datos de la cadena.
+
+### Faucet de devnet
+
+`dingo devnet` sirve un faucet para pruebas locales en `127.0.0.1:3010` de forma predeterminada. Configura otra dirección con `--faucet-address <host:port>` o desactívalo con `--faucet-address ""`. Solo `dingo devnet` sirve este faucet.
+
+Envía una solicitud `POST` a `/fund` con una dirección y una cantidad en `lovelace`:
+
+```
+curl -X POST http://127.0.0.1:3010/fund \
+  -H 'Content-Type: application/json' \
+  -d '{"address":"addr_test1...","lovelace":100000000}'
+```
+
+`lovelace` puede ser un entero o una cadena decimal. Cuando el pago entra en un bloque, el faucet responde `{"tx_hash":"..."}`. Espera esta respuesta antes de consultar la dirección o continuar con el pago siguiente.
+
+| Estado | Significado |
+| --- | --- |
+| `200` | El pago entra en el ledger y la respuesta contiene `{"tx_hash":"..."}`. |
+| `400` | El cuerpo no es válido, la dirección no pertenece a la red con magic `42` o `lovelace` es menor que el valor mínimo de UTxO. |
+| `405` | La solicitud usa un método distinto de `POST`. |
+| `422` | El faucet no puede cubrir el pago. |
+| `500` | El faucet no puede construir el pago. |
+| `502` | El nodo rechaza el pago o responde a una consulta con un valor que el faucet no puede usar, como una era del ledger distinta de Conway. |
+| `503` | El nodo todavía no está listo o la solicitud se cancela mientras espera a otra solicitud; reintenta. |
+| `504` | El pago se envía pero no entra en el ledger a tiempo, o se pierde la respuesta del nodo. El pago todavía puede confirmarse y sus entradas permanecen reservadas. |
 
 ## Paso 2 - Crear dingo.yaml
 
