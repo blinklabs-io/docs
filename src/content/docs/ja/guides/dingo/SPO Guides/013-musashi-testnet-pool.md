@@ -218,7 +218,7 @@ socketPath: \"$DINGO_HOME/dingo.socket\"
 # Path to the topology configuration file for Cardano node
 topology: \"$DINGO_HOME/config/topology.json\"
 
- # Mempool: Dingo v0.99.0 defaults to 25 MiB when the
+# Mempool: Dingo v0.99.0 defaults to 25 MiB when the
 # network is Musashi or runMode is leios.
 plugins:
   mempool:
@@ -761,7 +761,7 @@ shelleyOperationalCertificate: \"$DINGO_HOME/keys/node.cert\"
 # Leios voting: the BLS key registered with your pool in Step 9
 leiosVoteSigningKeyFile: \"$DINGO_HOME/keys/bls.skey\"
 
- # Mempool: Dingo v0.99.0 defaults to 25 MiB when the
+# Mempool: Dingo v0.99.0 defaults to 25 MiB when the
 # network is Musashi or runMode is leios.
 plugins:
   mempool:
