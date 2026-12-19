@@ -68,7 +68,7 @@ npx @blinklabs/dingo devnet
 
 Sin `--data-dir`, Dingo guarda la configuración, las claves de prueba y los datos de la cadena en un directorio temporal privado que elimina al terminar el proceso. Cada ejecución inicia una cadena nueva.
 
-El socket del nodo se encuentra como `dingo.socket` dentro del directorio de estado privado. El `dingo.yaml` generado en ese estado contiene la ruta real en `socketPath`, y el inicio muestra `Node socket: <socketPath>`. Usa la ruta impresa o el valor de `socketPath` en los scripts y clientes; no supongas que existe un socket en el directorio actual. En Unix, si la ruta del estado es demasiado larga para una dirección de socket, Dingo usa un directorio privado `0700` llamado `dingo-devnet-<hash>` bajo el directorio temporal del sistema. Dingo elimina ese directorio al salir; con `--data-dir`, la ruta permanece asociada a ese estado. En Windows, Dingo usa la tubería con nombre `\\.\pipe\dingo-devnet-<hash>` y muestra su nombre al iniciar.
+Dingo coloca `dingo.socket` dentro del directorio de estado privado. El `dingo.yaml` que genera en ese estado contiene la ruta real en `socketPath`, y el inicio muestra `Node socket: <socketPath>`. Los scripts y clientes deben usar la ruta impresa o el valor de `socketPath`; no deben buscar un socket en el directorio actual. En Unix, si la ruta del estado es demasiado larga para una dirección de socket, Dingo usa un directorio privado `0700` llamado `dingo-devnet-<hash>` bajo el directorio temporal del sistema. Dingo elimina ese directorio al salir y conserva la misma asociación entre la ruta y el estado cuando se usa `--data-dir`. En Windows, Dingo usa la tubería con nombre `\\.\pipe\dingo-devnet-<hash>` y muestra su nombre al iniciar.
 
 Usa `--data-dir` para conservar y reanudar una cadena:
 
@@ -98,7 +98,7 @@ Al reanudar una devnet persistente sin `--reset`, Dingo solo restaura o actualiz
 
 `dingo devnet` sirve un faucet para pruebas locales en `127.0.0.1:3010` de forma predeterminada. Configura otra dirección con `--faucet-address <host:port>` o desactívalo con `--faucet-address ""`. Solo `dingo devnet` sirve este faucet.
 
-Envía una solicitud `POST` a `/fund` con una dirección y una cantidad en `lovelace`:
+El cliente envía una solicitud `POST` a `/fund` con una dirección y una cantidad en `lovelace`:
 
 ```
 curl -X POST http://127.0.0.1:3010/fund \
@@ -106,7 +106,7 @@ curl -X POST http://127.0.0.1:3010/fund \
   -d '{"address":"addr_test1...","lovelace":100000000}'
 ```
 
-`lovelace` puede ser un entero o una cadena decimal. Cuando el pago entra en un bloque, el faucet responde `{"tx_hash":"..."}`. Espera esta respuesta antes de consultar la dirección o continuar con el pago siguiente.
+`lovelace` puede ser un entero o una cadena decimal. El faucet espera hasta que el pago entra en un bloque antes de responder. La integración debe esperar esa respuesta antes de consultar la dirección o continuar con el pago siguiente.
 
 | Estado | Significado |
 | --- | --- |
@@ -116,8 +116,8 @@ curl -X POST http://127.0.0.1:3010/fund \
 | `422` | El faucet no puede cubrir el pago. |
 | `500` | El faucet no puede construir el pago. |
 | `502` | El nodo rechaza el pago o responde a una consulta con un valor que el faucet no puede usar, como una era del ledger distinta de Conway. |
-| `503` | El nodo todavía no está listo o la solicitud se cancela mientras espera a otra solicitud; reintenta. |
-| `504` | El pago se envía pero no entra en el ledger a tiempo, o se pierde la respuesta del nodo. El pago todavía puede confirmarse y sus entradas permanecen reservadas. |
+| `503` | El nodo todavía no está listo o el servidor cancela la solicitud mientras espera a otra solicitud; la integración debe reintentarlo. |
+| `504` | El cliente envía el pago pero el ledger no lo incluye a tiempo, o el nodo pierde la respuesta. El pago todavía puede confirmarse y el faucet mantiene sus entradas reservadas. |
 
 ## Paso 2 - Crear dingo.yaml
 
