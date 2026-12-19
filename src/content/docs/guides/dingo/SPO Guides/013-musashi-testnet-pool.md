@@ -79,7 +79,7 @@ Then download and extract the release:
 
 ```
 cd $DINGO_HOME
- wget https://github.com/blinklabs-io/dingo/releases/download/v0.99.0/dingo-v0.99.0-linux-$DINGO_ARCH.tar.gz -O - | tar -xz
+wget https://github.com/blinklabs-io/dingo/releases/download/v0.99.0/dingo-v0.99.0-linux-$DINGO_ARCH.tar.gz -O - | tar -xz
 ```
 
 Verify the binary version, then copy it to `/usr/local/bin/` so it is accessible system-wide:
@@ -760,7 +760,7 @@ shelleyOperationalCertificate: \"$DINGO_HOME/keys/node.cert\"
 # Leios voting: the BLS key registered with your pool in Step 9
 leiosVoteSigningKeyFile: \"$DINGO_HOME/keys/bls.skey\"
 
- # Mempool: Dingo v0.99.0 uses a 25 MiB default when the network is Musashi.
+# Mempool: Dingo v0.99.0 uses a 25 MiB default when the network is Musashi.
 plugins:
   mempool:
     config:
