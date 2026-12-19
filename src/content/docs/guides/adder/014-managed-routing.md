@@ -41,6 +41,25 @@ The source can connect to Dingo or a public Cardano peer. All customer lanes
 share this one input; the configuration assigns each matching event to its
 destinations.
 
+## Cloud-managed enrollment
+
+Cloud-managed workers require a named ChainSync network. Set `network` on the
+`chainsync` input before starting a cloud-managed worker. If `network-magic` is
+set, it must agree with the named network. Adder registers the resolved values,
+for example `{"network":"preview","network_magic":2}`.
+
+Upgrade the API in mainnet-only mode first. Keep the original registration,
+heartbeat, and configuration response fields for existing workers and
+bodyless registrations because older workers reject unknown fields. Upgrade
+all workers before requiring named enrollment or enabling a second network.
+Use a different enrollment credential for each network.
+
+Registration and every configuration response must echo the expected `network`
+as a string. A missing, malformed, or mismatched confirmation stops the worker;
+restart the supervisor and enroll the worker again after correcting the
+configuration. Bodyless enrollment remains available only when both network
+fields are omitted.
+
 ## Operator flags and prerequisites
 
 The managed flags are:
