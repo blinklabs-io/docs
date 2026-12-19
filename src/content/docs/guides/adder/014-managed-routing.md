@@ -44,7 +44,7 @@ destinations.
 ## Cloud-managed enrollment
 
 Cloud-managed workers require a named ChainSync network. Set `network` on the
-`chainsync` input before starting a cloud-managed worker. If `network-magic` is
+`chainsync` input before starting a cloud-managed worker.
 If the configuration sets `network-magic`, it must agree with the named network.
 Adder registers the resolved values, for example
 `{"network":"preview","network_magic":2}`.
