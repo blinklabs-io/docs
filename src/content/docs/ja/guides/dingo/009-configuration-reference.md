@@ -118,7 +118,7 @@ Dingo は、選択したプロバイダーのデータベース識別子をデ�
 | ライブ UTxO セットの Badger memtable サイズ | `ledgerUtxoMemTableSize` | `--ledger-utxo-mem-table-size` | `DINGO_LEDGER_UTXO_MEM_TABLE_SIZE` | bytes 単位です。既定値は `0` で、Badger の既定値 `64 MiB` を使用します。負数は拒否します。`0` 以外の値は `6,990,507` bytes 以上でなければなりません。 |
 | Blockfetch の低水位開始 | `blockfetchLowWatermarkEnabled` | `--blockfetch-low-watermark-enabled` | `DINGO_BLOCKFETCH_LOW_WATERMARK_ENABLED` | `false`（無効）。ヘッダーがピアの先端から遠いときに有効にすると、4 つのヘッダー範囲がキューに入るのを待たず、1 つが入った時点で blockfetch を開始します。ヘッダーキューの容量は変わらず、コンセンサスにも影響しません。 |
 
-`ledgerUtxoBlockCacheSize` と `ledgerUtxoMemTableSize` は、ライブ UTxO セットの Badger ストレージに適用します。`plugins.storage.blob.config.blockCacheSize` と `plugins.storage.blob.config.memTableSize` で設定する別のストレージキャッシュとは異なります。両方の `0` は、対応する Badger の組み込み既定値を選択します。
+`ledgerUtxoBlockCacheSize` と `ledgerUtxoMemTableSize` は、ライブ UTxO セットの Badger ストレージ専用です。`plugins.storage.blob.config.blockCacheSize` と `plugins.storage.blob.config.memTableSize` で設定する別のストレージキャッシュには適用しません。
 
 <a id="metrics-listener"></a>
 
@@ -294,18 +294,18 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 
 ### Mithril 署名者
 
-`mithril.signer` は `dingo serve` で起動する署名者サービスを設定します。one-shot コマンドでは起動しません。
+`mithril.signer` は `dingo serve` で起動する署名者サービスを設定します。単発コマンドでは起動しません。
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
-| 署名者サービスの有効化 | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false`（無効）。`true` にすると、`dingo serve` が署名者サービスを起動します。 |
-| 署名者の KES 鍵 | `mithril.signer.kesKey` | `--mithril-signer-kes-key` | `DINGO_MITHRIL_SIGNER_KES_KEY` | 既定では空です。署名者を有効にする場合は KES 署名鍵ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。ブロック生成も有効にする場合は、いずれかのブロックプロデューサープールの `shelleyKesKey` と一致する必要があります。 |
-| 署名者の運用証明書 | `mithril.signer.operationalCert` | `--mithril-signer-operational-cert` | `DINGO_MITHRIL_SIGNER_OPERATIONAL_CERT` | 既定では空です。署名者を有効にする場合は運用証明書ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。ブロック生成も有効にする場合は、KES 鍵と同じブロックプロデューサープールの `shelleyOperationalCertificate` と一致する必要があります。 |
-| 署名者の cold 検証鍵 | `mithril.signer.coldVkey` | `--mithril-signer-cold-vkey` | `DINGO_MITHRIL_SIGNER_COLD_VKEY` | 既定では空です。署名者を有効にする場合は cold 検証鍵ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
-| 署名者の STM 鍵 | `mithril.signer.stmKey` | `--mithril-signer-stm-key` | `DINGO_MITHRIL_SIGNER_STM_KEY` | 既定では空です。署名者を有効にする場合はパスを指定します。最初の起動時に作成されるため、アグリゲーターに登録された公開鍵を維持できるよう、このファイルを保持してください。`databasePath` の外部に置く必要があります。 |
+| 署名者サービスの有効化 | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false`（無効）。`true` にすると、`dingo serve` が署名者サービスを起動します。`true` では 4 つのキー設定も必要です。 |
+| 署名者の KES 鍵 | `mithril.signer.kesKey` | `--mithril-signer-kes-key` | `DINGO_MITHRIL_SIGNER_KES_KEY` | 既定では空です。KES 署名鍵ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の運用証明書 | `mithril.signer.operationalCert` | `--mithril-signer-operational-cert` | `DINGO_MITHRIL_SIGNER_OPERATIONAL_CERT` | 既定では空です。運用証明書ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の cold 検証鍵 | `mithril.signer.coldVkey` | `--mithril-signer-cold-vkey` | `DINGO_MITHRIL_SIGNER_COLD_VKEY` | 既定では空です。cold 検証鍵ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の STM 鍵 | `mithril.signer.stmKey` | `--mithril-signer-stm-key` | `DINGO_MITHRIL_SIGNER_STM_KEY` | 既定では空です。STM 鍵のパスを指定します。最初の起動時に Dingo が作成するため、アグリゲーターに登録された公開鍵を維持できるよう、このファイルを保持してください。`databasePath` の外部に置く必要があります。 |
 | 署名者のアグリゲーターエンドポイント | `mithril.signer.aggregatorEndpoint` | `--mithril-signer-aggregator-endpoint` | `DINGO_MITHRIL_SIGNER_AGGREGATOR_ENDPOINT` | 既定では空です。署名者が登録と署名送信に使用する、参照 Mithril アグリゲーター API の URL を指定します。空の場合は `mithril.aggregatorUrl`、次にネットワークの既定値へフォールバックします。 |
 
-署名者を有効にする場合、`kesKey`、`operationalCert`、`coldVkey`、`stmKey` の 4 つを設定します。Dingo は前 3 つを通常ファイルとして検査し、4 つすべてが `databasePath` の外部にあることを検証します。ブロック生成も有効な場合、`kesKey` と `operationalCert` はいずれかのブロックプロデューサープールの認証情報と一致する必要があります。エンドポイントには参照 Mithril アグリゲーター API が必要です。URL に userinfo、query、fragment は使用できません。HTTPS を使用し、HTTP を使用する場合だけ `mithril.allowInsecureHttp` を有効にします。
+ブロック生成も有効な場合、`kesKey` と `operationalCert` はいずれかのブロックプロデューサープールの `shelleyKesKey` と `shelleyOperationalCertificate` に一致する必要があります。署名者のエンドポイントには参照 Mithril アグリゲーター API が必要です。URL に userinfo、query、fragment は使用できません。HTTPS を使用し、HTTP を使用する場合だけ `mithril.allowInsecureHttp` を有効にします。
 
 <a id="mithril-download-limit"></a>
 
