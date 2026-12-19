@@ -29,7 +29,7 @@ Para una configuración persistente o distinta de la predeterminada, guarda el a
 
 Los proveedores se configuran bajo `plugins`: los de almacenamiento conservan los datos de bloques y metadatos, los de mempool ordenan las transacciones pendientes y los de API atienden las solicitudes de los clientes. La configuración específica de cada proveedor se encuentra junto a su nombre. El archivo de ejemplo documenta los proveedores y las opciones de Dingo v0.99.0.
 
-En la configuración de pares, `targetNumberOfKnownPeers` cuenta conjuntamente los pares `cold`, `warm` y `hot`. Los pares `warm` y `hot` consumen primero el presupuesto del objetivo; si el conjunto supera el objetivo, Dingo elimina únicamente pares `cold`.
+En la configuración de pares, el parámetro `targetNumberOfKnownPeers` cuenta conjuntamente los pares `cold`, `warm` y `hot`. Los pares `warm` y `hot` consumen primero el presupuesto del objetivo; si el conjunto supera ese objetivo, Dingo elimina únicamente pares `cold`.
 
 Cuando `plugins.storage.metadata.provider` es `sqlite`, el ajuste raíz `databasePath` no puede estar vacío. Si no se especifica un proveedor, se utiliza `sqlite`, y Dingo rechaza la configuración al inicio si `databasePath` está vacío. Las variables de entorno siguen el formato `DINGO_PLUGINS_<CAPABILITY>_<PROVIDER>_...`. El ejemplo actual muestra los proveedores de blobs y metadatos admitidos y sus opciones.
 
