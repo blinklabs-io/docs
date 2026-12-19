@@ -55,14 +55,15 @@ Actualice primero la API en un modo que solo use mainnet. Mantenga los campos
 originales de registro, latido y respuesta de configuración para los
 trabajadores existentes y para los registros sin cuerpo de solicitud, porque los
 trabajadores antiguos rechazan los campos desconocidos. Actualice todos los
-trabajadores antes de exigir la inscripción con una red nombrada o habilitar una segunda
-red. Use una credencial de inscripción diferente para cada red.
+trabajadores antes de exigir la inscripción con una red nombrada o habilitar una
+segunda red. Use una credencial de inscripción diferente para cada red.
 
 El registro y cada respuesta de configuración deben devolver el `network`
 esperado como cadena. Una confirmación ausente, mal formada o no coincidente
 detiene el trabajador; después de corregir la configuración, reinicie el
 supervisor y vuelva a inscribir el trabajador. Los registros sin cuerpo de
 solicitud solo permanecen disponibles cuando la configuración omite ambos campos
+de red.
 
 ## Indicadores del operador y requisitos previos
 
