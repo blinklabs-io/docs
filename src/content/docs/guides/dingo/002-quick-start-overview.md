@@ -162,7 +162,7 @@ The request must contain `address` and `lovelace`. The `lovelace` value can be a
 | `500` | The faucet could not build the payment. |
 | `502` | The node rejected the payment or returned a response that the faucet cannot use, such as a ledger era other than Conway. |
 | `503` | The node is not ready, or the request was cancelled while waiting for an earlier request; retry the request. |
-| `504` | The payment was sent but did not reach the ledger in time. It may still land. |
+| `504` | The payment was sent but did not reach the ledger in time. It may still land, and Dingo keeps its inputs reserved. |
 
 ***
 
