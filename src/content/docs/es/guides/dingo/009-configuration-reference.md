@@ -245,18 +245,18 @@ Las importaciones de estados del ledger admiten Conway y las eras posteriores. D
 
 ### Firmante Mithril
 
-`mithril.signer` habilita el firmante que se ejecuta junto con el nodo mediante `dingo serve`. Los comandos de una sola ejecución no lo inician, aunque compartan el archivo de configuración.
+`mithril.signer` agrupa los ajustes del firmante. `dingo serve` inicia el firmante cuando está habilitado; los comandos de una sola ejecución no lo inician, aunque compartan el archivo de configuración.
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
 | --- | --- | --- | --- | --- |
-| Activación del firmante | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false`, desactivada. `dingo serve` inicia el firmante cuando se activa. Los comandos de una sola ejecución no lo inician. |
+| Activación del firmante | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false`, desactivada. |
 | Clave de firma KES | `mithril.signer.kesKey` | `--mithril-signer-kes-key` | `DINGO_MITHRIL_SIGNER_KES_KEY` | Vacía de forma predeterminada. Es obligatoria cuando el firmante está habilitado y debe identificar un archivo regular. Cuando se activa la producción de bloques, debe ser la clave `shelleyKesKey` de un pool productor del nodo. |
 | Certificado operativo | `mithril.signer.operationalCert` | `--mithril-signer-operational-cert` | `DINGO_MITHRIL_SIGNER_OPERATIONAL_CERT` | Vacío de forma predeterminada. Es obligatorio cuando el firmante está habilitado y debe identificar un archivo regular. Cuando se activa la producción de bloques, debe ser el certificado `shelleyOperationalCertificate` del mismo pool productor que la clave KES. |
 | Clave pública cold | `mithril.signer.coldVkey` | `--mithril-signer-cold-vkey` | `DINGO_MITHRIL_SIGNER_COLD_VKEY` | Vacía de forma predeterminada. Es obligatoria cuando el firmante está habilitado y debe identificar un archivo regular. |
 | Clave STM del firmante | `mithril.signer.stmKey` | `--mithril-signer-stm-key` | `DINGO_MITHRIL_SIGNER_STM_KEY` | Vacía de forma predeterminada y obligatoria cuando el firmante está habilitado. Dingo la crea durante el primer inicio del firmante; conserva el archivo porque el agregador registra su clave pública. |
 | Endpoint del agregador | `mithril.signer.aggregatorEndpoint` | `--mithril-signer-aggregator-endpoint` | `DINGO_MITHRIL_SIGNER_AGGREGATOR_ENDPOINT` | Vacío de forma predeterminada. Dingo utiliza este endpoint; si está vacío, utiliza `mithril.aggregatorUrl` y después el endpoint predeterminado de la red. Debe servir la API del agregador Mithril de referencia, no la del agregador propio de Dingo. Usa `https`; `http` solo es válido cuando `mithril.allowInsecureHttp` está activado. No puede incluir información de usuario, consulta ni fragmento. |
 
-Cuando `mithril.signer.enabled` está activado, Dingo requiere las cuatro rutas de claves. Mantén las rutas de `kesKey`, `operationalCert`, `coldVkey` y `stmKey` fuera de `databasePath`, porque una restauración de la base de datos puede eliminar ese directorio. La configuración del firmante valida las rutas de las tres claves y del certificado que deben existir como archivos regulares; `stmKey` se crea durante el primer inicio y debe conservarse.
+Cuando `mithril.signer.enabled` está activado, Dingo requiere las cuatro rutas de `kesKey`, `operationalCert`, `coldVkey` y `stmKey`. Mantén esas rutas fuera de `databasePath`, porque una restauración de la base de datos puede eliminar ese directorio. Dingo valida `kesKey`, `operationalCert` y `coldVkey` como archivos regulares; `stmKey` se crea durante el primer inicio y debe conservarse.
 
 ### Límite de descarga de Mithril
 
