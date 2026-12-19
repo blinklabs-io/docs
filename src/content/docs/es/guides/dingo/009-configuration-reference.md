@@ -58,7 +58,7 @@ Dingo rechaza los datos del formato envolvente si falta `Version` o `Configurati
 | Archivo y ciclo de vida de bases de datos | `bark*`, `historyExpiry`, `databaseLifecycle` | Sirve o consume datos de archivo, hace caducar el historial local y gestiona instantáneas. |
 | Índices opcionales y diagnósticos | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configura índices opcionales, actualizaciones autenticadas del registro, diagnósticos de paridad, caché y validación de inicio. |
 
-El objetivo de `targetNumberOfKnownPeers` cuenta conjuntamente los pares `cold`, `warm` y `hot`. Cuando el total supera el objetivo, Dingo solo elimina pares `cold`; los pares `warm` y `hot` consumen parte del presupuesto, y Dingo conserva esos pares al aplicar este objetivo.
+El objetivo de `targetNumberOfKnownPeers` cuenta conjuntamente los pares `cold`, `warm` y `hot`. Cuando el total supera el objetivo, Dingo solo elimina pares `cold`. Los pares `warm` y `hot` consumen parte de ese presupuesto.
 
 ### Red y escucha
 
