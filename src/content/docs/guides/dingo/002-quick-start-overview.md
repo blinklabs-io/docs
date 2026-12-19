@@ -137,7 +137,7 @@ The generated `dingo.yaml` in the devnet state directory contains the actual `so
 
 On Unix, the node normally uses `dingo.socket` inside the private state directory. If the state directory path is too long for a Unix socket address, Dingo uses a private `0700` directory named `dingo-devnet-<hash>` under the system temporary directory. Dingo removes that fallback directory when a run without `--data-dir` exits; a persistent `--data-dir` reuses the same path for that state.
 
-On Windows, Dingo uses a stable hash derived named pipe in the form `\\.\pipe\dingo-devnet-<hash>` instead of a Unix socket. The startup output and generated `socketPath` contain the pipe name.
+On Windows, Dingo uses a named pipe derived from a stable hash in the form `\\.\pipe\dingo-devnet-<hash>` instead of a Unix socket. The startup output and generated `socketPath` contain the pipe name.
 
 ### Devnet faucet
 
@@ -160,7 +160,7 @@ The request must contain `address` and `lovelace`. The `lovelace` value can be a
 | `405` | The request uses a method other than `POST`. |
 | `422` | The faucet cannot cover the payment. |
 | `500` | The faucet could not build the payment. |
-| `502` | The node rejected the payment or returned a response that the faucet cannot use. |
+| `502` | The node rejected the payment or returned a response that the faucet cannot use, such as a ledger era other than Conway. |
 | `503` | The node is not ready, or the request was cancelled while waiting for an earlier request; retry the request. |
 | `504` | The payment was sent but did not reach the ledger in time. It may still land. |
 
