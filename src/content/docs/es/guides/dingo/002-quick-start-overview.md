@@ -68,7 +68,7 @@ npx @blinklabs/dingo devnet
 
 Sin `--data-dir`, Dingo guarda la configuración, las claves de prueba y los datos de la cadena en un directorio temporal privado que elimina al terminar el proceso. Cada ejecución inicia una cadena nueva.
 
-Dingo coloca `dingo.socket` dentro del directorio de estado privado. El `dingo.yaml` que genera en ese estado contiene la ruta real en `socketPath`, y el inicio muestra `Node socket: <socketPath>`. Los scripts y clientes deben usar la ruta impresa o el valor de `socketPath`; no deben buscar un socket en el directorio actual. En Unix, si la ruta del estado es demasiado larga para una dirección de socket, Dingo usa un directorio privado `0700` llamado `dingo-devnet-<hash>` bajo el directorio temporal del sistema. Dingo elimina ese directorio al salir y conserva la misma asociación entre la ruta y el estado cuando se usa `--data-dir`. En Windows, Dingo usa la tubería con nombre `\\.\pipe\dingo-devnet-<hash>` y muestra su nombre al iniciar.
+Dingo coloca `dingo.socket` dentro del directorio de estado privado. El `dingo.yaml` que genera en ese estado contiene la ruta real en `socketPath`, y el inicio muestra `Node socket: <socketPath>`. Los scripts y clientes deben usar la ruta impresa o el valor de `socketPath`; no deben buscar un socket en el directorio actual. En Unix, si la ruta del estado es demasiado larga para una dirección de socket, Dingo usa un directorio privado `0700` llamado `dingo-devnet-<hash>` bajo el directorio temporal del sistema. Dingo elimina ese directorio al salir y conserva la ruta asociada al estado cuando la ejecución usa `--data-dir`. En Windows, Dingo usa la tubería con nombre `\\.\pipe\dingo-devnet-<hash>` y muestra su nombre al iniciar.
 
 Usa `--data-dir` para conservar y reanudar una cadena:
 
@@ -106,7 +106,7 @@ curl -X POST http://127.0.0.1:3010/fund \
   -d '{"address":"addr_test1...","lovelace":100000000}'
 ```
 
-`lovelace` puede ser un entero o una cadena decimal. El faucet espera hasta que el pago entra en un bloque antes de responder. La integración debe esperar esa respuesta antes de consultar la dirección o continuar con el pago siguiente.
+`lovelace` puede ser un entero o una cadena decimal. El faucet espera la confirmación del pago en un bloque antes de responder. La integración debe esperar esa respuesta antes de consultar la dirección o continuar con el pago siguiente.
 
 | Estado | Significado |
 | --- | --- |
