@@ -218,7 +218,7 @@ socketPath: \"$DINGO_HOME/dingo.socket\"
 # Path to the topology configuration file for Cardano node
 topology: \"$DINGO_HOME/config/topology.json\"
 
- # Mempool: Dingo v0.99.0 uses a 25 MiB default when the network is Musashi.
+# Mempool: Dingo v0.99.0 uses a 25 MiB default when the network is Musashi.
 plugins:
   mempool:
     config:
