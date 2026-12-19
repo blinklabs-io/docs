@@ -79,7 +79,7 @@ Then download and extract the release:
 
 ```
 cd $DINGO_HOME
-wget https://github.com/blinklabs-io/dingo/releases/download/v0.92.3/dingo-v0.92.3-linux-$DINGO_ARCH.tar.gz -O - | tar -xz
+wget https://github.com/blinklabs-io/dingo/releases/download/v0.99.0/dingo-v0.99.0-linux-$DINGO_ARCH.tar.gz -O - | tar -xz
 ```
 
 Verify the binary version, then copy it to `/usr/local/bin/` so it is accessible system-wide:
@@ -218,7 +218,7 @@ socketPath: \"$DINGO_HOME/dingo.socket\"
 # Path to the topology configuration file for Cardano node
 topology: \"$DINGO_HOME/config/topology.json\"
 
-# Mempool: Dingo v0.92.3 uses a 25 MiB default when the network is Musashi.
+# Mempool: Dingo v0.99.0 uses a 25 MiB default when the network is Musashi.
 plugins:
   mempool:
     config:
@@ -226,7 +226,7 @@ plugins:
 EOF"
 ```
 
-> 💡 In Dingo v0.92.3, Musashi uses a 25 MiB mempool by default. The `plugins.mempool` block sets the default capacity explicitly.
+> 💡 In Dingo v0.99.0, Musashi uses a 25 MiB mempool by default. The `plugins.mempool` block sets the default capacity explicitly.
 
 You can view and verify the `dingo.yaml` file by running:
 
@@ -760,7 +760,7 @@ shelleyOperationalCertificate: \"$DINGO_HOME/keys/node.cert\"
 # Leios voting: the BLS key registered with your pool in Step 9
 leiosVoteSigningKeyFile: \"$DINGO_HOME/keys/bls.skey\"
 
-# Mempool: Dingo v0.92.3 uses a 25 MiB default when the network is Musashi.
+# Mempool: Dingo v0.99.0 uses a 25 MiB default when the network is Musashi.
 plugins:
   mempool:
     config:
@@ -768,7 +768,7 @@ plugins:
 EOF"
 ```
 
-> 💡 For Musashi, the Dingo v0.92.3 mempool default is 25 MiB. Without `leiosVoteSigningKeyFile`, the pool still forges blocks but does not vote on Leios endorser blocks.
+> 💡 For Musashi, the Dingo v0.99.0 mempool default is 25 MiB. Without `leiosVoteSigningKeyFile`, the pool still forges blocks but does not vote on Leios endorser blocks.
 
 You can view and verify the `dingo.yaml` file by running:
 

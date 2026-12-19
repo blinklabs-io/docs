@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.97.0 設定リファレンス
-description: Dingo v0.97.0 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.99.0 設定リファレンス
+description: Dingo v0.99.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.97.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.97.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.97.0/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.99.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.99.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.99.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.99.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -72,11 +72,13 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 | ログと TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | ログ出力を選択し、対応する API または Bark リスナーを保護します。 |
 | ストレージと API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | 保存する履歴、ストレージプロバイダー、トランザクションの順序、アプリケーション API を選択します。 |
 | コンセンサスとプラグインの選択 | `plugins.consensus` | ノードで使用するコンセンサスプロバイダーを選択します。 |
-| ブートストラップと同期 | `mithril`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証を設定します。 |
+| ブートストラップと同期 | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証、Mithril 署名者を設定します。 |
 | ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシーを設定します。 |
-| ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作を設定します。 |
+| ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled`, `ledgerUtxoBlockCacheSize`, `ledgerUtxoMemTableSize` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作、ライブ UTxO セットの Badger ストレージを設定します。 |
 | アーカイブとデータベースのライフサイクル | `bark*`, `historyExpiry`, `databaseLifecycle` | アーカイブデータの配信や取得、ローカル履歴の期限切れ、スナップショットの管理を設定します。 |
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
+
+`targetNumberOfKnownPeers` は、cold、warm、hot の合計ピア数に対する目標です。合計が目標を超えると、Dingo は cold ピアだけを削除し、warm ピアと hot ピアは削除しません。
 
 ### リスナーと診断
 
@@ -112,7 +114,11 @@ Dingo は、選択したプロバイダーのデータベース識別子をデ�
 | 台帳行の一括処理 | `ledgerApplyRowBatchingEnabled` | `--ledger-apply-row-batching-enabled` | `DINGO_LEDGER_APPLY_ROW_BATCHING_ENABLED` | `false`（無効）。core ストレージモードでは、対象となる未検証のブロック差分に複数行の一括処理を適用します。`serve` と `dingo load` にこの設定を渡します。API モードは既に一括処理を使用します。コンセンサスには影響しません。 |
 | 台帳の先行読み取り | `ledgerPrefetchAheadEnabled` | `--ledger-prefetch-ahead-enabled` | `DINGO_LEDGER_PREFETCH_AHEAD_ENABLED` | `true`（有効）。検証済みブロックでは、現在のブロックの適用中に、読み取り専用トランザクションから次のブロックの入力 UTxO を先行読み取りします。無効にすると先行検証も無効になります。コンセンサスには影響しません。 |
 | 台帳の先行検証 | `ledgerValidateAheadEnabled` | `--ledger-validate-ahead-enabled` | `DINGO_LEDGER_VALIDATE_AHEAD_ENABLED` | `true`（有効）。検証済みブロックのウィットネス署名を、ブロック適用で使用する前に検証します。`ledgerPrefetchAheadEnabled` が必要であり、先行読み取りを無効にすると先行検証も無効になります。コンセンサスには影響しません。 |
+| ライブ UTxO セットの Badger ブロックキャッシュサイズ | `ledgerUtxoBlockCacheSize` | `--ledger-utxo-block-cache-size` | `DINGO_LEDGER_UTXO_BLOCK_CACHE_SIZE` | 単位は bytes です。既定値は `0` で、Badger の既定値 `256 MiB` を使用します。負数は設定検証で拒否します。 |
+| ライブ UTxO セットの Badger memtable サイズ | `ledgerUtxoMemTableSize` | `--ledger-utxo-mem-table-size` | `DINGO_LEDGER_UTXO_MEM_TABLE_SIZE` | 単位は bytes です。既定値は `0` で、Badger の既定値 `64 MiB` を使用します。負数は拒否します。`0` 以外の値は `6,990,507` bytes 以上でなければなりません。 |
 | Blockfetch の低水位開始 | `blockfetchLowWatermarkEnabled` | `--blockfetch-low-watermark-enabled` | `DINGO_BLOCKFETCH_LOW_WATERMARK_ENABLED` | `false`（無効）。ヘッダーがピアの先端から遠いときに有効にすると、4 つのヘッダー範囲がキューに入るのを待たず、1 つが入った時点で blockfetch を開始します。ヘッダーキューの容量は変わらず、コンセンサスにも影響しません。 |
+
+`ledgerUtxoBlockCacheSize` と `ledgerUtxoMemTableSize` は、ライブ UTxO セットの Badger ストレージ専用です。`plugins.storage.blob.config.blockCacheSize` と `plugins.storage.blob.config.memTableSize` で設定する別のストレージキャッシュには適用しません。
 
 <a id="metrics-listener"></a>
 
@@ -283,6 +289,23 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | Mithril アーティファクトのバックエンド | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2`（空の場合も `v2`）。`v1` と v1 CLI パスは拒否されます。v2 は増分 Cardano データベースアーティファクトを使用し、ブートストラップ時に検証済みの付属台帳状態と immutable ダイジェストを要求します。v2 アーティファクトの配置を正とします。 |
 | Mithril の固定ダイジェスト | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | 既定では空です。新規ブートストラップで設定する場合は、v2 Cardano データベースアーティファクトを識別する値が必要です。v1 スナップショットの固定値やダイジェストは拒否されます。 |
 | ロード後の Mithril チャンククリーンアップ | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true`（有効）。Dingo はブロックを blob ストアに永続的にコミットした後、抽出済み ImmutableDB チャンクのうち、保持する再開アンカーより前のチャンクを削除します。同期が中断すると、Dingo は内部の `mithril_immutable_retired_below` マーカーを使い、削除済みチャンクを再取得せずに保持された境界から再開します。このマーカーは内部の再開専用で、設定変更には使用しません。 |
+
+<a id="mithril-signer-configuration"></a>
+
+### Mithril 署名者
+
+`mithril.signer` は `dingo serve` で起動する署名者サービスを設定します。単発コマンドでは起動しません。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
+| --- | --- | --- | --- | --- |
+| 署名者サービスの有効化 | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false`（無効）。`true` にすると、`dingo serve` が署名者サービスを起動します。`true` では `kesKey`、`operationalCert`、`coldVkey`、`stmKey` も必要です。 |
+| 署名者の KES 鍵 | `mithril.signer.kesKey` | `--mithril-signer-kes-key` | `DINGO_MITHRIL_SIGNER_KES_KEY` | 既定では空です。KES 署名鍵ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の運用証明書 | `mithril.signer.operationalCert` | `--mithril-signer-operational-cert` | `DINGO_MITHRIL_SIGNER_OPERATIONAL_CERT` | 既定では空です。運用証明書ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の cold 検証鍵 | `mithril.signer.coldVkey` | `--mithril-signer-cold-vkey` | `DINGO_MITHRIL_SIGNER_COLD_VKEY` | 既定では空です。cold 検証鍵ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の STM 鍵 | `mithril.signer.stmKey` | `--mithril-signer-stm-key` | `DINGO_MITHRIL_SIGNER_STM_KEY` | 既定では空です。STM 鍵のパスを指定します。最初の起動時に Dingo が作成するため、アグリゲーターに登録された公開鍵を維持できるよう、このファイルを保持してください。`databasePath` の外部に置く必要があります。 |
+| 署名者のアグリゲーターエンドポイント | `mithril.signer.aggregatorEndpoint` | `--mithril-signer-aggregator-endpoint` | `DINGO_MITHRIL_SIGNER_AGGREGATOR_ENDPOINT` | 既定では空です。署名者が登録と署名送信に使用する、参照 Mithril アグリゲーター API の URL を指定します。空の場合は `mithril.aggregatorUrl`、次にネットワークの既定値へフォールバックします。 |
+
+ブロック生成も有効な場合、`kesKey` と `operationalCert` はいずれかのブロックプロデューサープールの `shelleyKesKey` と `shelleyOperationalCertificate` に一致する必要があります。URL に userinfo、query、fragment は使用できません。HTTPS を使用し、HTTP を使用する場合だけ `mithril.allowInsecureHttp` を有効にします。
 
 <a id="mithril-download-limit"></a>
 
