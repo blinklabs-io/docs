@@ -79,7 +79,7 @@ echo $DINGO_ARCH
 
 ```
 cd $DINGO_HOME
-wget https://github.com/blinklabs-io/dingo/releases/download/v0.92.3/dingo-v0.92.3-linux-$DINGO_ARCH.tar.gz -O - | tar -xz
+ wget https://github.com/blinklabs-io/dingo/releases/download/v0.99.0/dingo-v0.99.0-linux-$DINGO_ARCH.tar.gz -O - | tar -xz
 ```
 
 バイナリのバージョンを確認してから、システム全体からアクセスできるように`/usr/local/bin/`にコピーします：
@@ -218,7 +218,7 @@ socketPath: \"$DINGO_HOME/dingo.socket\"
 # Path to the topology configuration file for Cardano node
 topology: \"$DINGO_HOME/config/topology.json\"
 
-# Mempool: Dingo v0.92.3 defaults to 25 MiB when the
+ # Mempool: Dingo v0.99.0 defaults to 25 MiB when the
 # network is Musashi or runMode is leios.
 plugins:
   mempool:
@@ -227,7 +227,7 @@ plugins:
 EOF"
 ```
 
-> 💡 Musashiでは、Dingo v0.92.3がmempoolのデフォルト容量として25 MiBを使用します。`plugins.mempool`ブロックでこの容量を明示的に設定します。
+> 💡 Musashiでは、Dingo v0.99.0がmempoolのデフォルト容量として25 MiBを使用します。`plugins.mempool`ブロックでこの容量を明示的に設定します。
 
 以下を実行して`dingo.yaml`ファイルを表示し、確認できます：
 
@@ -761,7 +761,7 @@ shelleyOperationalCertificate: \"$DINGO_HOME/keys/node.cert\"
 # Leios voting: the BLS key registered with your pool in Step 9
 leiosVoteSigningKeyFile: \"$DINGO_HOME/keys/bls.skey\"
 
-# Mempool: Dingo v0.92.3 defaults to 25 MiB when the
+ # Mempool: Dingo v0.99.0 defaults to 25 MiB when the
 # network is Musashi or runMode is leios.
 plugins:
   mempool:
@@ -770,7 +770,7 @@ plugins:
 EOF"
 ```
 
-> 💡 ブロックプロデューサーの設定でも、Dingo v0.92.3はMusashiのmempoolに25 MiBのデフォルト容量を使用します。
+> 💡 ブロックプロデューサーの設定でも、Dingo v0.99.0はMusashiのmempoolに25 MiBのデフォルト容量を使用します。
 
 > 💡 `leiosVoteSigningKeyFile`を設定しない場合でもプールはブロックを生成しますが、Leiosのエンドーサーブロックには投票しません。
 
