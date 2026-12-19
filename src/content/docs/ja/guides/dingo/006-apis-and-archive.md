@@ -74,7 +74,55 @@ Blockfrost の pool-list ルートには、変更リクエストとは別に任�
 
 外部からの変更アクセスを意図的に公開する場合は、ネットワーク層のアクセス制御を設定してください。意図しない公開を避けるため、既定のループバックホストを維持してください。
 
-このサイトでは、完全な v0.97.0 設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example) を参照できます。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
+### API リクエストサイズの制限
+
+Dingo は、各 API のリクエスト本文またはメッセージに既定のサイズ制限を適用します。設定キー、既定値、制限を超えたときの動作は次のとおりです。
+
+| API | 設定キー | 既定値 | 制限超過時の動作 |
+| --- | --- | ---: | --- |
+| Blockfrost | `plugins.api.blockfrost.config.maxRequestBodyBytes` | `128 MiB` | HTTP `413` を返します。 |
+| Mesh | `plugins.api.mesh.config.maxRequestBodyBytes` | `16 MiB` | HTTP リクエストをデコードする前に拒否します。 |
+| Ogmios | `plugins.api.ogmios.config.maxRequestBytes` | `32 MiB` | HTTP は `413` を返し、WebSocket は超過したメッセージを拒否して接続を閉じます。 |
+| UTxO RPC | `plugins.api.utxorpc.config.maxRequestBody` | `8 MiB` | Connect/gRPC は `ResourceExhausted` または `RESOURCE_EXHAUSTED` を返します。 |
+| Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | HTTP リクエストを拒否します。 |
+| Bark | `barkMaxRequestBytes`、`--bark-max-request-bytes`、`DINGO_BARK_MAX_REQUEST_BYTES` | `16 MiB` | Connect は `ResourceExhausted` または `RESOURCE_EXHAUSTED` を返します。 |
+
+`0` を設定すると、該当する制限が無制限になります。負の値は無効であり、Dingo はその設定での起動またはプロバイダー登録を拒否します。HTTP、WebSocket、Connect/gRPC はそれぞれ異なる方法で超過を通知するため、クライアントは使用するトランスポートごとのエラー処理を実装する必要があります。完全な表については、v0.98.0 の設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example) を参照してください。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
+
+### Ogmios v7 の ledger state
+
+Ogmios v7 は、チェーンポイントで保持した ledger state と、その状態に対するクエリを提供します。
+
+| 操作 | JSON-RPC メソッドまたはクエリパス | 利用できるトランスポート |
+| --- | --- | --- |
+| ledger state の取得 | `acquireLedgerState` | WebSocket のみ。HTTP からは利用できません。 |
+| ledger state の解放 | `releaseLedgerState` | WebSocket のみ。HTTP からは利用できません。 |
+| tip のクエリ | `queryLedgerState/tip` | Ogmios |
+| epoch のクエリ | `queryLedgerState/epoch` | Ogmios |
+| era の開始位置のクエリ | `queryLedgerState/eraStart` | Ogmios |
+| era の概要のクエリ | `queryLedgerState/eraSummaries` | Ogmios |
+
+`acquireLedgerState` は指定したチェーンポイント、または取得時点の tip で ledger state を保持します。保持中の `queryLedgerState` は、その取得済み状態に対して一貫した `tip`、`epoch`、`eraStart`、`eraSummaries` を返します。保持状態がない場合、各クエリはチェーンの現在の tip で一時的に状態を取得してから回答します。不要になった保持状態は `releaseLedgerState` で解放します。
+
+Ogmios は ledger state の取得またはクエリに失敗した場合、次のエラーコードを返します。
+
+| エラーコード | 動作 |
+| --- | --- |
+| `2000` | ledger state の取得に失敗しました。 |
+| `2002` | 要求された era の情報を利用できません。 |
+| `2003` | 取得済みのチェーンポイントの有効期限が切れました。 |
+
+#### Ogmios WebSocket キューの制限
+
+Ogmios は、mini-protocol ごとの WebSocket リクエストキューに任意の上限を設定できます。`plugins.api.ogmios.config.maxQueuedRequests` はキュー内のリクエスト数、`plugins.api.ogmios.config.maxQueuedBytes` はキュー内の合計バイト数を制限します。どちらも未設定または `0` の場合は無制限です。負の値は無効です。
+
+いずれかの上限を超えると、Ogmios はキューを待機させずに WebSocket 接続をステータス `1008`（Policy Violation）で閉じます。`maxQueuedBytes` はキューが空の場合、最初の 1 件には適用しません。そのため、空のキューは 1 件のリクエストを受け入れますが、既存の `maxRequestBytes` によるメッセージサイズ制限は引き続き適用されます。
+
+### Midnight の `GetUtxoEvents` ハッシュカーソル
+
+`GetUtxoEvents` で `start_position.block_hash` に空でないハッシュを指定すると、Dingo はイベントの読み取りに使用した canonical なスナップショットを基準に、そのハッシュを検証します。Dingo にブロックハッシュを解決する機能がない場合、Dingo がハッシュを解決できない場合、ハッシュが canonical ではない場合、ハッシュがロールバックで置き換わったブロックを示す場合、またはハッシュが示すブロック番号とカーソルのブロック番号が一致しない場合、Dingo は `FailedPrecondition` を返します。
+
+ロールバックまたはブロック置換の後にこのエラーを受け取ったクライアントは、より前のカーソルから再開するか、`start_position.block_hash` を省略して再試行する必要があります。
 
 <a id="secure-api-access"></a>
 

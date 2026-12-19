@@ -18,6 +18,7 @@ The dashboard files and their README are in the <a href="https://github.com/blin
 | **Peer Health** | `peer-health.json` | Hot/warm/cold peers, connection types, peer state timeseries, promotions/demotions, network I/O |
 | **Mempool** | `mempool.json` | Pending TXs, mempool size, TX lifecycle, CBOR cache, event bus |
 | **Resource Usage** | `resources.json` | CPU, memory, GC heatmap, disk I/O, IOPS, PSI pressure, Badger, file descriptors |
+| **Leios** | `leios.json` | Leios metrics and block processing |
 
 ## Prerequisites
 
@@ -104,14 +105,14 @@ Provisioning automatically loads dashboards from files on disk. Grafana will pic
 DASH_URL=https://raw.githubusercontent.com/blinklabs-io/dingo/main/docs/dashboards
 sudo mkdir -p /var/lib/grafana/dashboards/dingo
 sudo curl -fsSL -o /etc/grafana/provisioning/dashboards/dingo.yaml "$DASH_URL/provisioning.yaml"
-for f in node-overview block-production peer-health mempool resources; do
+for f in node-overview block-production peer-health mempool resources leios; do
   sudo curl -fsSL -o "/var/lib/grafana/dashboards/dingo/$f.json" "$DASH_URL/$f.json"
 done
 sudo chown -R grafana:grafana /var/lib/grafana/dashboards/dingo/
 sudo systemctl restart grafana-server
 ```
 
-After restarting, go to **Dashboards → Browse** in the Grafana UI and search for "Dingo". All five dashboards appear in a **Dingo** folder automatically.
+After restarting, go to **Dashboards → Browse** in the Grafana UI and search for "Dingo". All six dashboards appear in a **Dingo** folder automatically.
 
 **Note:** `allowUiUpdates: true` lets you edit dashboards in the Grafana UI, but changes will be overwritten on the next provision cycle (every 30 seconds). To make permanent edits, modify the JSON files directly.
 
@@ -174,7 +175,18 @@ Set `$node_instance` to the hostname/port reported by your node_exporter scrape 
 
 ## Navigation
 
-Dashboard-level links at the top of each dashboard connect all 5 dashboards. Links preserve the selected time range and template variables.
+Dashboard-level links at the top of each dashboard connect all 6 dashboards. Links preserve the selected time range and template variables.
+
+## Header peer tiles
+
+The `duplex` tile shows full-duplex connections and displays the inbound (`in`, they dialed) and outbound (`out`, we dialed) counts beneath it. The tile reads the node's role from `cardano_node_metrics_forging_enabled` to select its color:
+
+| Role | Green | Orange | Red |
+|------|-------|--------|-----|
+| Block producer | 2 or more in and 2 or more out | the lower of in and out is 1 | the lower of in and out is 0 |
+| Relay | 15 or more connections | 5 to 14 | under 5 |
+
+The tile's tooltip shows the active rule and current counts. The peer selection tiles to its right follow `known`, `cold`, `warm`, then `hot`, with established peers under `hot`.
 
 ## Dormant metrics
 
@@ -204,6 +216,7 @@ https://github.com/blinklabs-io/dingo/tree/main/docs/dashboards
   peer-health.json         Peer Health dashboard
   mempool.json             Mempool dashboard
   resources.json           Resource Usage dashboard
+  leios.json               Leios dashboard
   provisioning.yaml        Grafana provisioning config
   prometheus.yaml          Prometheus scrape config snippet
   alerts.yaml              Prometheus alert rules

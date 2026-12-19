@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.97.0"
-description: Referencia y ejemplo completo de configuración de Dingo v0.97.0.
+title: "Referencia de configuración de Dingo v0.98.0"
+description: Referencia y ejemplo completo de configuración de Dingo v0.98.0.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.97.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.97.0](https://github.com/blinklabs-io/dingo/blob/v0.97.0/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.98.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.98.0](https://github.com/blinklabs-io/dingo/blob/v0.98.0/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -194,6 +194,7 @@ Configura explícitamente el host cuando el proveedor deba aceptar conexiones UT
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` de forma predeterminada. El acceso remoto o desde fuera de loopback requiere un host explícito. |
+| Tamaño máximo del cuerpo de solicitud | `plugins.api.utxorpc.config.maxRequestBody` | — | — | `8 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación. Connect devuelve `RESOURCE_EXHAUSTED` cuando un mensaje supera el límite; Dingo comprueba el tamaño de `EvalTx` antes de decodificar la transacción. |
 
 ### Proveedor Blockfrost
 
@@ -203,6 +204,7 @@ El proveedor integrado de Blockfrost escucha en loopback de forma predeterminada
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.blockfrost.config.host` | — | — | `127.0.0.1` de forma predeterminada. Un valor explícitamente vacío utiliza el `bindAddr` raíz. Configura un host para exponer el proveedor en otra interfaz. |
 | Token de autenticación | `plugins.api.blockfrost.config.authToken` | — | — | Entrada heredada que Dingo ignora y que no tiene efecto; no es obligatoria. El envío y la evaluación de transacciones aceptan solicitudes anónimas. |
+| Tamaño máximo del cuerpo de solicitud | `plugins.api.blockfrost.config.maxRequestBodyBytes` | — | — | `128 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación y devuelve HTTP `413` cuando el cuerpo supera el límite. |
 | Modificaciones concurrentes globales | `plugins.api.blockfrost.config.maxConcurrentMutations` | — | — | Sin configurar o con `0`, no impone un límite. Un valor positivo activa el límite global para el envío y la evaluación de transacciones. |
 | Modificaciones concurrentes por cliente | `plugins.api.blockfrost.config.maxConcurrentMutationsPerClient` | — | — | Sin configurar o con `0`, no impone un límite. Un valor positivo activa el límite por cliente. Un límite positivo por cliente puede coexistir con `maxConcurrentMutations: 0`; cuando el límite global es positivo, el límite por cliente no puede superarlo. |
 | Listas de pools concurrentes globales | `plugins.api.blockfrost.config.maxConcurrentPoolLists` | — | — | Sin configurar o con `0`, no impone un límite. Un valor positivo limita las solicitudes simultáneas de `GET /api/v0/pools` y `GET /api/v0/pools/retiring`. |
@@ -211,6 +213,20 @@ El proveedor integrado de Blockfrost escucha en loopback de forma predeterminada
 Dingo no exige TLS para el acceso de modificación de Blockfrost. Antes de leer el cuerpo, aplica los límites de modificaciones que tengan un valor positivo. Si se agota un límite configurado y activo, devuelve HTTP `429` con `Retry-After: 1` sin leer el cuerpo.
 
 Antes de procesar cada solicitud de lista de pools, Dingo aplica los límites de listas que tengan un valor positivo. Si se agota un límite habilitado, devuelve HTTP `429` con `Retry-After: 1`.
+
+### Proveedor Mesh
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
+| --- | --- | --- | --- | --- |
+| Tamaño máximo del cuerpo de solicitud | `plugins.api.mesh.config.maxRequestBodyBytes` | — | — | `16 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación y rechaza los cuerpos sobredimensionados antes de decodificarlos. La ruta `/construction/submit` también aplica el límite antes de leer y decodificar la transacción. |
+
+### Proveedor Ogmios
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
+| --- | --- | --- | --- | --- |
+| Tamaño máximo de solicitud | `plugins.api.ogmios.config.maxRequestBytes` | — | — | `32 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación. Los cuerpos JSON-RPC HTTP que superan el límite devuelven HTTP `413`; el transporte WebSocket rechaza los mensajes que lo superan. |
+| Solicitudes máximas en cola | `plugins.api.ogmios.config.maxQueuedRequests` | — | — | `0` o sin configurar no impone un límite. Dingo aplica el límite a cada conexión y mini protocolo. Rechaza los valores negativos durante la validación. Cuando se alcanza el límite, cierra el WebSocket con el código `1008` en lugar de seguir aumentando la cola. |
+| Bytes máximos en cola | `plugins.api.ogmios.config.maxQueuedBytes` | — | — | `0` o sin configurar no impone un límite. Dingo aplica el límite a cada conexión y mini protocolo. Rechaza los valores negativos durante la validación. Cuando se alcanza el límite, cierra el WebSocket con el código `1008`. Si la cola está vacía, Dingo no aplica este límite a la primera solicitud; el mensaje aún debe cumplir `maxRequestBytes`. |
 
 ### Agente de usuario HTTP saliente compartido
 
@@ -269,6 +285,7 @@ Los ajustes de `mithril.server` controlan `dingo mithril snapshot create` y `din
 | Quórum STM | `mithril.server.aggregator.k` | `--mithril-aggregator-k` | `DINGO_MITHRIL_AGGREGATOR_K` | `0` hasta configurarlo. Debe ser positivo y no superar `m`. |
 | Tamaño de la lotería STM | `mithril.server.aggregator.m` | `--mithril-aggregator-m` | `DINGO_MITHRIL_AGGREGATOR_M` | `0` hasta configurarlo. Debe ser positivo si el agregador está activo. |
 | Probabilidad de victoria STM | `mithril.server.aggregator.phiF` | `--mithril-aggregator-phi-f` | `DINGO_MITHRIL_AGGREGATOR_PHI_F` | `0` hasta configurarlo. Debe ser mayor que `0` y menor o igual que `1`. |
+| Fracción de stake para cerrar el registro | `mithril.server.aggregator.closeStakeFraction` | `--mithril-aggregator-close-stake-fraction` | `DINGO_MITHRIL_AGGREGATOR_CLOSE_STAKE_FRACTION` | El valor predeterminado exacto es `2/3`. `0` o un valor sin configurar selecciona `2/3`; Dingo rechaza valores negativos y valores mayores que `1`. El agregador cierra el registro cuando el stake registrado alcanza o supera, mediante una comparación exacta e inclusiva, la fracción del stake total. Si queda por debajo, la solicitud HTTP `POST /close-registrations` devuelve HTTP `409` y el registro permanece abierto. |
 | Clave de firma de génesis del agregador | `mithril.server.aggregator.genesisSigningKeyFile` | `--mithril-aggregator-genesis-signing-key-file` | `DINGO_MITHRIL_AGGREGATOR_GENESIS_SIGNING_KEY_FILE` | Obligatoria si el agregador está activo. Configura una clave Ed25519 de Mithril en formato JSON hexadecimal. |
 | Token del operador del agregador | `mithril.server.aggregator.operatorTokenFile` | `--mithril-aggregator-operator-token-file` | `DINGO_MITHRIL_AGGREGATOR_OPERATOR_TOKEN_FILE` | Entrada heredada que Dingo ignora y que no tiene efecto. No es obligatoria y no requiere un archivo con un token. |
 
@@ -359,6 +376,12 @@ El servicio remoto de ciclo de vida de Bark está desactivado de forma predeterm
 
 De forma predeterminada, `DatabaseService` y `LifecycleService` aceptan llamadores anónimos, y `GetStatus`, `Stop` y `Restart` aceptan solicitudes sin certificados ni listas de autorización; TLS es opcional. Cuando una lista de huellas no vacía protege un servicio montado, Dingo exige TLS mutuo con un certificado fijado para ese servicio: una lista para `DatabaseService` no autoriza `LifecycleService` y viceversa. `ArchiveService` y `EventService` siguen aceptando llamadores anónimos, incluso cuando el listener de Bark utiliza TLS. Cuando cualquiera de las dos listas no está vacía, Dingo exige al iniciar el par `tlsCertFilePath`/`tlsKeyFilePath` y `barkClientCaFilePath`; si falta un requisito o el contenido de la CA no es válido, el inicio falla. Las huellas son valores SHA-256 de los bytes DER del certificado de cliente; Dingo acepta hexadecimal en mayúsculas o minúsculas y con dos puntos opcionales, y rechaza valores mal formados o de tamaño incorrecto. El paquete de CA debe contener al menos un bloque PEM `CERTIFICATE` que Dingo pueda analizar; Dingo rechaza cualquier bloque de otro tipo o que no pueda analizar. El paquete verifica certificados, pero no autoriza a un llamador sin una huella coincidente. Configurar solo la CA sin TLS de servidor no restringe el acceso y Dingo la ignora con una advertencia. `barkLifecycleEnabled` sigue requiriendo un `barkPort` distinto de cero; TLS sigue siendo opcional cuando no se activa la fijación de ciclo de vida. Las credenciales de `DatabaseService` son independientes y no conceden acceso al ciclo de vida. `Restart` solo está disponible en Unix; las demás plataformas devuelven un error de operación no admitida.
 
+### Tamaño máximo de solicitudes Bark
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
+| --- | --- | --- | --- | --- |
+| Tamaño máximo de solicitudes Bark | `barkMaxRequestBytes` | `--bark-max-request-bytes` | `DINGO_BARK_MAX_REQUEST_BYTES` | `16 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación. Los mensajes Connect que superan el límite fallan con `RESOURCE_EXHAUSTED`. |
+
 ### Presupuestos de consulta de archivos Bark
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
@@ -367,6 +390,10 @@ De forma predeterminada, `DatabaseService` y `LifecycleService` aceptan llamador
 | Consultas de archivo por llamador y segundo | `barkArchiveCallerLookupsPerSecond` | `--bark-archive-caller-lookups-per-second` | `DINGO_BARK_ARCHIVE_CALLER_LOOKUPS_PER_SECOND` | Sin configurar o con `0`, no impone un límite. Un valor positivo limita las consultas de un llamador identificado por dirección IPv4 o prefijo IPv6 `/64`. Se rechazan los valores negativos. |
 
 Dingo cobra en ambos presupuestos un cargo base por cada referencia de `FetchBlock`. Cuando el lote contiene referencias por altura, reserva por adelantado en ambos presupuestos, una sola vez, el coste de resolver el límite superior (`66` unidades de consulta). Después, reserva en ambos presupuestos el trabajo de búsqueda binaria de cada referencia según el límite resuelto. Los reintentos por un tramo final obsoleto del índice y los saltos de entradas interiores obsoletas también reservan por adelantado, en ambos presupuestos, el coste de cada operación. Si alguno de los dos presupuestos no cubre el siguiente trabajo, Dingo rechaza la solicitud con `RESOURCE_EXHAUSTED` antes de iniciar la resolución, búsqueda o lectura correspondiente del archivo o del almacenamiento en nube. Los lotes grandes que contienen referencias por altura pueden necesitar dividirse.
+
+### Expiración del historial
+
+Con la expiración del historial activada, Dingo expira como máximo `64` bloques por ronda, incluidos los bloques retenidos que vuelven a comprobarse. Si la ronda alcanza ese límite y aún quedan bloques pendientes de expirar, Dingo espera `min(10s, historyExpiry.frequency)` antes de iniciar la siguiente ronda. En las rondas normales o con error, Dingo espera la frecuencia configurada mediante `historyExpiry.frequency`.
 
 ### Secretos y entradas de paridad desde archivos
 
@@ -461,6 +488,10 @@ El enlace con un agente remoto usa TLS 1.3 de forma predeterminada. Dingo autent
 ### Proveedor Kupo
 
 El proveedor Kupo opcional se configura bajo `plugins.api.kupo`. Utiliza `provider: "builtin"` para seleccionar el integrado. Kupo requiere `storageMode: api`; `--kupo-provider` selecciona el proveedor desde CLI. Un valor `0` en `plugins.api.kupo.config.port` desactiva el servicio.
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
+| --- | --- | --- | --- | --- |
+| Tamaño máximo del cuerpo de solicitud | `plugins.api.kupo.config.maxRequestBodyBytes` | — | — | `4 MiB`. `0` permite un tamaño ilimitado. Dingo rechaza los valores negativos durante la validación y rechaza las solicitudes cuyo cuerpo supera el límite. |
 
 El ejemplo también contiene patrones de despliegue comentados para nodos relay, API/datos, productores, archivos, caducidad del historial y desarrollo. Revisa sus advertencias antes de activar ajustes que alteren el consenso, el forjado o la exposición a la red.
 

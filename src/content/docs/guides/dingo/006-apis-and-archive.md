@@ -103,10 +103,82 @@ that limit unlimited. A positive value enables the corresponding global or
 per-client limit. When requests reach an enabled limit, Dingo returns HTTP
 `429` with `Retry-After: 1`.
 
-The complete v0.97.0 configuration reference and release-matched
-[`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example) are
+The complete v0.98.0 configuration reference and release-matched
+[`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example) are
 available on this site. Use configuration files with their matching release;
 provider options can change between versions.
+
+### Request-size limits
+
+Dingo limits request bodies and messages for each API by default. Configure the
+limits with these keys:
+
+| API | Configuration key | Default limit | Oversized request behavior |
+| --- | --- | ---: | --- |
+| Blockfrost | `plugins.api.blockfrost.config.maxRequestBodyBytes` | `128 MiB` | HTTP transaction and evaluation requests can return `413`. |
+| Mesh | `plugins.api.mesh.config.maxRequestBodyBytes` | `16 MiB` | Dingo rejects the request before JSON or transaction decoding. |
+| Ogmios | `plugins.api.ogmios.config.maxRequestBytes` | `32 MiB` | HTTP requests can return `413`; the WebSocket limit rejects oversized messages. |
+| UTxO RPC | `plugins.api.utxorpc.config.maxRequestBody` | `8 MiB` | Dingo returns a resource exhaustion error for Connect messages. |
+| Kupo | `plugins.api.kupo.config.maxRequestBodyBytes` | `4 MiB` | Dingo rejects oversized HTTP requests at the configured limit. |
+| Bark | `barkMaxRequestBytes` (`--bark-max-request-bytes`, `DINGO_BARK_MAX_REQUEST_BYTES`) | `16 MiB` | Dingo returns a resource exhaustion error for Connect messages. |
+
+Dingo enforces these limits before it decodes or processes the request. Set a
+limit to `0` to restore unlimited behavior. Dingo rejects negative values during
+configuration or provider validation. See the [Dingo configuration
+reference](/guides/dingo/009-configuration-reference/) for the complete setting table.
+
+### Ogmios ledger-state queries
+
+Ogmios v7 provides these ledger-state methods:
+
+| Method or query path | Transport | Behavior |
+| --- | --- | --- |
+| `acquireLedgerState` | WebSocket only | Acquires a ledger state at the requested point or at the tip. |
+| `releaseLedgerState` | WebSocket only | Releases the acquired ledger state. |
+| `queryLedgerState/tip` | WebSocket or HTTP POST | Returns the tip for the held state, or for a temporary state at the current tip when the client holds no state. |
+| `queryLedgerState/epoch` | WebSocket or HTTP POST | Returns the epoch for the held state or a temporary tip state. |
+| `queryLedgerState/eraStart` | WebSocket or HTTP POST | Returns the era start for the held state or a temporary tip state. |
+| `queryLedgerState/eraSummaries` | WebSocket or HTTP POST | Returns era summaries for the held state or a temporary tip state. |
+
+HTTP POST does not serve `acquireLedgerState` or `releaseLedgerState`. A client
+can query a held acquired state for consistent results, or query a temporary
+state at the tip when it does not hold an acquired state. Ogmios returns these
+error codes when it cannot answer a request:
+
+| Code | Condition |
+| ---: | --- |
+| `2000` | The server cannot acquire the requested ledger state. |
+| `2002` | The requested era information is unavailable. |
+| `2003` | The acquired point has expired. |
+
+### Ogmios WebSocket queue bounds
+
+Ogmios can bound the queued requests for each WebSocket connection and
+mini-protocol. Configure the limits under `plugins.api.ogmios.config`:
+
+| Setting | Behavior |
+| --- | --- |
+| `maxQueuedRequests` | Limits the number of queued requests. |
+| `maxQueuedBytes` | Limits the total size of queued requests. |
+
+Both settings are optional. An unset setting or a value of `0` leaves that
+queue bound unlimited. Dingo rejects negative values during provider
+validation. When either configured bound overflows, Dingo closes the WebSocket
+connection with status `1008` (`Policy Violation`). The byte bound allows one
+request to enter an empty queue even when that request exceeds the byte bound;
+the existing `maxRequestBytes` limit still applies to that request.
+
+### Midnight `GetUtxoEvents` cursors
+
+`GetUtxoEvents` validates a non-empty `start_position.block_hash` against the
+retained canonical chain and the snapshot used to read the events. Dingo
+returns `FailedPrecondition` when the server has no block-hash resolver, when
+the hash cannot resolve or no longer belongs to the canonical chain, or when
+the resolved block number differs from `start_position.block_number`.
+
+After a rollback or chain replacement, restart from an earlier cursor or omit
+the hash. Do not rely on the `(block_number, tx_index)` pair alone to resume
+event pagination.
 
 ## Secure API access
 

@@ -16,6 +16,7 @@ Paneles de monitorización para [Dingo](https://github.com/blinklabs-io/dingo), 
 | **Peer Health** | `peer-health.json` | Pares hot/warm/cold, tipos de conexión, series temporales de estado, promociones/degradaciones y E/S de red |
 | **Mempool** | `mempool.json` | Transacciones pendientes, tamaño del mempool, ciclo de vida de las transacciones, caché CBOR y bus de eventos |
 | **Resource Usage** | `resources.json` | CPU, memoria, mapa de calor de GC, E/S de disco, IOPS, presión PSI, Badger y descriptores de archivo |
+| **Leios** | `leios.json` | Panel de Leios |
 
 ## Requisitos previos
 
@@ -102,14 +103,14 @@ El aprovisionamiento carga automáticamente los paneles desde archivos del disco
 DASH_URL=https://raw.githubusercontent.com/blinklabs-io/dingo/main/docs/dashboards
 sudo mkdir -p /var/lib/grafana/dashboards/dingo
 sudo curl -fsSL -o /etc/grafana/provisioning/dashboards/dingo.yaml "$DASH_URL/provisioning.yaml"
-for f in node-overview block-production peer-health mempool resources; do
+for f in node-overview block-production peer-health mempool resources leios; do
   sudo curl -fsSL -o "/var/lib/grafana/dashboards/dingo/$f.json" "$DASH_URL/$f.json"
 done
 sudo chown -R grafana:grafana /var/lib/grafana/dashboards/dingo/
 sudo systemctl restart grafana-server
 ```
 
-Después de reiniciar, abre **Dashboards → Browse** y busca «Dingo». Los cinco paneles aparecen automáticamente en una carpeta **Dingo**.
+Después de reiniciar, abre **Dashboards → Browse** y busca «Dingo». Los seis paneles aparecen automáticamente en una carpeta **Dingo**.
 
 **Nota:** `allowUiUpdates: true` permite editar los paneles desde la interfaz, pero el próximo ciclo de aprovisionamiento, cada 30 segundos, sobrescribe esos cambios. Para conservar las modificaciones, edita directamente los archivos JSON.
 
@@ -170,7 +171,20 @@ Establece `$node_instance` en el host y puerto del objetivo de recopilación nod
 
 ## Navegación
 
-Los enlaces de la parte superior conectan los cinco paneles y conservan el intervalo temporal y las variables seleccionadas.
+Los enlaces de la parte superior conectan los seis paneles y conservan el intervalo temporal y las variables seleccionadas.
+
+## Mosaicos de pares de la cabecera
+
+El mosaico `duplex` muestra el valor de las conexiones dúplex completas dentro del total de conexiones y, debajo, los recuentos de conexiones salientes (`out`, iniciadas por el nodo) y entrantes (`in`, iniciadas por el par).
+
+La cabecera determina el rol del nodo mediante `cardano_node_metrics_forging_enabled` y aplica el umbral correspondiente:
+
+| Rol | Verde | Naranja | Rojo |
+| --- | --- | --- | --- |
+| Productor de bloques | 2 o más conexiones `in` y 2 o más conexiones `out` | El menor de los recuentos `in` y `out` es 1 | El menor de los recuentos `in` y `out` es 0 |
+| Relé | 15 o más conexiones totales | De 5 a 14 conexiones | Menos de 5 conexiones |
+
+Al pasar el cursor sobre el mosaico, la información emergente muestra la regla en uso y los recuentos actuales. Los mosaicos de pares a su derecha siguen el orden `known` → `cold` → `warm` → `hot`, con los pares establecidos bajo `hot`.
 
 ## Métricas inactivas
 
@@ -200,6 +214,7 @@ https://github.com/blinklabs-io/dingo/tree/main/docs/dashboards
   peer-health.json         Peer Health dashboard
   mempool.json             Mempool dashboard
   resources.json           Resource Usage dashboard
+  leios.json               Leios dashboard
   provisioning.yaml        Grafana provisioning config
   prometheus.yaml          Prometheus scrape config snippet
   alerts.yaml              Prometheus alert rules

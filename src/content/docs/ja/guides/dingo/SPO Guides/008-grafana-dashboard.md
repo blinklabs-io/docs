@@ -18,6 +18,7 @@ Blink Labs が開発する Go 実装の Cardano ノード、[Dingo](https://gith
 | **Peer Health** | `peer-health.json` | ホット/ウォーム/コールドのピア、接続の種類、ピア状態の時系列、昇格と降格、ネットワーク I/O |
 | **Mempool** | `mempool.json` | 保留トランザクション、メモリプールサイズ、トランザクションのライフサイクル、CBOR キャッシュ、イベントバス |
 | **Resource Usage** | `resources.json` | CPU、メモリ、GC ヒートマップ、ディスク I/O、IOPS、PSI 負荷、Badger、ファイル記述子 |
+| **Leios** | `leios.json` | 投票委員会、ブロックレーン、エンドーサーブロックのライフサイクル、投票と拡散の期間、エンドーサーブロック生成、RB/EB のタイミング、ChainSync の遅延ヘッダーと再同期、台帳ステージ時間、RB/EB 詳細テーブル |
 
 ## 前提条件
 
@@ -104,14 +105,14 @@ Prometheus が別のホストまたはポートで動く場合は `url` を変�
 DASH_URL=https://raw.githubusercontent.com/blinklabs-io/dingo/main/docs/dashboards
 sudo mkdir -p /var/lib/grafana/dashboards/dingo
 sudo curl -fsSL -o /etc/grafana/provisioning/dashboards/dingo.yaml "$DASH_URL/provisioning.yaml"
-for f in node-overview block-production peer-health mempool resources; do
+for f in node-overview block-production peer-health mempool resources leios; do
   sudo curl -fsSL -o "/var/lib/grafana/dashboards/dingo/$f.json" "$DASH_URL/$f.json"
 done
 sudo chown -R grafana:grafana /var/lib/grafana/dashboards/dingo/
 sudo systemctl restart grafana-server
 ```
 
-再起動後、Grafana の **Dashboards → Browse** で「Dingo」を検索します。5 つのダッシュボードが **Dingo** フォルダーに自動表示されます。
+再起動後、Grafana の **Dashboards → Browse** で「Dingo」を検索します。6 つのダッシュボードが **Dingo** フォルダーに自動表示されます。
 
 **注意:** `allowUiUpdates: true` では UI で編集できますが、次のプロビジョニング周期（30 秒ごと）で上書きされます。永続的な変更は JSON ファイルを直接編集してください。
 
@@ -174,7 +175,18 @@ sudo systemctl reload prometheus
 
 ## ナビゲーション
 
-上部のリンクが 5 つのダッシュボードを結び、選択した時間範囲とテンプレート変数を保持します。
+上部のリンクが 6 つのダッシュボードを結び、選択した時間範囲とテンプレート変数を保持します。
+
+## ヘッダーのピアタイル
+
+`duplex` タイルは、すべての接続のうちフルデュプレックス接続の数を表示します。ダッシュボードはその下に、送信（`out`、ノードが接続を開始）と受信（`in`、相手が接続を開始）の数を表示します。また、`cardano_node_metrics_forging_enabled` を使ってノードの役割を判定し、役割に応じて色の判定基準を選択します。
+
+| 役割 | 緑 | オレンジ | 赤 |
+| --- | --- | --- | --- |
+| ブロックプロデューサー | `in` が 2 以上、かつ `out` が 2 以上 | `in` と `out` の小さい方が 1 | `in` と `out` の小さい方が 0 |
+| リレー | 接続総数が 15 以上 | 接続総数が 5〜14 | 接続総数が 5 未満 |
+
+タイルにカーソルを合わせると、適用中の判定ルールと現在のカウントを確認できます。`duplex` タイルの右側にあるピア選択タイルは `known` → `cold` → `warm` → `hot` の順に並び、ダッシュボードは確立済みのピアを `hot` に配置します。
 
 ## 非アクティブなメトリクス
 
@@ -204,6 +216,7 @@ https://github.com/blinklabs-io/dingo/tree/main/docs/dashboards
   peer-health.json         Peer Health dashboard
   mempool.json             Mempool dashboard
   resources.json           Resource Usage dashboard
+  leios.json               Leios dashboard
   provisioning.yaml        Grafana provisioning config
   prometheus.yaml          Prometheus scrape config snippet
   alerts.yaml              Prometheus alert rules
