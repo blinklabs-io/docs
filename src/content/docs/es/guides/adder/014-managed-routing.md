@@ -53,7 +53,7 @@ resueltos, por ejemplo `{"network":"preview","network_magic":2}`.
 
 Actualice primero la API en modo exclusivo de mainnet. Mantenga los campos
 originales de registro, latido y respuesta de configuración para los
-trabajadores y registros existentes sin cuerpo de solicitud, porque los
+trabajadores existentes y para los registros sin cuerpo de solicitud, porque los
 trabajadores antiguos rechazan los campos desconocidos. Actualice todos los
 trabajadores antes de exigir la inscripción con nombre o habilitar una segunda
 red. Use una credencial de inscripción diferente para cada red.
@@ -62,7 +62,8 @@ El registro y cada respuesta de configuración deben repetir el `network`
 esperado como cadena. Una confirmación ausente, mal formada o no coincidente
 detiene el trabajador; después de corregir la configuración, reinicie el
 supervisor y vuelva a inscribir el trabajador. Los registros sin cuerpo de
-solicitud solo permanecen disponibles cuando se omiten ambos campos de red.
+solicitud solo permanecen disponibles cuando la configuración omite ambos campos
+de red.
 
 ## Indicadores del operador y requisitos previos
 
