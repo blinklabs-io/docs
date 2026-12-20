@@ -33,7 +33,7 @@ APIは、まずmainnetのみのモードで更新します。既存のワーカ�
 
 登録レスポンスとすべての設定レスポンスでは、期待する`network`の値を文字列として返す必要があります。確認がない場合、形式が正しくない場合、または期待値と一致しない場合、Adderはワーカーを停止します。設定を修正した後、supervisorを再起動し、ワーカーを再登録します。本文なしの登録は、`network`と`network_magic`の両方を省略した場合に限り利用できます。
 
-登録レスポンスに`X-Adder-Local-Matches: 1`が含まれる場合、Adderはアカウントとルールごとの最新の一致を`POST /worker/v1/{id}/matches`へ送信します。このbest-effort報告は2秒ごとに送信し、保留キーを最大256件保持します。イベントの要約が64 KiBを超える場合は要約を切り詰めます。キューまたはメモリ上限によって報告を破棄した場合は`local_dropped`を増やします。assignmentを削除または置換すると、そのassignmentの保留中の報告を破棄し、実行中の報告をキャンセルします。Webhookとheartbeatはこの報告処理によってブロックされません。フォールバックの`local-log`ファイルも保持するには、`--managed-log-dir`を明示的に設定します。
+登録レスポンスが`X-Adder-Local-Matches: 1`を返す場合、Adderはアカウントとルールごとの最新の一致を`POST /worker/v1/{id}/matches`へ送信します。この報告は2秒ごとに送信し、保留キーを最大256件保持します。イベントの要約が64 KiBを超える場合、Adderは要約を切り詰めます。キューまたはメモリ上限によって報告を破棄した場合、Adderは`local_dropped`を増やします。割り当てを削除または置き換えると、Adderはその割り当ての保留中の報告を破棄し、実行中の報告をキャンセルします。この報告処理はWebhook配信とheartbeatを停止しません。フォールバックの`local-log`ファイルも保持するには、`--managed-log-dir`を明示的に設定します。
 
 ## オペレーターフラグと前提条件
 
@@ -136,7 +136,7 @@ manifestファイルには有効なJSON値を1つだけ含めます。未知の�
 
 価格ルールで使用できるペアは`ADA/USD`、`NIGHT/ADA`、`USDCx/ADA`、`STRIKE/ADA`です。スプレッドルールでは`NIGHT/ADA`、`USDCx/ADA`、`STRIKE/ADA`を使用し、`input_ada`には`100`、`1000`、`5000`のいずれかを指定します。価格ルールの方向には`above`または`below`を指定できますが、スプレッドルールでは`above`だけを指定できます。しきい値は正の数値で、小数点以下6桁までです。スプレッドの上限は100%です。市場ルールにはShaiフィードが必要で、Cardanoの`criteria`とは併用できません。
 
-市場ルールを受け取るworkerでは、`--shai-origin`または`ADDER_SHAI_ORIGIN`を設定します。リモートのoriginにはHTTPSを使用し、テスト用のHTTPはリテラルのループバックアドレスに限定します。originには認証情報、パス、クエリ、フラグメントを含めません。Shaiの市場フィードはworkerのChainSyncネットワークとは独立しており、別のChainSyncネットワークをmainnet専用にする起動制限はありません。Shaiフィードが設定されていないworkerは市場ルールを受け付けません。
+市場ルールを扱うworkerでは、`--shai-origin`または`ADDER_SHAI_ORIGIN`を設定します。リモートのoriginにはHTTPSを使用し、テスト用のHTTPはリテラルのループバックアドレスに限定します。originには認証情報、パス、クエリ、フラグメントを含めません。Shaiの市場フィードはmainnetの価格とプールを基にし、workerのChainSyncネットワークとは独立しています。そのため、別のChainSyncネットワークをmainnet専用にする起動制限はありません。Shaiフィードが設定されていないworkerは市場ルールを受け付けません。
 
 この顧客はすべての宛先へブロックとロールバックを送信し、`local`宛先へトランザクションを送信します。
 
@@ -212,7 +212,7 @@ Webhook宛先では、URLと任意の基本認証値に対して、バージョ�
 
 Webhookの`format`には`adder`、`discord`、`slack`、`telegram`を指定できます。AdderはWebhookの宛先、認証情報の紐付け、形式、承認済みホスト、ローカル宛先の例外、リダイレクト、プロバイダーのクォータグループを検証します。リダイレクト、環境プロキシ、プライベートまたは予約済みの宛先アドレス、拒否対象アドレスへのDNS変更、`state-path`、TLS検証のバイパス、未宣言のオプションは拒否します。`format=discord`には少なくとも2秒のintervalが必要です。`format=slack`には`interval_ms`を1000以上に設定します。
 
-`format=telegram`では、認証情報にTelegram Bot APIの`sendMessage` URLを指定します。URLは`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`の形式で、`chat_id`を1つだけ含めます。テストではリテラルのループバックアドレスに対するHTTPも使用できます。TLS検証の無効化と基本認証はTelegramでは使用できません。managed modeはTelegramの送信間隔を3秒以上にし、`retry_after`を尊重します。成功レスポンスには`ok: true`が必要です。
+`format=telegram`では、認証情報にTelegram Bot APIの`sendMessage` URLを指定します。URLは`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`の形式で、`chat_id`を1つだけ含めます。テストではリテラルのループバックアドレスに対するHTTPも使用できます。TLS検証の無効化と基本認証はTelegramでは使用できません。Adderはmanaged modeでTelegramの送信間隔を3秒以上にし、`retry_after`を尊重します。成功レスポンスには`ok: true`が必要です。
 
 ## ChainSyncリゾルバーと取引通知
 
