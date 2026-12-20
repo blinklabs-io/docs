@@ -33,7 +33,7 @@ APIは、まずmainnetのみのモードで更新します。既存のワーカ�
 
 登録レスポンスとすべての設定レスポンスでは、期待する`network`の値を文字列として返す必要があります。確認がない場合、形式が正しくない場合、または期待値と一致しない場合、Adderはワーカーを停止します。設定を修正した後、supervisorを再起動し、ワーカーを再登録します。本文なしの登録は、`network`と`network_magic`の両方を省略した場合に限り利用できます。
 
-登録レスポンスが`X-Adder-Local-Matches: 1`を返す場合、Adderはアカウントとルールごとの最新の一致を`POST /worker/v1/{id}/matches`へ送信します。この報告は2秒ごとに送信し、保留キーを最大256件保持します。イベントの要約が64 KiBを超える場合、Adderは要約を切り詰めます。キューまたはメモリ上限によって報告を破棄した場合、Adderは`local_dropped`を増やします。割り当てを削除または置き換えると、Adderはその割り当ての保留中の報告を破棄し、実行中の報告をキャンセルします。この報告処理はWebhook配信とheartbeatを停止しません。フォールバックの`local-log`ファイルも保持するには、`--managed-log-dir`を明示的に設定します。
+登録レスポンスが`X-Adder-Local-Matches: 1`を返す場合、Adderはアカウントとルールごとの最新の一致を`POST /worker/v1/{id}/matches`へ送信します。この報告は2秒ごとに送信し、保留キーを最大256件保持します。イベントの要約が64 KiBを超える場合、Adderは要約を切り詰めます。キューまたはメモリ上限によって報告を破棄した場合、Adderは`local_dropped`を増やします。割り当てを削除または置き換えると、Adderはその割り当ての保留中の報告を破棄し、実行中の報告をキャンセルします。Adderはこの報告処理とは独立してWebhook配信と`heartbeat`を実行します。フォールバックの`local-log`ファイルも保持するには、`--managed-log-dir`を明示的に設定します。
 
 ## オペレーターフラグと前提条件
 
@@ -136,7 +136,7 @@ manifestファイルには有効なJSON値を1つだけ含めます。未知の�
 
 価格ルールで使用できるペアは`ADA/USD`、`NIGHT/ADA`、`USDCx/ADA`、`STRIKE/ADA`です。スプレッドルールでは`NIGHT/ADA`、`USDCx/ADA`、`STRIKE/ADA`を使用し、`input_ada`には`100`、`1000`、`5000`のいずれかを指定します。価格ルールの方向には`above`または`below`を指定できますが、スプレッドルールでは`above`だけを指定できます。しきい値は正の数値で、小数点以下6桁までです。スプレッドの上限は100%です。市場ルールにはShaiフィードが必要で、Cardanoの`criteria`とは併用できません。
 
-市場ルールを扱うworkerでは、`--shai-origin`または`ADDER_SHAI_ORIGIN`を設定します。リモートのoriginにはHTTPSを使用し、テスト用のHTTPはリテラルのループバックアドレスに限定します。originには認証情報、パス、クエリ、フラグメントを含めません。Shaiの市場フィードはmainnetの価格とプールを基にし、workerのChainSyncネットワークとは独立しています。そのため、別のChainSyncネットワークをmainnet専用にする起動制限はありません。Shaiフィードが設定されていないworkerは市場ルールを受け付けません。
+市場ルールを扱うワーカーでは、`--shai-origin`または`ADDER_SHAI_ORIGIN`を設定します。リモートのoriginにはHTTPSを使用し、テスト用のHTTPはリテラルのループバックアドレスに限定します。originには認証情報、パス、クエリ、フラグメントを含めません。Shaiの市場フィードはmainnetの価格とプールを基にし、ワーカーのChainSyncネットワークとは独立しています。そのため、別のChainSyncネットワークをmainnet専用にする起動制限はありません。Shaiフィードが設定されていないワーカーは市場ルールを受け付けません。
 
 この顧客はすべての宛先へブロックとロールバックを送信し、`local`宛先へトランザクションを送信します。
 
@@ -216,11 +216,11 @@ Webhookの`format`には`adder`、`discord`、`slack`、`telegram`を指定で�
 
 ## ChainSyncリゾルバーと取引通知
 
-取引入力の方向とchange情報を解決するには、`--input-chainsync-blockfrost-url`または`plugins.input.chainsync.blockfrost-url`にBlockfrost互換APIのベースURLを指定します。URLは`/api/v0`で終わる必要があり、HTTPSを使用します。テスト用のHTTPはリテラルのループバックアドレスに限り使用できます。URLには認証情報、クエリ、フラグメントを含めません。`blockfrost-url`と`kupo-url`は同時に指定できません。グローバルな`KUPO_URL`を設定している場合は、ChainSyncの`kupo-url`を空文字列にするとグローバル値を上書きできます。
+取引入力の方向と`change`情報を解決するには、`--input-chainsync-blockfrost-url`または`plugins.input.chainsync.blockfrost-url`にBlockfrost互換APIのベースURLを指定します。URLは`/api/v0`で終わる必要があり、HTTPSを使用します。テスト用のHTTPはリテラルのループバックアドレスに限り使用できます。URLには認証情報、クエリ、フラグメントを含めません。`blockfrost-url`と`kupo-url`は同時に指定できません。グローバルな`KUPO_URL`を設定している場合は、ChainSyncの`kupo-url`を空文字列にするとグローバル値を上書きできます。
 
 リゾルバーは入力を持つ各トランザクションについて同期ルックアップを1回実行し、3秒でタイムアウトし、応答を4 MiBまでに制限します。同期処理はネットワークの遅延を増やすため、負荷の高いネットワークでは有効化する前に遅延を測定します。必要な入力が不足している場合、取引の方向を判定できないことがあります。出力だけでは、支払いとchangeを区別できません。
 
-Slack、Discord、Telegramの取引通知には、該当するフィルター名と取引の方向およびchange情報を含めます。フィルター名を指定しない場合はルールIDを表示します。stakeアドレスも判定対象に含め、1つの宛先には一致したイベントごとに1通知だけ送信します。表示するフィルター名は5件までで、残りは`+N more`にまとめます。`adder`形式の元イベントJSONには、これらの通知メタデータを追加しません。
+Slack、Discord、Telegramの取引通知には、該当するフィルター名と取引の方向および`change`情報を含めます。フィルター名を指定しない場合はルールIDを表示します。`stake`アドレスも判定対象に含め、1つの宛先には一致したイベントごとに1通知だけ送信します。表示するフィルター名は5件までで、残りは`+N more`にまとめます。`adder`形式の元イベントJSONには、これらの通知メタデータを追加しません。
 
 ## 認証済み設定API
 
@@ -279,7 +279,7 @@ statusとプロセス合計では、次のカウンターを区別します。
 | カウンター | 意味 |
 | --- | --- |
 | `input_dropped` | 顧客レーンが受付時に拒否したイベント数。 |
-| `local_dropped` | Cloudへのlocal match報告がキューまたはメモリ上限で破棄された数。 |
+| `local_dropped` | Cloudへの`local match`報告がキューまたはメモリ上限で破棄された数。 |
 | `matched` | ルールごとの一致数。 |
 | `destination_dropped` | 宛先キューが拒否した項目数。 |
 | `submitted_to_plugin` | managedプラグインのチャネルが受け付けた項目数。 |
