@@ -381,7 +381,7 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
   --output-log-format string
 ```
 
-> 出力形式を指定します: テキスト (human-readable, default) または json (machine-parseable) (デフォルト "text")。Webhook形式には`adder`、`discord`、`slack`、`telegram`を指定できます（デフォルト "adder"）。
+> 出力形式を指定します: テキスト (human-readable, default) または json (machine-parseable) (デフォルト "text")
 <br />
 
 ```
@@ -451,7 +451,7 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
   --output-webhook-format string
 ```
 
-> 使用するWebhookペイロード形式を指定します(デフォルト "adder")
+> 使用するWebhookペイロード形式を指定します: `adder`、`discord`、`slack`、`telegram`（デフォルト "adder"）
 <br />
 
 ```
