@@ -283,7 +283,7 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
 >
 > `--input-chainsync-kupo-url`とは同時に指定できません。`KUPO_URL`を設定している場合にKupoを無効にするには、ChainSyncの`kupo-url`を明示的に空文字列に設定します。
 >
-> YAMLではトップレベルの`--blockfrost-url`ではなく、ChainSync入力の`plugins.input.chainsync.blockfrost-url`を指定します。managed routingで方向やchangeを利用する場合の設定は、[Managedカスタマールーティングと設定リファレンス](/ja/guides/adder/014-managed-routing/)を参照してください。
+> YAMLではトップレベルの`--blockfrost-url`を使用せず、ChainSync入力の`plugins.input.chainsync.blockfrost-url`を指定します。managed routingで方向やchangeを利用する場合の設定は、[Managedカスタマールーティングと設定リファレンス](/ja/guides/adder/014-managed-routing/)を参照してください。
 <br />
 
 
