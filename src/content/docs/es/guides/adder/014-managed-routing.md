@@ -65,6 +65,18 @@ supervisor y vuelva a inscribir el trabajador. Los registros sin cuerpo de
 solicitud solo permanecen disponibles cuando la configuración omite ambos campos
 de red.
 
+Cuando la respuesta de inscripción incluye `X-Adder-Local-Matches: 1`, el
+trabajador publica también la coincidencia más reciente de cada cuenta y regla
+en `POST /worker/v1/{id}/matches`. Este envío de mejor esfuerzo se vacía cada
+dos segundos, conserva como máximo `256` claves pendientes y resume los eventos
+cuya carga supera `64 KiB`. La capacidad acotada o el presupuesto de memoria
+pueden descartar la nueva captura e incrementar `local_dropped`.
+
+Al quitar o reemplazar una asignación, Adder descarta sus informes pendientes y
+cancela el informe activo. Los webhooks y los latidos continúan de forma
+independiente. Establezca `--managed-log-dir` explícitamente para conservar
+también el archivo de respaldo `local-log`.
+
 ## Indicadores del operador y requisitos previos
 
 Los indicadores administrados son:
