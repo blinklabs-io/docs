@@ -98,7 +98,7 @@ Managed routing starts when `--managed-config-dir` is set. See the [managed rout
   --shai-origin string
 ```
 
-> trusted Shai origin for managed market alerts (default from `ADDER_SHAI_ORIGIN`)
+> trusted Shai origin for managed market alerts (`ADDER_SHAI_ORIGIN` supplies the default)
 
 > The origin must use HTTPS, or HTTP with a literal loopback address for tests. Set this option when managed rules use market alerts. See the [managed routing reference](/guides/adder/014-managed-routing/) for market rule constraints.
 
