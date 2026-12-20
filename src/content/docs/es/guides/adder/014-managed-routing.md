@@ -346,7 +346,8 @@ aprobados, excepciones de destinos locales, redirecciones y grupos de cuota del
 proveedor. Rechaza redirecciones, proxies del entorno, direcciones de destino
 privadas o reservadas, cambios DNS hacia direcciones denegadas, `state-path`,
 la omisión de la verificación TLS y opciones no declaradas. `format=discord`
-requiere un intervalo de al menos dos segundos.
+requiere un intervalo de al menos dos segundos. `webhook` admite los formatos
+`adder`, `discord`, `slack` y `telegram`.
 
 ## API de configuración autenticada
 
@@ -522,8 +523,8 @@ El modo administrado restringe los destinos a `log` y `webhook`:
 | Adaptador | Disposición administrada |
 | --- | --- |
 | `log` | Habilitado para archivos JSON locales de anexado de confianza cuyo nombre base comienza por el ID del cliente propietario seguido de un punto. |
-| `webhook` | Habilitado para un destino que utiliza el formato `adder` o `discord`, credenciales propias de la instancia, transporte confinado, cuota de autoridad y reintentos acotados. |
-| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | El modo administrado rechaza estos adaptadores porque el ciclo de vida del bot o servidor, el envío a varios destinos o las cuotas de cuentas de proveedores requieren un adaptador dedicado. |
+| `webhook` | Habilitado para un destino que utiliza el formato `adder`, `discord`, `slack` o `telegram`, credenciales propias de la instancia, transporte confinado, cuota de autoridad y reintentos acotados. |
+| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | El modo administrado rechaza estos plugins independientes porque el ciclo de vida del bot o servidor, el envío a varios destinos o las cuotas de cuentas de proveedores requieren un adaptador dedicado. |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | El modo administrado rechaza estos adaptadores porque los búferes de las bibliotecas o del servidor, los reintentos, el descubrimiento de destinos, las credenciales y los límites de cuota requieren un adaptador dedicado. |
 | `notify`, `notify-json` | El modo administrado rechaza estos adaptadores porque los efectos secundarios de escritorio y de archivos no están aislados por cliente. |
 
