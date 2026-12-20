@@ -44,6 +44,14 @@ configure one input independently, use
 `plugins.input.chainsync.kupo-url` or
 `plugins.input.mempool.kupo-url` instead.
 
+ChainSync can use either Kupo or a Blockfrost-compatible provider, but not both
+at the same time. Configure Blockfrost with
+`--input-chainsync-blockfrost-url` or
+`plugins.input.chainsync.blockfrost-url`. The URL must end in `/api/v0`, cannot
+include credentials, a query, or a fragment, and must use HTTPS except for HTTP
+on a literal loopback address used in tests. If global `KUPO_URL` would select
+Kupo, set the ChainSync `kupo-url` value to `""` to select Blockfrost.
+
 You can also set the shared endpoint in the environment:
 
 ```sh
