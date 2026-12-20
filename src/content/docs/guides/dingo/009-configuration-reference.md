@@ -267,11 +267,11 @@ chunk, and integrity requirements.
 Dingo supports ledger-state imports for Conway and later current eras, and for
 eligible clean Babbage snapshots. A Babbage snapshot must have no pending
 protocol-parameter update, instantaneous-reward or genesis-delegation effects,
-readable pre-Conway contents, and, when node configuration is available,
-genesis delegates that match the Shelley genesis. Dingo rejects ineligible
-pre-Conway snapshots with `ErrPreConwaySnapshotUnsupported` before Dingo writes
-ledger state. See the bootstrap and data maintenance guide for the fresh
-Mithril replay path.
+and Dingo must be able to read its pre-Conway contents. When node configuration
+is available, the snapshot's genesis delegates must match the Shelley genesis.
+Dingo rejects ineligible pre-Conway snapshots with
+`ErrPreConwaySnapshotUnsupported` before Dingo writes ledger state. See the
+bootstrap and data maintenance guide for the fresh Mithril replay path.
 
 ### Historical validation and ledger-state imports
 
