@@ -20,7 +20,7 @@ description: List of Adder Commands.
 
 ### Optional input resolution
 
-Kupo or a Blockfrost-compatible provider resolves transaction input references to the outputs they spend. This lets
+Kupo or a Blockfrost-compatible provider resolve transaction input references to the outputs they spend. This lets
 address, asset, and policy filters inspect senders and spent assets through the
 event's `resolvedInputs`, in addition to inspecting its new outputs.
 
