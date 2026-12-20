@@ -50,6 +50,8 @@ nombre. Establezca `network` en la entrada `chainsync` antes de iniciar un
 trabajador administrado en la nube. Si la configuración establece
 `network-magic`, debe coincidir con la red indicada. Adder registra los valores
 resueltos, por ejemplo `{"network":"preview","network_magic":2}`.
+Adder rechaza la configuración cuando la red nombrada y `network-magic` resuelven
+a redes diferentes.
 
 Actualice primero la API en un modo que solo use mainnet. Mantenga los campos
 originales de registro, latido y respuesta de configuración para los
@@ -207,7 +209,8 @@ Las reglas `price.threshold_crossed` admiten `ADA/USD`, `NIGHT/ADA`,
 `price.spread_crossed` admiten `NIGHT/ADA`, `USDCx/ADA` y `STRIKE/ADA`, solo
 usan la dirección `above` y requieren `input_ada` igual a `100`, `1000` o
 `5000`; el umbral no puede superar el `100%` y admite hasta seis decimales.
-Una regla de mercado requiere un feed Shai configurado y no puede combinar
+Una regla de mercado requiere un feed Shai configurado, una entrada ChainSync en
+`mainnet` y no puede combinar
 criterios `addresses`, `policies`, `asset_fingerprints`, `pool_ids` ni
 `drep_ids`.
 
@@ -217,8 +220,8 @@ alerta utiliza el ID de la regla.
 Configure el feed con `--shai-origin` o `ADDER_SHAI_ORIGIN`. El valor debe ser
 un `origin` remoto `https` o `http` de una dirección de loopback literal para
 pruebas; no puede incluir una ruta, parámetros, fragmento ni credenciales. El
-feed Shai derivado de mainnet funciona independientemente de la red ChainSync
-del trabajador.
+feed Shai usa datos de mainnet. Adder rechaza las reglas de mercado cuando el
+trabajador usa otra red ChainSync o no configura el feed Shai.
 
 #### Resolver de inputs de ChainSync
 
@@ -232,10 +235,13 @@ está definido globalmente, establezca `kupo-url` como una cadena vacía en la
 configuración de ChainSync para anularlo antes de usar Blockfrost.
 
 Adder realiza una búsqueda síncrona por transacción que contiene inputs de
-gasto, con un plazo de tres segundos y una respuesta máxima de `4 MiB`. Si la
-respuesta no contiene el conjunto completo de inputs de gasto, Adder deja la
-dirección sin clasificar; por ello pueden quedar ocultas las coincidencias que
-solo aparecen en inputs gastados.
+gasto, con un plazo de tres segundos y una respuesta máxima de `4 MiB`. Adder
+conserva el orden de los inputs de gasto y solo acepta una respuesta que
+contenga todos los inputs solicitados. Si la búsqueda falla o la respuesta está
+incompleta, Adder emite la transacción sin inputs resueltos. Adder omite la
+resolución para transacciones phase-2 no válidas. La dirección queda sin
+clasificar en esos casos y pueden quedar ocultas las coincidencias que solo
+aparecen en inputs gastados.
 
 #### Alertas de transacciones
 
