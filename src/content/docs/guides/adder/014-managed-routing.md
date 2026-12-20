@@ -449,6 +449,7 @@ Status and process totals distinguish these counters:
 | `unknown_outcomes` | Submissions whose external result remains uncertain. |
 | `canceled` | Counts work that revocation or shutdown cancels. |
 | `diagnostic_dropped` | Counts metadata diagnostics that overflow the diagnostic queue. |
+| `local_dropped` | Counts local match reports that capacity or the memory budget prevents Adder from retaining. |
 
 Customer counters cover admission and matching. Destination counters cover
 submissions and outcomes. Process totals retain counts from removed
