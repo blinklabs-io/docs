@@ -1,11 +1,11 @@
 ---
-title: Resolve transaction inputs with Kupo or Blockfrost
-description: Configure optional Kupo or Blockfrost-compatible input resolution so Adder filters can match the outputs a transaction spends.
+title: Resolve transaction senders with Kupo
+description: Configure optional Kupo input resolution so Adder filters can match the outputs a transaction spends.
 ---
 
 Transaction inputs contain output references, not the address, assets, or policy
-of the output being spent. Adder can query Kupo or a Blockfrost-compatible API
-for those outputs and attach them to each transaction event as `resolvedInputs`.
+of the output being spent. Adder can query Kupo for those outputs and attach
+them to each transaction event as `resolvedInputs`.
 
 The Cardano address, asset, and policy filters inspect both collections:
 
@@ -14,7 +14,7 @@ The Cardano address, asset, and policy filters inspect both collections:
 | `outputs` | New outputs created by the transaction | Receiver or change address |
 | `resolvedInputs` | Previous outputs consumed by the transaction | Sender or spent assets |
 
-Input resolution is optional. Without a provider, ChainSync still emits transaction events, but an
+Kupo is optional. Without it, ChainSync still emits transaction events, but an
 address that appears only on a spent output cannot match. The mempool input can
 resolve outputs created by another transaction in the same poll; it uses Kupo
 for older on-chain outputs.
@@ -69,15 +69,19 @@ adder \
   --filter-address "$SENDER_ADDRESS"
 ```
 
-When the transaction arrives, Adder asks Kupo for each referenced output. The
-filter matches when one resolved output uses `SENDER_ADDRESS`, even though none
-of the transaction's new outputs does.
+When the transaction arrives, Adder asks the selected provider for each
+referenced output. Adder preserves input order and accepts provider data only
+when it includes every requested output. The filter matches when one resolved
+output uses `SENDER_ADDRESS`, even though none of the transaction's new outputs
+does.
 
-If Kupo is unavailable, behind the node, or did not index a referenced output,
-sender-side data for that input is unavailable. ChainSync continues with the
-transaction event without resolved inputs; the mempool input may retain other
-inputs it resolved successfully. Check Kupo synchronization and match patterns
-before changing the Adder filter.
+If the provider is unavailable, behind the node, or does not return a referenced
+output, Adder treats the provider data as unavailable. When a lookup fails or
+the provider returns incomplete data, ChainSync continues with the transaction
+event without resolved inputs. Adder skips resolution for invalid phase-2
+transactions. The mempool input may retain other inputs it resolved
+successfully. Check provider synchronization and match patterns before changing
+the Adder filter.
 
 A ChainSync transaction emitted without resolved inputs is not retried when
 Kupo recovers. A mempool transaction that remains present is also not
