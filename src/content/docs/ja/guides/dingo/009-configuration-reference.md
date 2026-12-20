@@ -217,7 +217,7 @@ DMQ の起動時に、これら 6 つのピア設定を検証します。`dmq.n2
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | 過去ブロックの検証 | `validateHistorical` | `--validate-historical` | `CARDANO_VALIDATE_HISTORICAL` | `false` にしても、信頼済みリプレイまたは Mithril 認証済み履歴以外のピア由来の過去ブロックでは、ブロックエンベロープと運用証明書カウンターの検証を省略しません。完全な過去トランザクション検証だけを無効にします。 |
-| 台帳状態のインポート対応範囲 | — | — | — | 現在の台帳時代が `Conway` 以降の状態だけをインポートできます。`Shelley` から `Babbage` までの状態は `ErrPreConwaySnapshotUnsupported` を返し、状態を永続化する前に拒否します。 |
+| 台帳状態のインポート対応範囲 | — | — | — | 現在の台帳時代が `Conway` 以降の場合、または `Babbage` のスナップショットが保留中のプロトコルパラメーター更新、保留中の即時報酬やジェネシス委任を含まず、`Conway` より前の内容を読み取れ、ノード設定が利用可能な場合は記録されたジェネシス委任先が `Shelley` ジェネシスと一致するときに、台帳状態をインポートできます。条件を満たさない pre-Conway 状態は、部分的な書き込みを行う前に `ErrPreConwaySnapshotUnsupported` を返して拒否します。新規 Mithril ブートストラップでの拒否時のリプレイ手順は、ブートストラップとデータ保守ガイドを参照してください。 |
 
 <a id="genesis-bootstrap-corroboration"></a>
 
