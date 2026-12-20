@@ -48,8 +48,6 @@ Cloud-managed workers require a named ChainSync network. Set `network` on the
 If the configuration sets `network-magic`, it must agree with the named network.
 Adder registers the resolved values, for example
 `{"network":"preview","network_magic":2}`.
-Adder rejects a configuration when the named network and `network-magic` resolve to
-different networks.
 
 Upgrade the API in mainnet-only mode first. Keep the original registration,
 heartbeat, and configuration response fields for existing workers and
@@ -322,12 +320,8 @@ The Blockfrost resolver cannot run with `kupo-url`. When `KUPO_URL` supplies a
 global Kupo endpoint, set the ChainSync `kupo-url` value explicitly to `""` to
 select Blockfrost instead. Adder performs one synchronous lookup per
 transaction with spending inputs, using a three second timeout and a `4 MiB`
-response limit. Adder preserves the order of spending inputs in the resolved
-data and accepts provider data only when it contains every requested input. If
-the lookup fails or the provider returns incomplete data, Adder emits the
-transaction without resolved inputs. Adder skips input resolution for invalid
-phase-2 transactions. Alerts then report direction as unknown and can hide
-spend-only matches.
+response limit. If input resolution is incomplete, alerts report direction as
+unknown and can hide spend-only matches.
 
 Slack, Discord, and Telegram transaction notifications include matching filter
 names and direction or change information when spending inputs are available.
@@ -337,10 +331,10 @@ per destination. Notifications show at most five filter names followed by
 
 ## Market alerts
 
-Market alerts require `--shai-origin` or `ADDER_SHAI_ORIGIN` and use Shai data
-independently of the worker's ChainSync network. Preview and Preprod workers
-can use the same mainnet-derived market feed. A worker without a configured
-Shai feed rejects market assignments.
+Market alerts require `--shai-origin` or `ADDER_SHAI_ORIGIN`, a configured Shai
+feed, and a ChainSync input on `mainnet`. Adder rejects market assignments for
+workers on another ChainSync network or without a configured Shai feed. The
+market feed uses mainnet data.
 
 `price.threshold_crossed` reports a supported pair crossing its configured
 threshold. `price.spread_crossed` reports a supported asset pair whose modeled
