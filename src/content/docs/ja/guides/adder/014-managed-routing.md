@@ -214,6 +214,14 @@ Webhookの`format`には`adder`、`discord`、`slack`、`telegram`を指定で�
 
 `format=telegram`では、認証情報にTelegram Bot APIの`sendMessage` URLを指定します。URLは`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`の形式で、`chat_id`を1つだけ含めます。テストではリテラルのループバックアドレスに対するHTTPも使用できます。TLS検証の無効化と基本認証はTelegramでは使用できません。managed modeはTelegramの送信間隔を3秒以上にし、`retry_after`を尊重します。成功レスポンスには`ok: true`が必要です。
 
+## ChainSyncリゾルバーと取引通知
+
+取引入力の方向とchange情報を解決するには、`--input-chainsync-blockfrost-url`または`plugins.input.chainsync.blockfrost-url`にBlockfrost互換APIのベースURLを指定します。URLは`/api/v0`で終わる必要があり、HTTPSを使用します。テスト用のHTTPはリテラルのループバックアドレスに限り使用できます。URLには認証情報、クエリ、フラグメントを含めません。`blockfrost-url`と`kupo-url`は同時に指定できません。グローバルな`KUPO_URL`を設定している場合は、ChainSyncの`kupo-url`を空文字列にするとグローバル値を上書きできます。
+
+リゾルバーは入力を持つ各トランザクションについて同期ルックアップを1回実行し、3秒でタイムアウトし、応答を4 MiBまでに制限します。同期処理はネットワークの遅延を増やすため、負荷の高いネットワークでは有効化する前に遅延を測定します。必要な入力が不足している場合、取引の方向を判定できないことがあります。出力だけでは、支払いとchangeを区別できません。
+
+Slack、Discord、Telegramの取引通知には、該当するフィルター名と取引の方向およびchange情報を含めます。フィルター名を指定しない場合はルールIDを表示します。stakeアドレスも判定対象に含め、1つの宛先には一致したイベントごとに1通知だけ送信します。表示するフィルター名は5件までで、残りは`+N more`にまとめます。`adder`形式の元イベントJSONには、これらの通知メタデータを追加しません。
+
 ## 認証済み設定API
 
 status、health、metricsを含むすべてのmanagedルートには、次のヘッダーが必要です。
