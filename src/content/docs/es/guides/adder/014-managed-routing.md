@@ -67,8 +67,8 @@ de red.
 
 Cuando la respuesta de inscripción incluye `X-Adder-Local-Matches: 1`, el
 trabajador publica también la coincidencia más reciente de cada cuenta y regla
-en `POST /worker/v1/{id}/matches`. Este envío de mejor esfuerzo se vacía cada
-dos segundos, conserva como máximo `256` claves pendientes y resume los eventos
+en `POST /worker/v1/{id}/matches`. El trabajador vacía este envío de mejor
+esfuerzo cada dos segundos, conserva como máximo `256` claves pendientes y resume los eventos
 cuya carga supera `64 KiB`. La capacidad acotada o el presupuesto de memoria
 pueden descartar la nueva captura e incrementar `local_dropped`.
 
