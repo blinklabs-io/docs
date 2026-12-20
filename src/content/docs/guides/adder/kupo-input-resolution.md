@@ -57,14 +57,14 @@ The complete option and precedence rules are in the
 ## Configure a Blockfrost-compatible provider
 
 ChainSync supports a Blockfrost-compatible API as an alternative to Kupo.
-Select it with the CLI option:
+Configure it with the CLI option:
 
 ```sh
 adder \
   --input-chainsync-blockfrost-url https://blockfrost.example/api/v0
 ```
 
-Or configure the ChainSync plugin in `adder.yaml`:
+Configure the ChainSync plugin option in `adder.yaml` instead:
 
 ```yaml
 plugins:
@@ -73,9 +73,9 @@ plugins:
       blockfrost-url: https://blockfrost.example/api/v0
 ```
 
-Use a base URL that ends in `/api/v0`. The URL must not include credentials, a
-query, or a fragment. Use HTTPS, except when a test uses HTTP with a literal
-loopback address.
+Set the base URL to a path ending in `/api/v0`. The URL must not include
+credentials, a query, or a fragment. Use HTTPS, except when a test uses HTTP
+with a literal loopback address.
 
 ChainSync cannot use `blockfrost-url` and `kupo-url` together. When the global
 `KUPO_URL` value selects Kupo, set the ChainSync `kupo-url` to an empty string
