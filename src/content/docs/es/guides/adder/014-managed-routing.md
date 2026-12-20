@@ -323,6 +323,17 @@ versión de credencial y el valor:
 }
 ```
 
+Para un destino `webhook` con `format` igual a `telegram`, el valor de la
+credencial debe tener exactamente la forma
+`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>` y debe
+contener un único `chat_id`. Telegram rechaza la omisión de la verificación
+TLS y la autenticación básica. Adder aplica un intervalo mínimo de tres
+segundos entre solicitudes, respeta `retry_after` de la respuesta del Bot API
+y solo confirma la entrega cuando la respuesta contiene `ok: true`.
+
+Los destinos `webhook` con `format=slack` requieren al menos `1000` ms entre
+solicitudes.
+
 Las referencias a credenciales pertenecen a una instancia, están confinadas
 al directorio de credenciales y los operadores no pueden compartirlas entre
 clientes. Adder no permite cambiar el contenido de una versión de referencia aplicada, aunque
