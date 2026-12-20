@@ -58,3 +58,13 @@ adder \
 プロバイダーが利用できない場合、ノードより遅れている場合、または参照出力を返さない場合、Adderはプロバイダーのデータを利用できないものとして扱います。ルックアップに失敗した場合やデータが不完全な場合、ChainSyncは解決済み入力なしでトランザクションイベントを出力します。無効なphase-2トランザクションではAdderは解決を実行しません。mempool入力は正常に解決した他の入力を保持する場合があります。フィルターを変更する前に、プロバイダーの同期状態とmatchパターンを確認してください。
 
 ChainSyncが解決済み入力なしで出力したトランザクションは、プロバイダーが復旧しても再試行されません。mempoolに残っているトランザクションも、後のポーリングで再処理されません。完全性が必要な場合は、プロバイダーの同期後に影響を受けたソースデータを再生してください。
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

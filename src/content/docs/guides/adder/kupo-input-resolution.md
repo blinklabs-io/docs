@@ -123,3 +123,14 @@ the provider recovers. A mempool transaction that remains present is also not
 reprocessed on later polls. Sender-only filters therefore miss those events;
 replay the affected source data after the provider is synchronized when completeness is
 required.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

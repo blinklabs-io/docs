@@ -58,3 +58,13 @@ Cuando llega la transacción, Adder solicita al proveedor seleccionado cada sali
 Si el proveedor no está disponible, está atrasado respecto al nodo o no devuelve una salida referenciada, Adder considera que sus datos no están disponibles. Cuando falla la búsqueda o los datos están incompletos, ChainSync continúa con el evento de transacción sin entradas resueltas. Adder omite la resolución para transacciones phase-2 no válidas. La entrada mempool puede conservar otras entradas que haya resuelto correctamente. Compruebe la sincronización del proveedor y los patrones de coincidencia antes de cambiar el filtro de Adder.
 
 Una transacción de ChainSync emitida sin entradas resueltas no se reintenta cuando el proveedor se recupera. Una transacción que permanezca en mempool tampoco se vuelve a procesar en consultas posteriores. Cuando la integridad de los datos sea necesaria, reproduzca los datos de origen afectados después de sincronizar el proveedor.
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
