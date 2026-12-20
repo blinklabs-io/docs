@@ -428,7 +428,7 @@ Use a stake address to follow an account's governance activity. The
 
 > optional Blockfrost-compatible API base URL for resolving transaction inputs
 
-> Configure this input-specific option with YAML `plugins.input.chainsync.blockfrost-url`; it does not add a top-level `--blockfrost-url` flag. The URL must end in `/api/v0` and cannot include credentials, a query, or a fragment. Remote URLs require HTTPS; HTTP is valid only for a literal loopback address. This option is mutually exclusive with `kupo-url`. If global `KUPO_URL` would otherwise apply, set the ChainSync `kupo-url` to an explicit empty string to select Blockfrost. See the [managed routing reference](/guides/adder/014-managed-routing/) for direction and change use.
+> Configure this input-specific option with YAML `plugins.input.chainsync.blockfrost-url`; it does not add a top-level `--blockfrost-url` flag. The URL must end in `/api/v0` and cannot include credentials, a query, or a fragment. Remote URLs require HTTPS; HTTP is valid only for a literal loopback address. Blockfrost and `kupo-url` are mutually exclusive. If global `KUPO_URL` would otherwise apply, set the ChainSync `kupo-url` to an explicit empty string to select Blockfrost. See the [managed routing reference](/guides/adder/014-managed-routing/) for direction and change use.
 
 <br />
 
