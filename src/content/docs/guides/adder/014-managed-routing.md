@@ -307,6 +307,39 @@ Adder spaces managed Telegram requests at least three seconds apart per host,
 honors the provider's `retry_after` value, and accepts a successful response
 only when its JSON body contains `"ok": true`.
 
+## ChainSync input resolution and transaction alerts
+
+Configure `--input-chainsync-blockfrost-url` or
+`plugins.input.chainsync.blockfrost-url` to resolve spending inputs through a
+Blockfrost-compatible API. Set the base URL to a path ending in `/api/v0`.
+Use HTTPS except for literal loopback HTTP in tests. Do not include credentials,
+a query, or a fragment in the URL.
+
+The Blockfrost resolver cannot run with `kupo-url`. When `KUPO_URL` supplies a
+global Kupo endpoint, set the ChainSync `kupo-url` value explicitly to `""` to
+select Blockfrost instead. Adder performs one synchronous lookup per
+transaction with spending inputs, using a three second timeout and a `4 MiB`
+response limit. If input resolution is incomplete, alerts report direction as
+unknown and can hide spend-only matches.
+
+Slack, Discord, and Telegram transaction notifications include matching filter
+names and direction or change information when spending inputs are available.
+Address matching also considers stake addresses. Adder sends one notification
+per destination. Notifications show at most five filter names followed by
+`+N more`; the raw `adder` event JSON remains unchanged.
+
+## Market alerts
+
+Market alerts require `--shai-origin` or `ADDER_SHAI_ORIGIN` and use Shai data
+independently of the worker's ChainSync network. Preview and Preprod workers
+can use the same mainnet-derived market feed. A worker without a configured
+Shai feed rejects market assignments.
+
+`price.threshold_crossed` reports a supported pair crossing its configured
+threshold. `price.spread_crossed` reports a supported asset pair whose modeled
+spread crosses its threshold for the configured trade size. Spread estimates
+include pool fees and a fixed `5.28 ADA` execution and network cost.
+
 ## Authenticated configuration API
 
 Every managed route, including status, health, and metrics, requires this
