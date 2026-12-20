@@ -82,6 +82,11 @@ remote operator access through a separately administered secure tunnel. The
 webhook receivers used in local tests. Other webhook targets require HTTPS,
 an approved hostname, and a public destination address.
 
+Set `--shai-origin` or `ADDER_SHAI_ORIGIN` to an origin, not a path. Use HTTPS
+for remote hosts or literal loopback HTTP for tests. Adder uses this feed for
+market alerts independently of the worker's ChainSync network; see
+[Market alerts](#market-alerts) for the required configuration.
+
 Store the token in a restricted regular file. Keep one line with at least 32
 characters in the file and keep the token out of URLs. On Unix, credential and
 operator token files require mode `0600` or stricter. On Windows, ownership
