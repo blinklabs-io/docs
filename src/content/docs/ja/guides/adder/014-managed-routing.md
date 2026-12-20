@@ -46,6 +46,7 @@ managed modeで使用するフラグは次のとおりです。
 | `--managed-address` | `127.0.0.1:8081` | 非公開managed APIリスナーのアドレスを指定します。Adderはリテラルのループバックアドレスだけを受け付けます。 |
 | `--managed-allow-hosts` | Empty | オペレーターが承認したWebhookホスト名を列挙します。 |
 | `--managed-allow-local-targets` | `false` | ローカルテスト用のループバックWebhook受信先を許可します。 |
+| `--shai-origin` | `ADDER_SHAI_ORIGIN` | 市場アラートに使用するShaiのoriginを指定します。 |
 
 managed APIリスナーはリテラルのループバックアドレスだけを受け付けます。リモートのオペレーターアクセスには、別途管理する安全なトンネルを使用します。`--managed-allow-local-targets`フラグは、ローカルテストで使うループバックWebhook受信先に対する明示的な例外です。他のWebhook宛先にはHTTPS、承認済みホスト名、公開宛先アドレスが必要です。
 
