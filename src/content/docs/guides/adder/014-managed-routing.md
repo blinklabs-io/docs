@@ -301,7 +301,8 @@ requests.
 
 Managed Telegram destinations require a credential URL in this exact form:
 `https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`. The URL
-must contain exactly one `chat_id`; Telegram destinations reject TLS
+must contain exactly one `chat_id` and use HTTPS with `api.telegram.org`; use
+literal loopback HTTP only for tests. Telegram destinations reject TLS
 verification bypass and basic authentication username or password options.
 Adder spaces managed Telegram requests at least three seconds apart per host,
 honors the provider's `retry_after` value, and accepts a successful response
