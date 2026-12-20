@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.99.0"
-description: Referencia y ejemplo completo de configuración de Dingo v0.99.0.
+title: "Referencia de configuración de Dingo v0.100.0"
+description: Referencia y ejemplo completo de configuración de Dingo v0.100.0.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.99.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.99.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.99.0](https://github.com/blinklabs-io/dingo/blob/v0.99.0/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.100.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.100.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.100.0](https://github.com/blinklabs-io/dingo/blob/v0.100.0/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -18,7 +18,6 @@ Dingo busca cada ajuste primero en la línea de comandos, después en las variab
 | Configuración | Clave del archivo Cardano | Opción CLI de Dingo | Variable de entorno de Dingo | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
 | Estrategia de envío de transacciones | `TxSubmissionLogicVersion` | — | — | Cuando falta la clave, Dingo utiliza `TxSubmissionLogicV1`. Acepta `TxSubmissionLogicV1` y `TxSubmissionLogicV2`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`. Dingo rechaza los valores desconocidos durante la carga de la configuración. |
-| Antelación mínima de oferta Leios | `LeiosMinOfferLead` | — | — | Clave del archivo de configuración del nodo Cardano. Indica cuántos `slots` debe estar un bloque endorser por encima de la punta inmutable para que Dingo lo ofrezca a un par. Dingo utiliza `3600` `slots` cuando la clave está ausente. |
 
 El archivo de configuración del nodo Cardano admite tanto el formato plano existente como el formato envolvente con `Version: 2`. En el formato envolvente, `Version` debe ser el entero `2` y `Configuration` debe ser un objeto. Un ejemplo compacto es:
 

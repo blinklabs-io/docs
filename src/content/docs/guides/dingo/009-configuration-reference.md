@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.99.0 Configuration Reference
-description: Complete, release-specific Dingo v0.99.0 configuration reference and example.
+title: Dingo v0.100.0 Configuration Reference
+description: Complete, release-specific Dingo v0.100.0 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.99.0. The complete
+This page covers the configuration shipped with Dingo v0.100.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.99.0/dingo.yaml.example).
-The same file is available in the [Dingo v0.99.0 source](https://github.com/blinklabs-io/dingo/blob/v0.99.0/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.100.0/dingo.yaml.example).
+The same file is available in the [Dingo v0.100.0 source](https://github.com/blinklabs-io/dingo/blob/v0.100.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -60,7 +60,6 @@ these keys through a native CLI flag or environment variable.
 | Setting | Cardano node configuration key | Default and behavior |
 | --- | --- | --- |
 | Transaction submission logic | `TxSubmissionLogicVersion` | The embedded Musashi configuration sets `TxSubmissionLogicVersion` to `TxSubmissionLogicV2`. |
-| Minimum endorser-block offer lead | `LeiosMinOfferLead` | Sets the minimum slot lead above the immutable tip for an endorser block that Dingo offers to a peer. When omitted, Dingo uses `3600` slots. |
 
 ### Cardano node Version 2 envelope configuration
 

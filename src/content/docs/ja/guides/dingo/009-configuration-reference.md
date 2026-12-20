@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.99.0 設定リファレンス
-description: Dingo v0.99.0 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.100.0 設定リファレンス
+description: Dingo v0.100.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.99.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.99.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.99.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.99.0/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.100.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.100.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.100.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.100.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -21,7 +21,6 @@ Cardano ノード設定ファイル（YAML または JSON）に記載する項�
 | 設定 | Cardano ノード設定キー | CLI フラグ | 環境変数 | 既定値、検証、動作 |
 | --- | --- | --- | --- | --- |
 | トランザクション送信ロジックのバージョン | `TxSubmissionLogicVersion` | — | — | 省略すると `TxSubmissionLogicV1` を使用します。Dingo は `TxSubmissionLogicV1` と `TxSubmissionLogicV2` を受け付け、組み込みの Musashi 設定は `TxSubmissionLogicV2` を使用します。不明な値は設定の読み込み時に拒否します。 |
-| エンドーサーブロックの最小オファー先行スロット数 | `LeiosMinOfferLead` | — | — | Cardano ノード設定ファイルのキーです。エンドーサーブロックをピアにオファーするには、ノードの immutable tip より何スロット先行している必要があるかを指定します。省略すると既定値は `3600` スロットです。 |
 
 Dingo は、Cardano ノード設定に従来のフラット形式と cardano-node の Version 2 エンベロープ形式の両方を受け付けます。Version 2 形式では、トップレベルに整数の `Version: 2` を置き、`Configuration` の下に設定を配置します。
 
