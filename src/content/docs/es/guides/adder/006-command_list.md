@@ -397,9 +397,9 @@ La forma hexadecimal debe contener únicamente los 56 caracteres hexadecimales d
   --shai-origin string
 ```
 
-> habilita un origen Shai de confianza para las alertas de mercado (predeterminado `ADDER_SHAI_ORIGIN`)
+> habilita un origen Shai de confianza para las alertas de mercado; su valor predeterminado procede de `ADDER_SHAI_ORIGIN`
 
-> Si no se especifica la opción, Adder usa el valor de `ADDER_SHAI_ORIGIN`. Los orígenes remotos requieren HTTPS; HTTP solo se permite para una dirección IP literal de loopback en pruebas.
+> Los orígenes remotos requieren HTTPS; HTTP solo se permite para una dirección IP literal de loopback en pruebas.
 
 > Consulte la [referencia de enrutamiento administrado](/es/guides/adder/014-managed-routing/) para conocer las restricciones de las reglas de mercado.
 
