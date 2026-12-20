@@ -97,6 +97,45 @@ manifestファイルには有効なJSON値を1つだけ含めます。未知の�
 
 任意の`criteria`には、`addresses`、`policies`、`asset_fingerprints`、`pool_ids`、`drep_ids`という名前の配列を指定できます。アドレス、ポリシー、アセットの条件はANDで組み合わせます。プールとDRepのIDが両方ある場合、それらの条件はORで組み合わせます。matcherは、ブロックルールではプール条件、トランザクションルールではすべての条件、ガバナンスルールではアドレス、プール、DRep条件、DRep証明書ルールではDRep条件を受け付けます。ロールバックルールではCardano条件を指定できません。
 
+市場ルールには、次の2つのイベントタイプを使用できます。
+
+- `price.threshold_crossed`: 価格がしきい値を上回った、または下回ったときに通知します。
+- `price.spread_crossed`: 推定スプレッドがしきい値を上回ったときに通知します。
+
+ルールの任意の`name`は通知ラベルに使用されます。`name`を省略するとルールIDを使用します。1つの通知に表示する名前は5件までで、超過分は`+N more`としてまとめます。次の例では、価格とスプレッドの条件を指定しています。
+
+```json
+{
+  "id": "ada-price",
+  "name": "ADA価格上昇",
+  "event_type": "price.threshold_crossed",
+  "market": {
+    "pair": "ADA/USD",
+    "direction": "above",
+    "threshold": "0.45"
+  },
+  "destination": "alerts"
+}
+```
+
+```json
+{
+  "id": "night-spread",
+  "event_type": "price.spread_crossed",
+  "market": {
+    "pair": "NIGHT/ADA",
+    "direction": "above",
+    "threshold": "0.5",
+    "input_ada": 1000
+  },
+  "destination": "alerts"
+}
+```
+
+価格ルールで使用できるペアは`ADA/USD`、`NIGHT/ADA`、`USDCx/ADA`、`STRIKE/ADA`です。スプレッドルールでは`NIGHT/ADA`、`USDCx/ADA`、`STRIKE/ADA`を使用し、`input_ada`には`100`、`1000`、`5000`のいずれかを指定します。価格ルールの方向には`above`または`below`を指定できますが、スプレッドルールでは`above`だけを指定できます。しきい値は正の数値で、小数点以下6桁までです。スプレッドの上限は100%です。市場ルールにはShaiフィードが必要で、Cardanoの`criteria`とは併用できません。
+
+市場ルールを受け取るworkerでは、`--shai-origin`または`ADDER_SHAI_ORIGIN`を設定します。リモートのoriginにはHTTPSを使用し、テスト用のHTTPはリテラルのループバックアドレスに限定します。originには認証情報、パス、クエリ、フラグメントを含めません。Shaiの市場フィードはworkerのChainSyncネットワークとは独立しており、別のChainSyncネットワークをmainnet専用にする起動制限はありません。Shaiフィードが設定されていないworkerは市場ルールを受け付けません。
+
 この顧客はすべての宛先へブロックとロールバックを送信し、`local`宛先へトランザクションを送信します。
 
 ```json
