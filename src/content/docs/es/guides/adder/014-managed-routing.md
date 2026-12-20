@@ -241,8 +241,8 @@ solo aparecen en inputs gastados.
 
 Las alertas administradas para Slack, Discord y Telegram incluyen los nombres
 de los filtros coincidentes y, cuando Adder puede resolver los inputs, la
-dirección, el movimiento y el cambio. La comparación reconoce las `stake
-addresses` y solo clasifica un movimiento cuando los inputs de gasto están
+dirección, el movimiento y el cambio. La comparación reconoce las `stake addresses`
+y solo clasifica un movimiento cuando los inputs de gasto están
 completos. Cada destino recibe una sola notificación por evento coincidente.
 La notificación muestra como máximo cinco nombres y utiliza `+N more` para el
 resto. El formato de evento `adder` conserva sin cambios el JSON del evento.
