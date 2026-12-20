@@ -146,8 +146,9 @@ referencia.
 ### Reglas y destinos de clientes
 
 Un cliente necesita al menos un destino y una regla de filtro. Cada regla tiene
-un identificador, un tipo de evento de entrada canónico y `all` o un destino
-nombrado. Los tipos de evento canónicos admitidos son:
+un identificador, un tipo de evento de entrada canónico, un destino `all` o
+nombrado y, opcionalmente, un `name`. Los tipos de evento canónicos admitidos
+son:
 
 - `input.block`
 - `input.transaction`
@@ -156,6 +157,8 @@ nombrado. Los tipos de evento canónicos admitidos son:
 - `input.drep-registration`
 - `input.drep-update`
 - `input.drep-retirement`
+- `price.threshold_crossed`
+- `price.spread_crossed`
 
 `criteria` puede contener opcionalmente matrices llamadas `addresses`,
 `policies`, `asset_fingerprints`, `pool_ids` y `drep_ids`. El motor de
@@ -166,6 +169,70 @@ para reglas de bloque, todos los criterios para reglas de transacción,
 criterios de dirección, pool y DRep para reglas de gobernanza, criterios de
 DRep para reglas de certificados DRep y ningún criterio de Cardano para reglas
 de rollback.
+
+#### Configuración de reglas de mercado
+
+Las reglas de mercado utilizan `market` en lugar de criterios de Cardano:
+
+```json
+{
+  "id": "night-spread",
+  "name": "Night spread",
+  "event_type": "price.spread_crossed",
+  "market": {
+    "pair": "NIGHT/ADA",
+    "direction": "above",
+    "threshold": "0.5",
+    "input_ada": 1000
+  },
+  "destination": "alerts"
+}
+```
+
+Las reglas `price.threshold_crossed` admiten `ADA/USD`, `NIGHT/ADA`,
+`USDCx/ADA` y `STRIKE/ADA`. Pueden cruzar el umbral en dirección `above` o
+`below`, con un umbral positivo de hasta seis decimales. Las reglas
+`price.spread_crossed` admiten `NIGHT/ADA`, `USDCx/ADA` y `STRIKE/ADA`, solo
+usan la dirección `above` y requieren `input_ada` igual a `100`, `1000` o
+`5000`; el umbral no puede superar el `100%` y admite hasta seis decimales.
+Una regla de mercado requiere un feed Shai configurado y no puede combinar
+criterios `addresses`, `policies`, `asset_fingerprints`, `pool_ids` ni
+`drep_ids`.
+
+`name` es opcional, se muestra en las alertas y sustituye al ID de la regla.
+Cuando falta, la alerta utiliza el ID. Una notificación muestra como máximo
+cinco nombres coincidentes y añade el texto `+N more` cuando existen más.
+
+Configure el feed con `--shai-origin` o `ADDER_SHAI_ORIGIN`. El valor debe ser
+un origin remoto `https` o `http` de una dirección de loopback literal para
+pruebas; no puede incluir una ruta, parámetros, fragmento ni credenciales.
+
+#### Resolver de inputs de ChainSync
+
+Para resolver los inputs de transacciones, establezca
+`--input-chainsync-blockfrost-url` o
+`plugins.input.chainsync.blockfrost-url`. La URL base debe terminar en
+`/api/v0`, no puede incluir credenciales, parámetros ni fragmento, y debe usar
+HTTPS salvo cuando el host sea una dirección de loopback literal con HTTP.
+`blockfrost-url` y `kupo-url` son mutuamente excluyentes. Cuando `KUPO_URL`
+está definido globalmente, establezca `kupo-url` como una cadena vacía en la
+configuración de ChainSync para anularlo antes de usar Blockfrost.
+
+Adder realiza una búsqueda síncrona por transacción que contiene inputs de
+gasto, con un plazo de tres segundos y una respuesta máxima de `4 MiB`. Si la
+respuesta no contiene el conjunto completo de inputs de gasto, Adder deja la
+dirección sin clasificar; por ello pueden quedar ocultas las coincidencias que
+solo aparecen en inputs gastados.
+
+#### Alertas de transacciones
+
+Las alertas administradas para Slack, Discord y Telegram incluyen los nombres
+de los filtros coincidentes y, cuando Adder puede resolver los inputs, la
+dirección, el movimiento y el cambio. La comparación reconoce las stake
+addresses y solo clasifica un movimiento cuando los inputs de gasto están
+completos. Cada destino recibe una sola notificación por evento coincidente.
+La notificación muestra como máximo cinco nombres y utiliza `+N more` para el
+resto. El formato de evento `adder` conserva sin cambios el JSON del evento.
 
 Este cliente envía los bloques y rollbacks a todos los destinos, y las
 transacciones al destino `local`:
