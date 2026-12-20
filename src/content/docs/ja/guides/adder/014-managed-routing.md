@@ -33,6 +33,8 @@ APIは、まずmainnetのみのモードで更新します。既存のワーカ�
 
 登録レスポンスとすべての設定レスポンスでは、期待する`network`の値を文字列として返す必要があります。確認がない場合、形式が正しくない場合、または期待値と一致しない場合、Adderはワーカーを停止します。設定を修正した後、supervisorを再起動し、ワーカーを再登録します。本文なしの登録は、`network`と`network_magic`の両方を省略した場合に限り利用できます。
 
+登録レスポンスに`X-Adder-Local-Matches: 1`が含まれる場合、Adderはアカウントとルールごとの最新の一致を`POST /worker/v1/{id}/matches`へ送信します。このbest-effort報告は2秒ごとに送信し、保留キーを最大256件保持します。イベントの要約が64 KiBを超える場合は要約を切り詰めます。キューまたはメモリ上限によって報告を破棄した場合は`local_dropped`を増やします。assignmentを削除または置換すると、そのassignmentの保留中の報告を破棄し、実行中の報告をキャンセルします。Webhookとheartbeatはこの報告処理によってブロックされません。フォールバックの`local-log`ファイルも保持するには、`--managed-log-dir`を明示的に設定します。
+
 ## オペレーターフラグと前提条件
 
 managed modeで使用するフラグは次のとおりです。
@@ -269,6 +271,7 @@ statusとプロセス合計では、次のカウンターを区別します。
 | カウンター | 意味 |
 | --- | --- |
 | `input_dropped` | 顧客レーンが受付時に拒否したイベント数。 |
+| `local_dropped` | Cloudへのlocal match報告がキューまたはメモリ上限で破棄された数。 |
 | `matched` | ルールごとの一致数。 |
 | `destination_dropped` | 宛先キューが拒否した項目数。 |
 | `submitted_to_plugin` | managedプラグインのチャネルが受け付けた項目数。 |
@@ -303,8 +306,8 @@ managed modeは`log`と`webhook`だけを宛先として受け付けます。
 | アダプター | managedでの扱い |
 | --- | --- |
 | `log` | 所有する顧客IDで始まり、その直後にピリオドを置いたベース名を持つ、信頼できるローカルJSON追記ファイルで有効です。 |
-| `webhook` | `adder`または`discord`形式の1つの宛先、インスタンスが所有する認証情報、限定されたトランスポート、authorityクォータ、上限付き再試行で有効です。 |
-| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | botまたはサーバーのライフサイクル、複数宛先への送信、プロバイダーアカウントのクォータに専用アダプターが必要なため、managed modeでは拒否します。 |
+| `webhook` | `adder`、`discord`、`slack`、`telegram`形式のいずれか1つの宛先、インスタンスが所有する認証情報、限定されたトランスポート、authorityクォータ、上限付き再試行で有効です。 |
+| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | botまたはサーバーのライフサイクル、複数宛先への送信、プロバイダーアカウントのクォータに専用アダプターが必要なため、単独のアダプターはmanaged宛先として拒否します。 |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | SDKまたはブローカーのバッファー、再試行、エンドポイント検出、認証情報、クォータ境界に専用アダプターが必要なため、managed modeでは拒否します。 |
 | `notify`, `notify-json` | デスクトップとファイルへの副作用を顧客ごとに分離できないため、managed modeでは拒否します。 |
 
