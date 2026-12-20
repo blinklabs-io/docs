@@ -46,7 +46,9 @@ environment values. Passing an empty input-specific flag, such as
 > credentials, a query, or a fragment. Remote URLs require HTTPS; HTTP is valid
 > only for a literal loopback address.
 
-> `blockfrost-url` and `kupo-url` are mutually exclusive. If global `KUPO_URL` would otherwise select Kupo, set the ChainSync `kupo-url` to an explicit empty string to select Blockfrost.
+> `blockfrost-url` and `kupo-url` are mutually exclusive. To select
+> Blockfrost when global `KUPO_URL` would otherwise select Kupo, set the
+> ChainSync `kupo-url` to an explicit empty string.
 
 <br />
 
