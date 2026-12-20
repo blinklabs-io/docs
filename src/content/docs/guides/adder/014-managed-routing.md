@@ -506,7 +506,7 @@ Managed mode restricts destinations to `log` and `webhook`:
 | --- | --- |
 | `log` | Enabled for trusted local JSON append files whose basename starts with the owning customer ID followed by a period. |
 | `webhook` | Enabled for one target using `adder`, `discord`, `slack`, or `telegram` format, instance-owned credentials, confined transport, authority quota, and bounded retries. |
-| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | Standalone adapters remain rejected because bot or server lifecycle, multi-target sending, or provider account quotas require a dedicated adapter. |
+| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | Managed mode still rejects standalone adapters because bot or server lifecycle, multi-target sending, or provider account quotas require a dedicated adapter. |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | Managed mode rejects these adapters because SDK or broker buffers, retries, endpoint discovery, credentials, and quota boundaries require a dedicated adapter. |
 | `notify`, `notify-json` | Managed mode rejects these adapters because desktop and file side effects are not customer-isolated. |
 
