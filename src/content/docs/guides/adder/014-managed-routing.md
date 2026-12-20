@@ -161,6 +161,8 @@ destination. The supported canonical event types are:
 - `input.drep-registration`
 - `input.drep-update`
 - `input.drep-retirement`
+- `price.threshold_crossed`
+- `price.spread_crossed`
 
 Optional `criteria` can contain arrays named `addresses`, `policies`,
 `asset_fingerprints`, `pool_ids`, and `drep_ids`. Address, policy, and asset
@@ -169,6 +171,41 @@ appear. The matcher accepts pool criteria for block rules, all criteria for
 transaction rules, address, pool, and DRep criteria for governance rules,
 DRep criteria for DRep certificate rules, and no Cardano criteria for
 rollback rules.
+
+Add the optional `name` property to give a rule a label in notification text.
+Adder falls back to the rule ID when `name` is empty. Notifications display at
+most five matching names and append `+N more` when additional rules match.
+Market rules use only the `market` object and require a configured Shai feed;
+do not combine market criteria with Cardano criteria. Supported pairs are
+`ADA/USD`, `NIGHT/ADA`, `USDCx/ADA`, and `STRIKE/ADA`. Price threshold rules
+accept `above` or `below`; spread rules accept only `above`. Use a positive
+threshold with at most six decimal places. Spread rules accept `input_ada` of
+`100`, `1000`, or `5000`, and limit the threshold to `100%`.
+
+This example defines one price threshold and one spread threshold:
+
+```json
+{
+  "id": "u1",
+  "revision": 2,
+  "destinations": [{"id": "alerts", "plugin": "webhook", "options": {"format": "slack"}}],
+  "filters": [
+    {
+      "id": "ada-price",
+      "name": "ADA price",
+      "event_type": "price.threshold_crossed",
+      "market": {"pair": "ADA/USD", "direction": "above", "threshold": "0.45"},
+      "destination": "alerts"
+    },
+    {
+      "id": "night-spread",
+      "event_type": "price.spread_crossed",
+      "market": {"pair": "NIGHT/ADA", "direction": "above", "threshold": "0.5", "input_ada": 1000},
+      "destination": "alerts"
+    }
+  ]
+}
+```
 
 This customer sends blocks and rollbacks to every destination and
 transactions to the `local` destination:
