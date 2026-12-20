@@ -240,7 +240,7 @@ El agente de usuario HTTP saliente compartido no tiene clave YAML ni opción CLI
 | Backend de artefactos Mithril | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2`; un valor vacío también selecciona `v2`. Dingo rechaza `v1` y sus rutas CLI. El backend v2 utiliza artefactos incrementales de bases de datos Cardano y requiere estado auxiliar del ledger y resúmenes de inmutables verificados durante el arranque. La estructura v2 es la referencia autoritativa. |
 | Resumen fijado de Mithril | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | Vacío de forma predeterminada. Si se configura para un arranque nuevo, debe identificar un artefacto v2 de base de datos Cardano. Dingo rechaza las fijaciones y resúmenes de instantáneas v1. |
 
-Las importaciones de estados del ledger admiten Conway y las eras posteriores. Dingo rechaza los estados de Shelley a Babbage antes de persistirlos y devuelve el error `ErrPreConwaySnapshotUnsupported`.
+Las importaciones de estados del ledger admiten Conway y las eras posteriores, además de instantáneas de Babbage que no tengan una actualización de parámetros de protocolo pendiente ni recompensas instantáneas o delegaciones de génesis pendientes, cuyo contenido pre-Conway sea legible y cuyos delegados de génesis registrados coincidan con el génesis de Shelley cuando esté disponible la configuración del nodo. Los estados pre-Conway que no cumplan estas condiciones se rechazan antes de cualquier escritura parcial y devuelven `ErrPreConwaySnapshotUnsupported`. Para el procedimiento de reproducción de un estado rechazado durante un arranque nuevo de Mithril, consulta la guía de arranque y mantenimiento de datos.
 
 ### Firmante Mithril
 
