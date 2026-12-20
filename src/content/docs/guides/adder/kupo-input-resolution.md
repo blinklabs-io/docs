@@ -73,13 +73,13 @@ plugins:
       blockfrost-url: https://blockfrost.example/api/v0
 ```
 
-Set the base URL to a path ending in `/api/v0`. The URL must not include
-credentials, a query, or a fragment. Use HTTPS, except when a test uses HTTP
-with a literal loopback address.
+The base URL must end in `/api/v0`. It cannot include credentials, a query, or
+a fragment. Use HTTPS for remote providers; HTTP is allowed only for a literal
+loopback address in tests.
 
-ChainSync cannot use `blockfrost-url` and `kupo-url` together. When the global
-`KUPO_URL` value selects Kupo, set the ChainSync `kupo-url` to an empty string
-to select Blockfrost instead:
+Do not configure `blockfrost-url` and `kupo-url` together. If the global
+`KUPO_URL` value selects Kupo, set the ChainSync `kupo-url` explicitly to `""`
+to override it and select Blockfrost instead:
 
 ```yaml
 plugins:
