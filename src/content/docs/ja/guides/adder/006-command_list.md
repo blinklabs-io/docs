@@ -22,6 +22,14 @@ description: "Adderコマンドの一覧です。"
 
 > 複数の方法で同じ設定を指定した場合、Adderは次の優先順位を使用します。CLIフラグ > 環境変数 > YAML設定ファイル > デフォルト値。
 
+### オプションの入力解決
+
+KupoまたはBlockfrost互換プロバイダーは、トランザクション入力が消費する出力を解決します。これにより、アドレス、アセット、ポリシーフィルターは新しい出力に加えてイベントの`resolvedInputs`も検査できます。
+
+ChainSyncとmempoolの入力は、共有設定のトップレベルYAML `kupo_url`または環境変数`KUPO_URL`を使用できます。各入力では、YAMLの`plugins.input.<name>.kupo-url`と入力固有フラグを指定できます。Blockfrost互換プロバイダーには`plugins.input.chainsync.blockfrost-url`または`--input-chainsync-blockfrost-url`を使用します。Blockfrost URLは`/api/v0`で終わり、認証情報、クエリ、フラグメントを含めることはできません。リモートURLにはHTTPSを使用し、HTTPはリテラルのループバックアドレスに限ります。`blockfrost-url`と`kupo-url`は同時に指定できません。
+
+選択したプロバイダーはAdderと同じCardanoネットワークを使用し、要求されたすべての出力を返す必要があります。ChainSyncは入力順序を維持し、ルックアップに失敗した場合やプロバイダーのデータが不完全な場合は`resolvedInputs`なしで取引を出力します。無効なphase-2トランザクションでは解決を実行しません。
+
 ***
 
 <a id="filter"></a>
@@ -373,7 +381,7 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
   --output-log-format string
 ```
 
-> 出力形式を指定します: テキスト (human-readable, default) または json (machine-parseable) (デフォルト "text")
+> 出力形式を指定します: テキスト (human-readable, default) または json (machine-parseable) (デフォルト "text")。Webhook形式には`adder`、`discord`、`slack`、`telegram`を指定できます（デフォルト "adder"）。
 <br />
 
 ```
