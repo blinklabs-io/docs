@@ -81,8 +81,13 @@ Before extraction, Dingo verifies the signed ancillary manifest and its permitte
 paths and digests. Immutable archives do not provide unauthenticated ledger trees;
 Dingo restores ledger state only from the signed ancillary archive.
 
-During a fresh `dingo mithril sync`, if ancillary ledger-state import returns
-`ErrPreConwaySnapshotUnsupported`, Dingo replays the snapshot's verified
+During a fresh `dingo mithril sync`, Dingo attempts to import ancillary ledger
+state. Dingo accepts a Babbage state when it has no pending protocol-parameter
+update, no pending instantaneous-reward or genesis-delegation effects, and
+readable pre-Conway contents. When node configuration is available, the
+recorded genesis delegates must also match the configured Shelley genesis.
+When a state fails these checks, ancillary import returns
+`ErrPreConwaySnapshotUnsupported`, and Dingo replays the snapshot's verified
 immutable files from genesis. Dingo verifies that the replayed database tip
 matches the certified ImmutableDB tip by slot and block hash. If replay fails
 or either tip value differs, synchronization remains resumable for a later
@@ -147,12 +152,13 @@ Before persisting imported ledger state, Dingo validates consensus inputs such
 as tip hash and nonce widths, certificate and stake snapshots, pool distribution
 and governance state, protocol parameters, and fee-pot relationships. Dingo
 stops a failed preflight before the UTxO phase.
-Dingo refuses current-era snapshots from Shelley through Babbage during parsing
-with `ErrPreConwaySnapshotUnsupported`, before it writes partial ledger or UTxO
-state. This refusal applies to `dingo load` and other ordinary ledger-state
-imports, which support Conway and later snapshots only. A fresh Mithril
-bootstrap can use the replay fallback described above after this refusal. Dingo
-continues to refuse Byron snapshots.
+Dingo supports Conway and later snapshots, as well as clean Babbage snapshots
+that pass the checks described above. Dingo refuses ineligible pre-Conway
+snapshots during parsing with `ErrPreConwaySnapshotUnsupported`, before it
+writes partial ledger or UTxO state. This rule applies to `dingo load` and other
+ordinary ledger-state imports. A fresh Mithril bootstrap can use the replay
+fallback described above after this refusal. Dingo continues to refuse Byron
+snapshots.
 
 ## Snapshot, restore, and truncate
 
