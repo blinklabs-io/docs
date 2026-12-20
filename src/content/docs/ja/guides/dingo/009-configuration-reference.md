@@ -1,5 +1,4 @@
 ---
-title: Dingo v0.99.0 設定リファレンス
 title: Dingo v0.100.0 設定リファレンス
 description: Dingo v0.100.0 に対応する完全な設定リファレンスとサンプル。
 ---
