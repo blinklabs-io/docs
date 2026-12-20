@@ -34,6 +34,16 @@ YAML `kupo_url`. An explicit input-specific flag overrides all YAML and
 environment values. Passing an empty input-specific flag, such as
 `--input-mempool-kupo-url=`, disables Kupo for that input.
 
+```
+  --input-chainsync-blockfrost-url string
+```
+
+> optional Blockfrost-compatible API base URL for resolving transaction inputs
+
+> Configure this input-specific option with YAML `plugins.input.chainsync.blockfrost-url`; there is no top-level `--blockfrost-url` flag. The URL must end in `/api/v0` and cannot include credentials, a query, or a fragment. Remote URLs require HTTPS; HTTP is valid only for a literal loopback address.
+
+> `blockfrost-url` and `kupo-url` are mutually exclusive. If global `KUPO_URL` would otherwise select Kupo, set the ChainSync `kupo-url` to an explicit empty string to select Blockfrost.
+
 The selected provider must use the same Cardano network as Adder and return
 every output that Adder may need to resolve. ChainSync preserves input order, emits a
 transaction without `resolvedInputs` when lookup fails or provider data is
