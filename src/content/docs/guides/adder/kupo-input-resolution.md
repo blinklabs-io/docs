@@ -54,6 +54,40 @@ export KUPO_URL=http://127.0.0.1:1442
 The complete option and precedence rules are in the
 [command reference](/guides/adder/006-command_list/#optional-input-resolution).
 
+## Configure a Blockfrost-compatible provider
+
+ChainSync can use a Blockfrost-compatible API instead of Kupo. Configure the
+provider with the CLI option:
+
+```sh
+adder \
+  --input-chainsync-blockfrost-url https://blockfrost.example/api/v0
+```
+
+Or set the ChainSync plugin option in `adder.yaml`:
+
+```yaml
+plugins:
+  input:
+    chainsync:
+      blockfrost-url: https://blockfrost.example/api/v0
+```
+
+The base URL must end in `/api/v0`. Do not include credentials, a query, or a
+fragment. Use HTTPS, except for HTTP with a literal loopback address in tests.
+
+ChainSync accepts either `blockfrost-url` or `kupo-url`, not both. When the
+global `KUPO_URL` value selects Kupo, set the ChainSync `kupo-url` to an empty
+string to select Blockfrost instead:
+
+```yaml
+plugins:
+  input:
+    chainsync:
+      blockfrost-url: https://blockfrost.example/api/v0
+      kupo-url: ""
+```
+
 ## Match a sender address
 
 Set `SENDER_ADDRESS` to a payment or stake address whose UTxO is spent by a
