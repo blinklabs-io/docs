@@ -175,7 +175,7 @@ rollback rules.
 Add the optional `name` property to give a rule a label in notification text.
 Adder falls back to the rule ID when `name` is empty. Notifications display at
 most five matching names and append `+N more` when additional rules match.
-Market rules use only the `market` object and require a configured Shai feed;
+Market rules use only the `market` object and require a Shai feed configuration;
 do not combine market criteria with Cardano criteria. Supported pairs are
 `ADA/USD`, `NIGHT/ADA`, `USDCx/ADA`, and `STRIKE/ADA`. Price threshold rules
 accept `above` or `below`; spread rules accept only `above`. Use a positive
