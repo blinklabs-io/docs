@@ -264,10 +264,14 @@ original and rewind errors, and the database requires recovery before another
 load. See the bootstrap and data maintenance guide for the remote source,
 chunk, and integrity requirements.
 
-Dingo supports ledger-state imports only for Conway and later current eras.
-Shelley through Babbage snapshots fail during parsing with
-`ErrPreConwaySnapshotUnsupported`, before Dingo writes ledger state. See the
-bootstrap and data maintenance guide for the supported import workflow.
+Dingo supports ledger-state imports for Conway and later current eras, and for
+eligible clean Babbage snapshots. A Babbage snapshot must have no pending
+protocol-parameter update, instantaneous-reward or genesis-delegation effects,
+readable pre-Conway contents, and, when node configuration is available,
+genesis delegates that match the Shelley genesis. Dingo rejects ineligible
+pre-Conway snapshots with `ErrPreConwaySnapshotUnsupported` before Dingo writes
+ledger state. See the bootstrap and data maintenance guide for the fresh
+Mithril replay path.
 
 ### Historical validation and ledger-state imports
 
