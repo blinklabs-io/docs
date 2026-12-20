@@ -1,5 +1,5 @@
 ---
-title: 'Referencia de configuración de Dingo v0.100.0'
+title: "Referencia de configuración de Dingo v0.100.0"
 description: Referencia y ejemplo completo de configuración de Dingo v0.100.0.
 ---
 
