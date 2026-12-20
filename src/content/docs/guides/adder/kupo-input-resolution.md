@@ -1,11 +1,11 @@
 ---
-title: Resolve transaction senders with Kupo
-description: Configure optional Kupo input resolution so Adder filters can match the outputs a transaction spends.
+title: Resolve transaction inputs with Kupo or Blockfrost
+description: Configure optional Kupo or Blockfrost-compatible input resolution so Adder filters can match the outputs a transaction spends.
 ---
 
 Transaction inputs contain output references, not the address, assets, or policy
-of the output being spent. Adder can query Kupo for those outputs and attach
-them to each transaction event as `resolvedInputs`.
+of the output being spent. Adder can query Kupo or a Blockfrost-compatible API
+for those outputs and attach them to each transaction event as `resolvedInputs`.
 
 The Cardano address, asset, and policy filters inspect both collections:
 
@@ -14,7 +14,7 @@ The Cardano address, asset, and policy filters inspect both collections:
 | `outputs` | New outputs created by the transaction | Receiver or change address |
 | `resolvedInputs` | Previous outputs consumed by the transaction | Sender or spent assets |
 
-Kupo is optional. Without it, ChainSync still emits transaction events, but an
+Input resolution is optional. Without a provider, ChainSync still emits transaction events, but an
 address that appears only on a spent output cannot match. The mempool input can
 resolve outputs created by another transaction in the same poll; it uses Kupo
 for older on-chain outputs.
