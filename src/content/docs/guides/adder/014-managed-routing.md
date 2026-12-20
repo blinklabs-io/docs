@@ -61,6 +61,16 @@ restart the supervisor and enroll the worker again after correcting the
 configuration. Registrations without a request body remain available only when
 both network fields are omitted.
 
+When the registration response contains `X-Adder-Local-Matches: 1`, Adder
+posts the newest match for each account and rule to
+`/worker/v1/{id}/matches` every two seconds. Adder retains up to `256` pending
+keys. For an event larger than `64 KiB`, it sends a summary containing its
+timestamp, type, truncation marker, and original size instead of the full
+event. Capacity or memory limits can prevent retention; Adder increments
+`local_dropped` for each such match. Removing or replacing an assignment
+retires its pending reports and cancels an active report. Local reporting does
+not block webhooks or heartbeats.
+
 ## Operator flags and prerequisites
 
 The managed flags are:
@@ -74,12 +84,18 @@ The managed flags are:
 | `--managed-address` | `127.0.0.1:8081` | Sets the private managed API listener address. Adder accepts only a literal loopback address. |
 | `--managed-allow-hosts` | Empty | Lists operator-approved webhook hostnames. |
 | `--managed-allow-local-targets` | `false` | Allows loopback webhook receivers for local tests. |
+| `--shai-origin` | `ADDER_SHAI_ORIGIN` | Selects the Shai origin for managed market alerts. |
 
 The managed API listener accepts only a literal loopback address. Provide
 remote operator access through a separately administered secure tunnel. The
 `--managed-allow-local-targets` flag is an explicit exception for loopback
 webhook receivers used in local tests. Other webhook targets require HTTPS,
 an approved hostname, and a public destination address.
+
+Set `--shai-origin` or `ADDER_SHAI_ORIGIN` to an origin, not a path. Use HTTPS
+for remote hosts or literal loopback HTTP for tests. Adder uses this feed for
+market alerts independently of the worker's ChainSync network; see
+[Market alerts](#market-alerts) for the required configuration.
 
 Store the token in a restricted regular file. Keep one line with at least 32
 characters in the file and keep the token out of URLs. On Unix, credential and
@@ -145,6 +161,8 @@ destination. The supported canonical event types are:
 - `input.drep-registration`
 - `input.drep-update`
 - `input.drep-retirement`
+- `price.threshold_crossed`
+- `price.spread_crossed`
 
 Optional `criteria` can contain arrays named `addresses`, `policies`,
 `asset_fingerprints`, `pool_ids`, and `drep_ids`. Address, policy, and asset
@@ -153,6 +171,41 @@ appear. The matcher accepts pool criteria for block rules, all criteria for
 transaction rules, address, pool, and DRep criteria for governance rules,
 DRep criteria for DRep certificate rules, and no Cardano criteria for
 rollback rules.
+
+Add the optional `name` property to give a rule a label in notification text.
+Adder falls back to the rule ID when `name` is empty. Notifications display at
+most five matching names and append `+N more` when additional rules match.
+Market rules use only the `market` object and require a Shai feed configuration;
+do not combine market criteria with Cardano criteria. Supported pairs are
+`ADA/USD`, `NIGHT/ADA`, `USDCx/ADA`, and `STRIKE/ADA`. Price threshold rules
+accept `above` or `below`; spread rules accept only `above`. Use a positive
+threshold with at most six decimal places. Spread rules accept `input_ada` of
+`100`, `1000`, or `5000`, and limit the threshold to `100%`.
+
+This example defines one price threshold and one spread threshold:
+
+```json
+{
+  "id": "u1",
+  "revision": 2,
+  "destinations": [{"id": "alerts", "plugin": "webhook", "options": {"format": "slack"}}],
+  "filters": [
+    {
+      "id": "ada-price",
+      "name": "ADA price",
+      "event_type": "price.threshold_crossed",
+      "market": {"pair": "ADA/USD", "direction": "above", "threshold": "0.45"},
+      "destination": "alerts"
+    },
+    {
+      "id": "night-spread",
+      "event_type": "price.spread_crossed",
+      "market": {"pair": "NIGHT/ADA", "direction": "above", "threshold": "0.5", "input_ada": 1000},
+      "destination": "alerts"
+    }
+  ]
+}
+```
 
 This customer sends blocks and rollbacks to every destination and
 transactions to the `local` destination:
@@ -241,8 +294,52 @@ Adder validates webhook targets, credential bindings, formats, approved
 hosts, local target exceptions, redirects, and provider quota groups. It
 rejects redirects, environment proxies, private or reserved destination
 addresses, DNS changes into denied addresses, `state-path`, TLS verification
-bypass, and undeclared options. `format=discord` requires an interval of at
-least two seconds.
+bypass, and undeclared options. The `format` option accepts `adder`, `discord`,
+`slack`, or `telegram`. `format=discord` requires an interval of at least two
+seconds, and managed Slack destinations require at least `1000` ms between
+requests.
+
+Managed Telegram destinations require a credential URL in this exact form:
+`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`. The URL
+must contain exactly one `chat_id` and use HTTPS with `api.telegram.org`; use
+literal loopback HTTP only for tests. Telegram destinations reject TLS
+verification bypass and basic authentication username or password options.
+Adder spaces managed Telegram requests at least three seconds apart per host,
+honors the provider's `retry_after` value, and accepts a successful response
+only when its JSON body contains `"ok": true`.
+
+## ChainSync input resolution and transaction alerts
+
+Configure `--input-chainsync-blockfrost-url` or
+`plugins.input.chainsync.blockfrost-url` to resolve spending inputs through a
+Blockfrost-compatible API. Set the base URL to a path ending in `/api/v0`.
+Use HTTPS except for literal loopback HTTP in tests. Do not include credentials,
+a query, or a fragment in the URL.
+
+The Blockfrost resolver cannot run with `kupo-url`. When `KUPO_URL` supplies a
+global Kupo endpoint, set the ChainSync `kupo-url` value explicitly to `""` to
+select Blockfrost instead. Adder performs one synchronous lookup per
+transaction with spending inputs, using a three second timeout and a `4 MiB`
+response limit. If input resolution is incomplete, alerts report direction as
+unknown and can hide spend-only matches.
+
+Slack, Discord, and Telegram transaction notifications include matching filter
+names and direction or change information when spending inputs are available.
+Address matching also considers stake addresses. Adder sends one notification
+per destination. Notifications show at most five filter names followed by
+`+N more`; the raw `adder` event JSON remains unchanged.
+
+## Market alerts
+
+Market alerts require `--shai-origin` or `ADDER_SHAI_ORIGIN` and use Shai data
+independently of the worker's ChainSync network. Preview and Preprod workers
+can use the same mainnet-derived market feed. A worker without a configured
+Shai feed rejects market assignments.
+
+`price.threshold_crossed` reports a supported pair crossing its configured
+threshold. `price.spread_crossed` reports a supported asset pair whose modeled
+spread crosses its threshold for the configured trade size. Spread estimates
+include pool fees and a fixed `5.28 ADA` execution and network cost.
 
 ## Authenticated configuration API
 
@@ -353,6 +450,7 @@ Status and process totals distinguish these counters:
 | `unknown_outcomes` | Submissions whose external result remains uncertain. |
 | `canceled` | Counts work that revocation or shutdown cancels. |
 | `diagnostic_dropped` | Counts metadata diagnostics that overflow the diagnostic queue. |
+| `local_dropped` | Counts local match reports that capacity or the memory budget prevents Adder from retaining. |
 
 Customer counters cover admission and matching. Destination counters cover
 submissions and outcomes. Process totals retain counts from removed
@@ -408,8 +506,8 @@ Managed mode restricts destinations to `log` and `webhook`:
 | Adapter | Managed disposition |
 | --- | --- |
 | `log` | Enabled for trusted local JSON append files whose basename starts with the owning customer ID followed by a period. |
-| `webhook` | Enabled for one target using `adder` or `discord` format, instance-owned credentials, confined transport, authority quota, and bounded retries. |
-| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | Managed mode rejects these adapters because bot or server lifecycle, multi-target sending, or provider account quotas require a dedicated adapter. |
+| `webhook` | Enabled for one target using `adder`, `discord`, `slack`, or `telegram` format, instance-owned credentials, confined transport, authority quota, and bounded retries. |
+| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | Managed mode still rejects standalone adapters because bot or server lifecycle, multi-target sending, or provider account quotas require a dedicated adapter. |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | Managed mode rejects these adapters because SDK or broker buffers, retries, endpoint discovery, credentials, and quota boundaries require a dedicated adapter. |
 | `notify`, `notify-json` | Managed mode rejects these adapters because desktop and file side effects are not customer-isolated. |
 

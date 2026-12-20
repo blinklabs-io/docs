@@ -275,6 +275,17 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
 > kupo-urlアドレス
 <br />
 
+```
+  --input-chainsync-blockfrost-url string
+```
+
+> トランザクション入力を解決するBlockfrost互換APIのベースURLを指定します。URLは`/api/v0`で終わる必要があります。認証情報、クエリ、フラグメントは指定できません。HTTPS、またはリテラルのループバックアドレスを使用するHTTPに限ります。
+>
+> `--input-chainsync-kupo-url`とは同時に指定できません。`KUPO_URL`を設定している場合にKupoを無効にするには、ChainSyncの`kupo-url`を明示的に空文字列に設定します。
+>
+> YAMLではトップレベルの`--blockfrost-url`を使用せず、ChainSync入力の`plugins.input.chainsync.blockfrost-url`を指定します。managed routingで方向やchangeを利用する場合の設定は、[Managedカスタマールーティングと設定リファレンス](/ja/guides/adder/014-managed-routing/)を参照してください。
+<br />
+
 
 <a id="input-mempool"></a>
 
@@ -1011,6 +1022,15 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
 ```
 
 > [管理ルーティングの詳細](/ja/guides/adder/014-managed-routing/)。この設定ディレクトリを指定すると管理ルーティングが有効になります（デフォルトは空）。設定ディレクトリには有効なマニフェストが必要です。
+<br />
+
+```
+  --shai-origin string
+```
+
+> 信頼するShai originを指定します（デフォルトは環境変数`ADDER_SHAI_ORIGIN`）。リモートoriginにはHTTPS、テスト用にはリテラルのループバックアドレスのHTTPを指定します。認証情報、クエリ、フラグメント、`/`以外のパスは指定できません。
+>
+> マーケットルールの詳細は、[Managedカスタマールーティングと設定リファレンス](/ja/guides/adder/014-managed-routing/)を参照してください。
 <br />
 
 ```

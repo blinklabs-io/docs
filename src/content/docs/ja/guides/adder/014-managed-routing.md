@@ -33,6 +33,8 @@ APIは、まずmainnetのみのモードで更新します。既存のワーカ�
 
 登録レスポンスとすべての設定レスポンスでは、期待する`network`の値を文字列として返す必要があります。確認がない場合、形式が正しくない場合、または期待値と一致しない場合、Adderはワーカーを停止します。設定を修正した後、supervisorを再起動し、ワーカーを再登録します。本文なしの登録は、`network`と`network_magic`の両方を省略した場合に限り利用できます。
 
+登録レスポンスが`X-Adder-Local-Matches: 1`を返す場合、Adderはアカウントとルールごとの最新の一致を`POST /worker/v1/{id}/matches`へ送信します。この報告は2秒ごとに送信し、保留キーを最大256件保持します。イベントの要約が64 KiBを超える場合、Adderは要約を切り詰めます。キューまたはメモリ上限によって報告を破棄した場合、Adderは`local_dropped`を増やします。割り当てを削除または置き換えると、Adderはその割り当ての保留中の報告を破棄し、実行中の報告をキャンセルします。Adderはこの報告処理とは独立してWebhook配信と`heartbeat`を実行します。フォールバックの`local-log`ファイルも保持するには、`--managed-log-dir`を明示的に設定します。
+
 ## オペレーターフラグと前提条件
 
 managed modeで使用するフラグは次のとおりです。
@@ -46,6 +48,7 @@ managed modeで使用するフラグは次のとおりです。
 | `--managed-address` | `127.0.0.1:8081` | 非公開managed APIリスナーのアドレスを指定します。Adderはリテラルのループバックアドレスだけを受け付けます。 |
 | `--managed-allow-hosts` | Empty | オペレーターが承認したWebhookホスト名を列挙します。 |
 | `--managed-allow-local-targets` | `false` | ローカルテスト用のループバックWebhook受信先を許可します。 |
+| `--shai-origin` | `ADDER_SHAI_ORIGIN` | 市場アラートに使用するShaiのoriginを指定します。 |
 
 managed APIリスナーはリテラルのループバックアドレスだけを受け付けます。リモートのオペレーターアクセスには、別途管理する安全なトンネルを使用します。`--managed-allow-local-targets`フラグは、ローカルテストで使うループバックWebhook受信先に対する明示的な例外です。他のWebhook宛先にはHTTPS、承認済みホスト名、公開宛先アドレスが必要です。
 
@@ -95,6 +98,45 @@ manifestファイルには有効なJSON値を1つだけ含めます。未知の�
 - `input.drep-retirement`
 
 任意の`criteria`には、`addresses`、`policies`、`asset_fingerprints`、`pool_ids`、`drep_ids`という名前の配列を指定できます。アドレス、ポリシー、アセットの条件はANDで組み合わせます。プールとDRepのIDが両方ある場合、それらの条件はORで組み合わせます。matcherは、ブロックルールではプール条件、トランザクションルールではすべての条件、ガバナンスルールではアドレス、プール、DRep条件、DRep証明書ルールではDRep条件を受け付けます。ロールバックルールではCardano条件を指定できません。
+
+市場ルールには、次の2つのイベントタイプを使用できます。
+
+- `price.threshold_crossed`: 価格がしきい値を上回った、または下回ったときに通知します。
+- `price.spread_crossed`: 推定スプレッドがしきい値を上回ったときに通知します。
+
+ルールの任意の`name`は通知ラベルに使用されます。`name`を省略するとルールIDを使用します。1つの通知に表示する名前は5件までで、超過分は`+N more`としてまとめます。次の例では、価格とスプレッドの条件を指定しています。
+
+```json
+{
+  "id": "ada-price",
+  "name": "ADA価格上昇",
+  "event_type": "price.threshold_crossed",
+  "market": {
+    "pair": "ADA/USD",
+    "direction": "above",
+    "threshold": "0.45"
+  },
+  "destination": "alerts"
+}
+```
+
+```json
+{
+  "id": "night-spread",
+  "event_type": "price.spread_crossed",
+  "market": {
+    "pair": "NIGHT/ADA",
+    "direction": "above",
+    "threshold": "0.5",
+    "input_ada": 1000
+  },
+  "destination": "alerts"
+}
+```
+
+価格ルールで使用できるペアは`ADA/USD`、`NIGHT/ADA`、`USDCx/ADA`、`STRIKE/ADA`です。スプレッドルールでは`NIGHT/ADA`、`USDCx/ADA`、`STRIKE/ADA`を使用し、`input_ada`には`100`、`1000`、`5000`のいずれかを指定します。価格ルールの方向には`above`または`below`を指定できますが、スプレッドルールでは`above`だけを指定できます。しきい値は正の数値で、小数点以下6桁までです。スプレッドの上限は100%です。市場ルールにはShaiフィードが必要で、Cardanoの`criteria`とは併用できません。
+
+市場ルールを扱うワーカーでは、`--shai-origin`または`ADDER_SHAI_ORIGIN`を設定します。リモートのoriginにはHTTPSを使用し、テスト用のHTTPはリテラルのループバックアドレスに限定します。originには認証情報、パス、クエリ、フラグメントを含めません。Shaiの市場フィードはmainnetの価格とプールを基にし、ワーカーのChainSyncネットワークとは独立しています。そのため、別のChainSyncネットワークをmainnet専用にする起動制限はありません。Shaiフィードが設定されていないワーカーは市場ルールを受け付けません。
 
 この顧客はすべての宛先へブロックとロールバックを送信し、`local`宛先へトランザクションを送信します。
 
@@ -168,7 +210,17 @@ Webhook宛先では、URLと任意の基本認証値に対して、バージョ�
 
 認証情報参照はインスタンスが管理し、credentialsディレクトリ内に限定され、顧客間で共有できません。適用済み参照versionの内容は、顧客revisionが進んでも変更できません。認証情報をローテーションするには、新しいversionを公開します。オペレーターは、オペレータートークンファイルと同じ方法で認証情報ファイルを制限します。
 
-AdderはWebhookの宛先、認証情報の紐付け、形式、承認済みホスト、ローカル宛先の例外、リダイレクト、プロバイダーのクォータグループを検証します。リダイレクト、環境プロキシ、プライベートまたは予約済みの宛先アドレス、拒否対象アドレスへのDNS変更、`state-path`、TLS検証のバイパス、未宣言のオプションは拒否します。`format=discord`には少なくとも2秒のintervalが必要です。
+Webhookの`format`には`adder`、`discord`、`slack`、`telegram`を指定できます。AdderはWebhookの宛先、認証情報の紐付け、形式、承認済みホスト、ローカル宛先の例外、リダイレクト、プロバイダーのクォータグループを検証します。リダイレクト、環境プロキシ、プライベートまたは予約済みの宛先アドレス、拒否対象アドレスへのDNS変更、`state-path`、TLS検証のバイパス、未宣言のオプションは拒否します。`format=discord`には少なくとも2秒のintervalが必要です。`format=slack`には`interval_ms`を1000以上に設定します。
+
+`format=telegram`では、認証情報にTelegram Bot APIの`sendMessage` URLを指定します。URLは`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`の形式で、`chat_id`を1つだけ含めます。テストではリテラルのループバックアドレスに対するHTTPも使用できます。TLS検証の無効化と基本認証はTelegramでは使用できません。Adderはmanaged modeでTelegramの送信間隔を3秒以上にし、`retry_after`を尊重します。成功レスポンスには`ok: true`が必要です。
+
+## ChainSyncリゾルバーと取引通知
+
+取引入力の方向と`change`情報を解決するには、`--input-chainsync-blockfrost-url`または`plugins.input.chainsync.blockfrost-url`にBlockfrost互換APIのベースURLを指定します。URLは`/api/v0`で終わる必要があり、HTTPSを使用します。テスト用のHTTPはリテラルのループバックアドレスに限り使用できます。URLには認証情報、クエリ、フラグメントを含めません。`blockfrost-url`と`kupo-url`は同時に指定できません。グローバルな`KUPO_URL`を設定している場合は、ChainSyncの`kupo-url`を空文字列にするとグローバル値を上書きできます。
+
+リゾルバーは入力を持つ各トランザクションについて同期ルックアップを1回実行し、3秒でタイムアウトし、応答を4 MiBまでに制限します。同期処理はネットワークの遅延を増やすため、負荷の高いネットワークでは有効化する前に遅延を測定します。必要な入力が不足している場合、取引の方向を判定できないことがあります。出力だけでは、支払いとchangeを区別できません。
+
+Slack、Discord、Telegramの取引通知には、該当するフィルター名と取引の方向および`change`情報を含めます。フィルター名を指定しない場合はルールIDを表示します。`stake`アドレスも判定対象に含め、1つの宛先には一致したイベントごとに1通知だけ送信します。表示するフィルター名は5件までで、残りは`+N more`にまとめます。`adder`形式の元イベントJSONには、これらの通知メタデータを追加しません。
 
 ## 認証済み設定API
 
@@ -227,6 +279,7 @@ statusとプロセス合計では、次のカウンターを区別します。
 | カウンター | 意味 |
 | --- | --- |
 | `input_dropped` | 顧客レーンが受付時に拒否したイベント数。 |
+| `local_dropped` | Cloudへの`local match`報告がキューまたはメモリ上限で破棄された数。 |
 | `matched` | ルールごとの一致数。 |
 | `destination_dropped` | 宛先キューが拒否した項目数。 |
 | `submitted_to_plugin` | managedプラグインのチャネルが受け付けた項目数。 |
@@ -261,8 +314,8 @@ managed modeは`log`と`webhook`だけを宛先として受け付けます。
 | アダプター | managedでの扱い |
 | --- | --- |
 | `log` | 所有する顧客IDで始まり、その直後にピリオドを置いたベース名を持つ、信頼できるローカルJSON追記ファイルで有効です。 |
-| `webhook` | `adder`または`discord`形式の1つの宛先、インスタンスが所有する認証情報、限定されたトランスポート、authorityクォータ、上限付き再試行で有効です。 |
-| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | botまたはサーバーのライフサイクル、複数宛先への送信、プロバイダーアカウントのクォータに専用アダプターが必要なため、managed modeでは拒否します。 |
+| `webhook` | `adder`、`discord`、`slack`、`telegram`形式のいずれか1つの宛先、インスタンスが所有する認証情報、限定されたトランスポート、authorityクォータ、上限付き再試行で有効です。 |
+| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | botまたはサーバーのライフサイクル、複数宛先への送信、プロバイダーアカウントのクォータに専用アダプターが必要なため、単独のアダプターはmanaged宛先として拒否します。 |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | SDKまたはブローカーのバッファー、再試行、エンドポイント検出、認証情報、クォータ境界に専用アダプターが必要なため、managed modeでは拒否します。 |
 | `notify`, `notify-json` | デスクトップとファイルへの副作用を顧客ごとに分離できないため、managed modeでは拒否します。 |
 

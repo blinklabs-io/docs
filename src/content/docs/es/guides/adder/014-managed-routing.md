@@ -65,6 +65,18 @@ supervisor y vuelva a inscribir el trabajador. Los registros sin cuerpo de
 solicitud solo permanecen disponibles cuando la configuración omite ambos campos
 de red.
 
+Cuando la respuesta de inscripción incluye `X-Adder-Local-Matches: 1`, el
+trabajador publica también la coincidencia más reciente de cada cuenta y regla
+en `POST /worker/v1/{id}/matches`. El trabajador vacía este envío de mejor
+esfuerzo cada dos segundos, conserva como máximo `256` claves pendientes y resume los eventos
+cuya carga supera `64 KiB`. La capacidad acotada o el presupuesto de memoria
+pueden descartar la nueva captura e incrementar `local_dropped`.
+
+Al quitar o reemplazar una asignación, Adder descarta sus informes pendientes y
+cancela el informe activo. Los webhooks y los latidos continúan de forma
+independiente. Establezca `--managed-log-dir` explícitamente para conservar
+también el archivo de respaldo `local-log`.
+
 ## Indicadores del operador y requisitos previos
 
 Los indicadores administrados son:
@@ -146,8 +158,9 @@ referencia.
 ### Reglas y destinos de clientes
 
 Un cliente necesita al menos un destino y una regla de filtro. Cada regla tiene
-un identificador, un tipo de evento de entrada canónico y `all` o un destino
-nombrado. Los tipos de evento canónicos admitidos son:
+un identificador, un tipo de evento de entrada canónico, un destino `all` o
+nombrado y, opcionalmente, un `name`. Los tipos de evento canónicos admitidos
+son:
 
 - `input.block`
 - `input.transaction`
@@ -156,6 +169,8 @@ nombrado. Los tipos de evento canónicos admitidos son:
 - `input.drep-registration`
 - `input.drep-update`
 - `input.drep-retirement`
+- `price.threshold_crossed`
+- `price.spread_crossed`
 
 `criteria` puede contener opcionalmente matrices llamadas `addresses`,
 `policies`, `asset_fingerprints`, `pool_ids` y `drep_ids`. El motor de
@@ -166,6 +181,71 @@ para reglas de bloque, todos los criterios para reglas de transacción,
 criterios de dirección, pool y DRep para reglas de gobernanza, criterios de
 DRep para reglas de certificados DRep y ningún criterio de Cardano para reglas
 de rollback.
+
+#### Configuración de reglas de mercado
+
+Las reglas de mercado utilizan `market` en lugar de criterios de Cardano:
+
+```json
+{
+  "id": "night-spread",
+  "name": "Night spread",
+  "event_type": "price.spread_crossed",
+  "market": {
+    "pair": "NIGHT/ADA",
+    "direction": "above",
+    "threshold": "0.5",
+    "input_ada": 1000
+  },
+  "destination": "alerts"
+}
+```
+
+Las reglas `price.threshold_crossed` admiten `ADA/USD`, `NIGHT/ADA`,
+`USDCx/ADA` y `STRIKE/ADA`. Pueden cruzar el umbral en dirección `above` o
+`below`, con un umbral positivo de hasta seis decimales. Las reglas
+`price.spread_crossed` admiten `NIGHT/ADA`, `USDCx/ADA` y `STRIKE/ADA`, solo
+usan la dirección `above` y requieren `input_ada` igual a `100`, `1000` o
+`5000`; el umbral no puede superar el `100%` y admite hasta seis decimales.
+Una regla de mercado requiere un feed Shai configurado y no puede combinar
+criterios `addresses`, `policies`, `asset_fingerprints`, `pool_ids` ni
+`drep_ids`.
+
+`name` es opcional. Adder muestra su valor en las alertas y, cuando falta, la
+alerta utiliza el ID de la regla.
+
+Configure el feed con `--shai-origin` o `ADDER_SHAI_ORIGIN`. El valor debe ser
+un `origin` remoto `https` o `http` de una dirección de loopback literal para
+pruebas; no puede incluir una ruta, parámetros, fragmento ni credenciales. El
+feed Shai derivado de mainnet funciona independientemente de la red ChainSync
+del trabajador.
+
+#### Resolver de inputs de ChainSync
+
+Para resolver los inputs de transacciones, establezca
+`--input-chainsync-blockfrost-url` o
+`plugins.input.chainsync.blockfrost-url`. La URL base debe terminar en
+`/api/v0`, no puede incluir credenciales, parámetros ni fragmento, y debe usar
+HTTPS salvo cuando el host sea una dirección de loopback literal con HTTP.
+`blockfrost-url` y `kupo-url` son mutuamente excluyentes. Cuando `KUPO_URL`
+está definido globalmente, establezca `kupo-url` como una cadena vacía en la
+configuración de ChainSync para anularlo antes de usar Blockfrost.
+
+Adder realiza una búsqueda síncrona por transacción que contiene inputs de
+gasto, con un plazo de tres segundos y una respuesta máxima de `4 MiB`. Si la
+respuesta no contiene el conjunto completo de inputs de gasto, Adder deja la
+dirección sin clasificar; por ello pueden quedar ocultas las coincidencias que
+solo aparecen en inputs gastados.
+
+#### Alertas de transacciones
+
+Las alertas administradas para Slack, Discord y Telegram incluyen los nombres
+de los filtros coincidentes y, cuando Adder puede resolver los inputs, la
+dirección, el movimiento y el cambio. La comparación reconoce las `stake addresses`
+y solo clasifica un movimiento cuando los inputs de gasto están
+completos. Cada destino recibe una sola notificación por evento coincidente.
+La notificación muestra como máximo cinco nombres y utiliza `+N more` para el
+resto. El formato de evento `adder` conserva sin cambios el JSON del evento.
 
 Este cliente envía los bloques y rollbacks a todos los destinos, y las
 transacciones al destino `local`:
@@ -244,6 +324,17 @@ versión de credencial y el valor:
 }
 ```
 
+Configure la credencial de un destino `webhook` con `format` igual a
+`telegram` exactamente con la forma
+`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>` y debe
+contener un único `chat_id`. Telegram rechaza la omisión de la verificación
+TLS y la autenticación básica. Adder aplica un intervalo mínimo de tres
+segundos entre solicitudes, respeta `retry_after` de la respuesta del Bot API
+y solo confirma la entrega cuando la respuesta contiene `ok: true`.
+
+Los destinos `webhook` con `format=slack` requieren al menos `1000` ms entre
+solicitudes.
+
 Las referencias a credenciales pertenecen a una instancia, están confinadas
 al directorio de credenciales y los operadores no pueden compartirlas entre
 clientes. Adder no permite cambiar el contenido de una versión de referencia aplicada, aunque
@@ -256,7 +347,8 @@ aprobados, excepciones de destinos locales, redirecciones y grupos de cuota del
 proveedor. Rechaza redirecciones, proxies del entorno, direcciones de destino
 privadas o reservadas, cambios DNS hacia direcciones denegadas, `state-path`,
 la omisión de la verificación TLS y opciones no declaradas. `format=discord`
-requiere un intervalo de al menos dos segundos.
+requiere un intervalo de al menos dos segundos. `webhook` admite los formatos
+`adder`, `discord`, `slack` y `telegram`.
 
 ## API de configuración autenticada
 
@@ -432,8 +524,8 @@ El modo administrado restringe los destinos a `log` y `webhook`:
 | Adaptador | Disposición administrada |
 | --- | --- |
 | `log` | Habilitado para archivos JSON locales de anexado de confianza cuyo nombre base comienza por el ID del cliente propietario seguido de un punto. |
-| `webhook` | Habilitado para un destino que utiliza el formato `adder` o `discord`, credenciales propias de la instancia, transporte confinado, cuota de autoridad y reintentos acotados. |
-| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | El modo administrado rechaza estos adaptadores porque el ciclo de vida del bot o servidor, el envío a varios destinos o las cuotas de cuentas de proveedores requieren un adaptador dedicado. |
+| `webhook` | Adder habilita un destino que utiliza el formato `adder`, `discord`, `slack` o `telegram`, credenciales propias de la instancia, transporte confinado, cuota de autoridad y reintentos acotados. |
+| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | El modo administrado rechaza estos plugins independientes porque el ciclo de vida del bot o servidor, el envío a varios destinos o las cuotas de cuentas de proveedores requieren un adaptador dedicado. |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | El modo administrado rechaza estos adaptadores porque los búferes de las bibliotecas o del servidor, los reintentos, el descubrimiento de destinos, las credenciales y los límites de cuota requieren un adaptador dedicado. |
 | `notify`, `notify-json` | El modo administrado rechaza estos adaptadores porque los efectos secundarios de escritorio y de archivos no están aislados por cliente. |
 
