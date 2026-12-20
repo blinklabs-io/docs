@@ -92,6 +92,7 @@ Los indicadores administrados son:
 | `--managed-address` | `127.0.0.1:8081` | Establece la dirección del servidor privado de la API administrada. Adder solo acepta una dirección de loopback literal. |
 | `--managed-allow-hosts` | Empty | Enumera los nombres de host de webhook aprobados por el operador. |
 | `--managed-allow-local-targets` | `false` | Permite receptores webhook de loopback para pruebas locales. |
+| `--shai-origin` | `ADDER_SHAI_ORIGIN` | Selecciona el origen de Shai para las alertas de mercado administradas. |
 
 El servidor de la API administrada solo acepta una dirección de loopback
 literal. El operador debe proporcionar el acceso remoto mediante un túnel seguro
@@ -234,10 +235,12 @@ HTTPS salvo cuando el host sea una dirección de loopback literal con HTTP.
 está definido globalmente, establezca `kupo-url` como una cadena vacía en la
 configuración de ChainSync para anularlo antes de usar Blockfrost.
 
-Adder realiza una búsqueda síncrona por transacción que contiene inputs de
-gasto, con un plazo de tres segundos y una respuesta máxima de `4 MiB`. Adder
-conserva el orden de los inputs de gasto y solo acepta una respuesta que
-contenga todos los inputs solicitados. Si la búsqueda falla o la respuesta está
+Adder obtiene una vez cada transacción padre distinta referenciada por los
+inputs de gasto y selecciona las salidas que gasta la nueva transacción. Puede
+ejecutar hasta cuatro solicitudes de forma concurrente con un plazo compartido
+de tres segundos; cada respuesta tiene un límite de `4 MiB`. Adder conserva el
+orden de los inputs de gasto y solo acepta los datos resueltos cuando contienen
+todos los inputs solicitados. Si una búsqueda falla o la respuesta está
 incompleta, Adder emite la transacción sin inputs resueltos. Adder omite la
 resolución para transacciones phase-2 no válidas. La dirección queda sin
 clasificar en esos casos y pueden quedar ocultas las coincidencias que solo
