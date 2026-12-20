@@ -74,6 +74,7 @@ The managed flags are:
 | `--managed-address` | `127.0.0.1:8081` | Sets the private managed API listener address. Adder accepts only a literal loopback address. |
 | `--managed-allow-hosts` | Empty | Lists operator-approved webhook hostnames. |
 | `--managed-allow-local-targets` | `false` | Allows loopback webhook receivers for local tests. |
+| `--shai-origin` | `ADDER_SHAI_ORIGIN` | Selects the Shai origin for managed market alerts. |
 
 The managed API listener accepts only a literal loopback address. Provide
 remote operator access through a separately administered secure tunnel. The
