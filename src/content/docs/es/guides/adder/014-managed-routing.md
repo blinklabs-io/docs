@@ -211,11 +211,11 @@ Una regla de mercado requiere un feed Shai configurado y no puede combinar
 criterios `addresses`, `policies`, `asset_fingerprints`, `pool_ids` ni
 `drep_ids`.
 
-`name` es opcional, se muestra en las alertas y sustituye al ID de la regla.
-Cuando falta, la alerta utiliza el ID.
+`name` es opcional. Adder muestra su valor en las alertas y, cuando falta, la
+alerta utiliza el ID de la regla.
 
 Configure el feed con `--shai-origin` o `ADDER_SHAI_ORIGIN`. El valor debe ser
-un origin remoto `https` o `http` de una dirección de loopback literal para
+un `origin` remoto `https` o `http` de una dirección de loopback literal para
 pruebas; no puede incluir una ruta, parámetros, fragmento ni credenciales. El
 feed Shai derivado de mainnet funciona independientemente de la red ChainSync
 del trabajador.
@@ -241,8 +241,8 @@ solo aparecen en inputs gastados.
 
 Las alertas administradas para Slack, Discord y Telegram incluyen los nombres
 de los filtros coincidentes y, cuando Adder puede resolver los inputs, la
-dirección, el movimiento y el cambio. La comparación reconoce las stake
-addresses y solo clasifica un movimiento cuando los inputs de gasto están
+dirección, el movimiento y el cambio. La comparación reconoce las `stake
+addresses` y solo clasifica un movimiento cuando los inputs de gasto están
 completos. Cada destino recibe una sola notificación por evento coincidente.
 La notificación muestra como máximo cinco nombres y utiliza `+N more` para el
 resto. El formato de evento `adder` conserva sin cambios el JSON del evento.
@@ -524,7 +524,7 @@ El modo administrado restringe los destinos a `log` y `webhook`:
 | Adaptador | Disposición administrada |
 | --- | --- |
 | `log` | Habilitado para archivos JSON locales de anexado de confianza cuyo nombre base comienza por el ID del cliente propietario seguido de un punto. |
-| `webhook` | Habilitado para un destino que utiliza el formato `adder`, `discord`, `slack` o `telegram`, credenciales propias de la instancia, transporte confinado, cuota de autoridad y reintentos acotados. |
+| `webhook` | Adder habilita un destino que utiliza el formato `adder`, `discord`, `slack` o `telegram`, credenciales propias de la instancia, transporte confinado, cuota de autoridad y reintentos acotados. |
 | `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | El modo administrado rechaza estos plugins independientes porque el ciclo de vida del bot o servidor, el envío a varios destinos o las cuotas de cuentas de proveedores requieren un adaptador dedicado. |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | El modo administrado rechaza estos adaptadores porque los búferes de las bibliotecas o del servidor, los reintentos, el descubrimiento de destinos, las credenciales y los límites de cuota requieren un adaptador dedicado. |
 | `notify`, `notify-json` | El modo administrado rechaza estos adaptadores porque los efectos secundarios de escritorio y de archivos no están aislados por cliente. |
