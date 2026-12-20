@@ -34,8 +34,8 @@ YAML `kupo_url`. An explicit input-specific flag overrides all YAML and
 environment values. Passing an empty input-specific flag, such as
 `--input-mempool-kupo-url=`, disables Kupo for that input.
 
-Kupo must use the same Cardano network as Adder and must index every output
-that Adder may need to resolve. ChainSync preserves input order, emits a
+The selected provider must use the same Cardano network as Adder and return
+every output that Adder may need to resolve. ChainSync preserves input order, emits a
 transaction without `resolvedInputs` when lookup fails or provider data is
 incomplete, and skips resolution for invalid phase-2 transactions. See [Resolve
 transaction inputs with Kupo or Blockfrost](/guides/adder/kupo-input-resolution/)
