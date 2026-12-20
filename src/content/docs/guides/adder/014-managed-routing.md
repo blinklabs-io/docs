@@ -294,8 +294,18 @@ Adder validates webhook targets, credential bindings, formats, approved
 hosts, local target exceptions, redirects, and provider quota groups. It
 rejects redirects, environment proxies, private or reserved destination
 addresses, DNS changes into denied addresses, `state-path`, TLS verification
-bypass, and undeclared options. `format=discord` requires an interval of at
-least two seconds.
+bypass, and undeclared options. The `format` option accepts `adder`, `discord`,
+`slack`, or `telegram`. `format=discord` requires an interval of at least two
+seconds, and managed Slack destinations require at least `1000` ms between
+requests.
+
+Managed Telegram destinations require a credential URL in this exact form:
+`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`. The URL
+must contain exactly one `chat_id`; Telegram destinations reject TLS
+verification bypass and basic authentication username or password options.
+Adder spaces managed Telegram requests at least three seconds apart per host,
+honors the provider's `retry_after` value, and accepts a successful response
+only when its JSON body contains `"ok": true`.
 
 ## Authenticated configuration API
 
