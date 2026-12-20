@@ -264,6 +264,17 @@ La forma hexadecimal debe contener únicamente los 56 caracteres hexadecimales d
 > URL de la API de Kupo
 <br />
 
+```text
+  --input-chainsync-blockfrost-url string
+```
+
+> especifica la URL base compatible con Blockfrost para resolver entradas de transacciones; debe terminar en `/api/v0`, no incluir credenciales, consulta ni fragmento, y usar HTTPS, excepto HTTP para una dirección IP literal de loopback
+>
+> Es mutuamente excluyente con `kupo-url`. Para seleccionar Blockfrost, establezca `kupo-url` de ChainSync como una cadena vacía para anular la variable global `KUPO_URL`. No existe un indicador global `--blockfrost-url`; en YAML, use `plugins.input.chainsync.blockfrost-url`.
+>
+> Para el uso de dirección y cambio, consulte la [referencia de enrutamiento administrado](/es/guides/adder/014-managed-routing/).
+<br />
+
 
 ### input-mempool:
 
@@ -381,6 +392,16 @@ La forma hexadecimal debe contener únicamente los 56 caracteres hexadecimales d
 > especifica el archivo restringido que contiene el token de la API del operador (predeterminado "")
 
 > Requiere un archivo regular restringido con un token de al menos 32 caracteres.
+
+```text
+  --shai-origin string
+```
+
+> habilita un origen Shai de confianza para las alertas de mercado (predeterminado `ADDER_SHAI_ORIGIN`)
+
+> Si no se especifica la opción, Adder usa el valor de `ADDER_SHAI_ORIGIN`. Los orígenes remotos requieren HTTPS; HTTP solo se permite para una dirección IP literal de loopback en pruebas.
+
+> Consulte la [referencia de enrutamiento administrado](/es/guides/adder/014-managed-routing/) para conocer las restricciones de las reglas de mercado.
 
 ## Salida:
 
