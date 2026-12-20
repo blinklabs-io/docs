@@ -212,12 +212,13 @@ criterios `addresses`, `policies`, `asset_fingerprints`, `pool_ids` ni
 `drep_ids`.
 
 `name` es opcional, se muestra en las alertas y sustituye al ID de la regla.
-Cuando falta, la alerta utiliza el ID. Una notificación muestra como máximo
-cinco nombres coincidentes y añade el texto `+N more` cuando existen más.
+Cuando falta, la alerta utiliza el ID.
 
 Configure el feed con `--shai-origin` o `ADDER_SHAI_ORIGIN`. El valor debe ser
 un origin remoto `https` o `http` de una dirección de loopback literal para
-pruebas; no puede incluir una ruta, parámetros, fragmento ni credenciales.
+pruebas; no puede incluir una ruta, parámetros, fragmento ni credenciales. El
+feed Shai derivado de mainnet funciona independientemente de la red ChainSync
+del trabajador.
 
 #### Resolver de inputs de ChainSync
 
@@ -323,8 +324,8 @@ versión de credencial y el valor:
 }
 ```
 
-Para un destino `webhook` con `format` igual a `telegram`, el valor de la
-credencial debe tener exactamente la forma
+Configure la credencial de un destino `webhook` con `format` igual a
+`telegram` exactamente con la forma
 `https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>` y debe
 contener un único `chat_id`. Telegram rechaza la omisión de la verificación
 TLS y la autenticación básica. Adder aplica un intervalo mínimo de tres
