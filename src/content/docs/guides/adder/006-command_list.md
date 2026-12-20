@@ -18,9 +18,9 @@ description: List of Adder Commands.
 
 > If the same setting is provided through multiple methods, Adder uses this precedence order: CLI flags > environment variables > YAML configuration file > defaults.
 
-### Optional Kupo input resolution
+### Optional input resolution
 
-Kupo resolves transaction input references to the outputs they spend. This lets
+Kupo or a Blockfrost-compatible provider resolves transaction input references to the outputs they spend. This lets
 address, asset, and policy filters inspect senders and spent assets through the
 event's `resolvedInputs`, in addition to inspecting its new outputs.
 
@@ -35,7 +35,10 @@ environment values. Passing an empty input-specific flag, such as
 `--input-mempool-kupo-url=`, disables Kupo for that input.
 
 Kupo must use the same Cardano network as Adder and must index every output
-that Adder may need to resolve. See [Resolve transaction senders with Kupo](/guides/adder/kupo-input-resolution/)
+that Adder may need to resolve. ChainSync preserves input order, emits a
+transaction without `resolvedInputs` when lookup fails or provider data is
+incomplete, and skips resolution for invalid phase-2 transactions. See [Resolve
+transaction inputs with Kupo or Blockfrost](/guides/adder/kupo-input-resolution/)
 for configuration and a sender-address example.
 
 ***
@@ -584,7 +587,7 @@ Use a stake address to follow an account's governance activity. The
   --output-webhook-format string
 ```
   
-> specifies the webhook payload format to use (default "adder")
+> specifies the webhook payload format to use: `adder`, `discord`, `slack`, or `telegram` (default "adder")
 <br />
 
 ```
