@@ -96,7 +96,7 @@ an approved hostname, and a public destination address.
 
 Set `--shai-origin` or `ADDER_SHAI_ORIGIN` to an origin, not a path. Use HTTPS
 for remote hosts or literal loopback HTTP for tests. Adder uses this feed for
-market alerts independently of the worker's ChainSync network; see
+market alerts when the worker uses a `mainnet` ChainSync input; see
 [Market alerts](#market-alerts) for the required configuration.
 
 Store the token in a restricted regular file. Keep one line with at least 32
