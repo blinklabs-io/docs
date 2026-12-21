@@ -7,7 +7,7 @@ description: Set up a Preview stake pool from scratch with Bursa and a USB armor
 
 This guide takes a Preview stake pool from nothing to forging blocks. Bursa builds and submits the transactions. A USB armory Mk II with an NXP SE050 secure element holds the pool's cold key and owner key. Dingo runs the block producer as a local install, a Docker container, or a Kubernetes workload.
 
-It needs Bursa v0.29.0 or later. Use Preview and test funds only: [What is not built yet](#what-is-not-built-yet) lists what is still open.
+It needs Bursa v0.31.0 or later. Use Preview and test funds only: [What is not built yet](#what-is-not-built-yet) lists what is still open.
 
 ## How the pieces fit
 
@@ -46,8 +46,8 @@ Every signature comes back with a second signature, from the same key, over the 
 ## Before you start
 
 - A USB armory Mk II with an SE050, and a host with a free USB port
-- Bursa v0.29.0 or later: `go install github.com/blinklabs-io/bursa/cmd/bursa@v0.29.0` (Go 1.26.11 or later)
-- `armory-pool`, `opcert-check` and `signlog-verify`, the tools that talk to the armory, on both the offline machine and the host. The `armory` directory is its own Go module: `git clone --branch v0.29.0 https://github.com/blinklabs-io/bursa.git && cd bursa/armory && go build -o . ./cmd/armory-pool ./cmd/opcert-check ./cmd/signlog-verify`
+- Bursa v0.31.0 or later: `go install github.com/blinklabs-io/bursa/cmd/bursa@v0.31.0` (Go 1.26.11 or later)
+- `armory-pool`, `opcert-check` and `signlog-verify`, the tools that talk to the armory, on both the offline machine and the host. The `armory` directory is its own Go module: `git clone --branch v0.31.0 https://github.com/blinklabs-io/bursa.git && cd bursa/armory && go build -o . ./cmd/armory-pool ./cmd/opcert-check ./cmd/signlog-verify`
 - `armory-boot-usb`, to load the firmware: `go install github.com/usbarmory/armory-boot/cmd/armory-boot-usb@latest`. Without a udev rule for the board, run it with `sudo`.
 - `jq` and `curl` on both machines, `xxd` and `b2sum` on the offline machine for the registration pins, and `openssl` for the signer's certificates
 - A synced Preview node whose socket Bursa can reach, for Steps 4 and 5. Start it as a relay early ([Step 3](#step-3-run-the-node) shows the three setups) and set `SOCKET` to its socket path. `bursa query pool` uses the `GetPoolState` query, which cardano-node answers and Dingo answers from v0.90.0.
