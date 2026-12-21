@@ -336,7 +336,7 @@ versión de credencial y el valor:
 #### Receptores JSON públicos en la nube
 
 En los trabajadores administrados en la nube, un destino `webhook` con
-`format: adder` puede usar un nombre de host DNS público mediante HTTPS en el
+`format: adder` debe usar un nombre de host DNS público mediante HTTPS en el
 puerto `443` sin incluir el nombre de host del cliente en
 `--managed-allow-hosts`. Cuando `webhook` omite el formato, Adder utiliza
 `adder`; esta excepción solo aplica a los destinos JSON de nube con
