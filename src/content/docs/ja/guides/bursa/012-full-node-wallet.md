@@ -68,7 +68,7 @@ bursa-wallet --network musashi
 | `BURSA_SYNC` | `mithril` | `genesis` を指定すると、Mithril スナップショットではなくチェーンの起点から再実行します。`musashi` と `dijkstra` には Mithril アグリゲーター設定がないため、`mithril` を指定してもジェネシスから同期します。 |
 | `BURSA_LEAN` | `false` | 過去のチェーンデータを削除してディスク使用量を減らす lean ストレージを有効にします。 |
 | `BURSA_CONNECTOR` | `false` | dApp コネクターバックエンドを有効にします。 |
-| `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` | `false` | `true` に設定すると、リモートサブミッションでハイブリッドの `X25519MLKEM768` 鍵交換だけを要求します。値が boolean でない場合、ウォレットは起動に失敗します。 |
+| `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` | `false` | `true` に設定すると、リモートサブミッションでハイブリッドの `X25519MLKEM768` 鍵交換だけを要求します。値が `true` または `false` 以外の場合、ウォレットは起動に失敗します。 |
 
 ウォレットのリモートサブミッションには TLS 1.3 以降の HTTPS が必要です。`BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` が `true` の場合、リスナーは `X25519MLKEM768` だけを提示します。クラシカルな鍵交換しかサポートしない TLS 1.3 ピアは接続に失敗します。TLS 終端プロキシを経由しても、このエンドツーエンドのハイブリッド要件は満たせません。
 
