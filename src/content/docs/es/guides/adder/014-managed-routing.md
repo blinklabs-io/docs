@@ -81,8 +81,8 @@ también el archivo de respaldo `local-log`.
 
 Los trabajadores anuncian la compatibilidad con límites de informes enviando
 `X-Adder-Local-Tests: 1` en `/worker/v1/register`. La respuesta puede incluir
-`local_tests` como un mapa de cuentas y filtros, con un límite de entre `1` y
-`3` para cada combinación. Por ejemplo:
+`local_tests` como un mapa de cuentas cuyos valores son mapas de filtros; cada
+límite debe estar entre `1` y `3`. Por ejemplo:
 
 ```json
 {"alice":{"blocks":2}}
@@ -542,9 +542,10 @@ funcionando de forma independiente.
 
 Los intentos HTTP tienen un plazo de cinco segundos. El procesamiento de
 destinos administrados tiene un presupuesto de trabajo activo de 15 segundos,
-sin incluir el tiempo de espera de su cuota compartida. Los reintentos de
-webhook que admiten reintentos siguen acotados; los destinos JSON `format=adder`
-administrados en la nube realizan un solo intento por evento. Una respuesta `429` de un proveedor y su valor
+sin incluir el tiempo de espera de su cuota compartida. Los destinos webhook que
+admiten reintentos mantienen esos reintentos acotados. Los destinos JSON
+`format=adder` administrados en la nube siguen la política de un solo intento y
+enfriamiento descrita arriba. Una respuesta `429` de un proveedor y su valor
 `Retry-After` retrasan cada destino del grupo de límite compartido de la
 autoridad de destino canónica; otro origen avanza de forma independiente. El
 `interval_ms` configurado establece el espacio mínimo entre intentos para los
