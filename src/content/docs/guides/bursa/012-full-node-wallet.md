@@ -74,6 +74,9 @@ Set environment variables before the first launch to seed the wallet configurati
 | `BURSA_SYNC` | `mithril` | Uses `genesis` to replay the chain from its beginning instead of bootstrapping from a Mithril snapshot. |
 | `BURSA_LEAN` | `false` | Enables lean storage, which prunes historical chain data to reduce disk usage. |
 | `BURSA_CONNECTOR` | `false` | Enables the dApp connector backend. |
+| `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` | `false` | Requires remote submission to use the hybrid `X25519MLKEM768` key exchange when enabled. The wallet rejects invalid boolean values at startup. |
+
+Wallet remote submission uses HTTPS with TLS 1.3 or later. When `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` is `true`, the listener offers only `X25519MLKEM768`; TLS 1.3 peers that support only a classical key exchange fail to connect. A TLS-terminating proxy in the path cannot satisfy this end-to-end hybrid requirement.
 
 The wallet persists settings configured in its interface after the first run. After the wallet stores a setting, that value takes precedence over the environment variable.
 
