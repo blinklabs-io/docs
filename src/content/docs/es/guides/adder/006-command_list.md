@@ -18,6 +18,14 @@ description: Lista de Comandos de Adder.
 
 > Si la misma configuración se proporciona por varios métodos, Adder usa este orden de precedencia: opciones de línea de comandos > variables de entorno > archivo de configuración YAML > valores predeterminados.
 
+### Resolución de entradas opcional
+
+Kupo o un proveedor compatible con Blockfrost resuelve las referencias de las entradas de transacción a las salidas que consumen. Esto permite que los filtros de dirección, activo y política inspeccionen los remitentes y los activos gastados mediante `resolvedInputs`, además de las salidas nuevas.
+
+La entrada `chainsync` puede usar el valor YAML de nivel superior `kupo_url` o la variable de entorno `KUPO_URL`. Cada entrada también admite `plugins.input.<name>.kupo-url` en YAML y las opciones específicas de entrada que aparecen más abajo. Para un proveedor compatible con Blockfrost, use `plugins.input.chainsync.blockfrost-url` o `--input-chainsync-blockfrost-url`. La URL de Blockfrost debe terminar en `/api/v0`, no puede incluir credenciales, consultas ni fragmentos, y debe usar HTTPS salvo para HTTP en una dirección de loopback literal. `blockfrost-url` y `kupo-url` se excluyen mutuamente.
+
+El proveedor seleccionado debe usar la misma red Cardano que Adder y devolver todas las salidas solicitadas. ChainSync conserva el orden de las entradas, emite la transacción sin `resolvedInputs` cuando falla la búsqueda o los datos están incompletos y omite la resolución para transacciones phase-2 no válidas.
+
 ***
 
 ## Filtro:
@@ -566,7 +574,7 @@ Las opciones de cada plugin de salida también se pueden establecer en YAML bajo
   --output-webhook-format string
 ```
 
-> especifica el formato de carga del webhook a usar (predeterminado "adder")
+> especifica el formato de carga del webhook a usar: `adder`, `discord`, `slack` o `telegram` (predeterminado "adder")
 <br />
 
 ```text

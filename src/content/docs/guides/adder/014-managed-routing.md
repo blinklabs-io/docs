@@ -48,6 +48,8 @@ Cloud-managed workers require a named ChainSync network. Set `network` on the
 If the configuration sets `network-magic`, it must agree with the named network.
 Adder registers the resolved values, for example
 `{"network":"preview","network_magic":2}`.
+Adder rejects a configuration when the named network and `network-magic` resolve to
+different networks.
 
 Upgrade the API in mainnet-only mode first. Keep the original registration,
 heartbeat, and configuration response fields for existing workers and
@@ -94,7 +96,7 @@ an approved hostname, and a public destination address.
 
 Set `--shai-origin` or `ADDER_SHAI_ORIGIN` to an origin, not a path. Use HTTPS
 for remote hosts or literal loopback HTTP for tests. Adder uses this feed for
-market alerts independently of the worker's ChainSync network; see
+market alerts when the worker uses a `mainnet` ChainSync input; see
 [Market alerts](#market-alerts) for the required configuration.
 
 Store the token in a restricted regular file. Keep one line with at least 32
@@ -318,9 +320,14 @@ a query, or a fragment in the URL.
 
 The Blockfrost resolver cannot run with `kupo-url`. When `KUPO_URL` supplies a
 global Kupo endpoint, set the ChainSync `kupo-url` value explicitly to `""` to
-select Blockfrost instead. Adder performs one synchronous lookup per
-transaction with spending inputs, using a three second timeout and a `4 MiB`
-response limit. If input resolution is incomplete, alerts report direction as
+select Blockfrost instead. Adder fetches each distinct referenced parent
+transaction once and selects the outputs spent by the new transaction. Up to
+four requests may run concurrently under a shared three-second timeout, and
+each response has a `4 MiB` limit. Adder preserves the order of spending
+inputs in the resolved data and accepts resolved data only when it contains
+every requested input. If a lookup fails or the provider returns incomplete
+data, Adder emits the transaction without resolved inputs. Adder skips input
+resolution for invalid phase-2 transactions. Alerts then report direction as
 unknown and can hide spend-only matches.
 
 Slack, Discord, and Telegram transaction notifications include matching filter
@@ -331,10 +338,10 @@ per destination. Notifications show at most five filter names followed by
 
 ## Market alerts
 
-Market alerts require `--shai-origin` or `ADDER_SHAI_ORIGIN` and use Shai data
-independently of the worker's ChainSync network. Preview and Preprod workers
-can use the same mainnet-derived market feed. A worker without a configured
-Shai feed rejects market assignments.
+Market alerts require `--shai-origin` or `ADDER_SHAI_ORIGIN`, a configured Shai
+feed, and a ChainSync input on `mainnet`. Adder rejects market assignments for
+workers on another ChainSync network or without a configured Shai feed. The
+market feed uses mainnet data.
 
 `price.threshold_crossed` reports a supported pair crossing its configured
 threshold. `price.spread_crossed` reports a supported asset pair whose modeled
