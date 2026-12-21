@@ -9,6 +9,7 @@ description: Bursa Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.32.0 - *[View Release Notes](../v0-32-0)* - [Release](https://github.com/blinklabs-io/bursa/releases/tag/v0.32.0)
 - Version: v0.30.0 - *[View Release Notes](../v0-30-0)* - [Release](https://github.com/blinklabs-io/bursa/releases/tag/v0.30.0)
 - Version: v0.29.0 - *[View Release Notes](../v0-29-0)* - [Release](https://github.com/blinklabs-io/bursa/releases/tag/v0.29.0)
   * Added optional network selection for KES agent profiles: single-pool deployments can use `KESAGENT_NETWORK_MAGIC`, and profile YAML can set `network_magic` for each profile.
