@@ -350,10 +350,11 @@ otras direcciones denegadas, y tampoco sigue las redirecciones. Los destinos
 JSON de la nube que no sean de loopback requieren un `interval_ms` de al menos
 `2000`.
 
-La entrega JSON en la nube realiza un único intento por evento. Cinco
-respuestas no exitosas sin una respuesta exitosa, o una respuesta HTTP `410`,
-pausan ese destino durante cinco minutos. HTTP `429` no incrementa ese
-contador, y la pausa del origen JSON compartido queda limitada a un minuto.
+Adder realiza un único intento de entrega JSON por evento. Tras cinco
+respuestas no exitosas sin una respuesta exitosa, Adder pausa ese destino
+durante cinco minutos. Una respuesta HTTP `410` también pausa ese destino
+durante cinco minutos. HTTP `429` no incrementa el recuento de fallos, y la
+pausa del origen JSON compartido no supera un minuto.
 El siguiente evento elegible prueba la recuperación; Adder no vuelve a enviar
 los eventos perdidos.
 
