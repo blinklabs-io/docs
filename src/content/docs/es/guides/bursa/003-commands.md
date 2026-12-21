@@ -107,7 +107,7 @@ Compruebe la preparación del agente con el siguiente comando:
 
 El comando termina correctamente solo cuando el agente está preparado. El comando sirve como una prueba de preparación `exec`.
 
-Consulte la [referencia de configuración](../009-configuration-reference) para `kes_agent.mode`, `kes_agent.service_socket`, `kes_agent.control_socket`, `kes_agent.service_socket_mode`, `kes_agent.control_socket_mode`, `kes_agent.cold_vkey_file`, `kes_agent.cold_vkey_hex`, `kes_agent.system_start`, `kes_agent.slot_length`, `kes_agent.slots_per_kes_period`, `kes_agent.max_kes_evolutions`, `kes_agent.evolve_interval` y `kes_agent.guard_file`.
+Consulte la [referencia de configuración](../009-configuration-reference) para `kes_agent.mode`, `kes_agent.service_socket`, `kes_agent.control_socket`, `kes_agent.service_socket_mode`, `kes_agent.control_socket_mode`, `kes_agent.cold_vkey_file`, `kes_agent.cold_vkey_hex`, `kes_agent.staged_key_attestation_key_file`, `kes_agent.system_start`, `kes_agent.slot_length`, `kes_agent.slots_per_kes_period`, `kes_agent.max_kes_evolutions`, `kes_agent.evolve_interval` y `kes_agent.guard_file`.
 
 ### Controlar un agente KES en ejecución
 
@@ -122,13 +122,13 @@ Las opciones de control son:
 Los subcomandos disponibles son:
 
 - `info`: muestra el estado de las claves del agente.
-- `gen-staged-key`: genera una clave KES en estado staged y muestra su clave de verificación. `--out` es opcional; con esta opción, el comando imprime primero la respuesta y después escribe la clave como sobre de `cardano-cli`. El comando no sobrescribe un archivo existente. Con `--attestation-out <path>`, el comando guarda en un archivo JSON la atestación firmada de la clave staged que devuelve el agente. El firmante puede usar el archivo como `attestation` en la solicitud de certificado operativo. El agente devuelve la atestación solo cuando ejecuta un listener TLS atestado en modo `sign`; usa la identidad TLS de atestación, salvo que `kes_agent.staged_key_attestation_key_file` configure una identidad ML-DSA-65. Si no devuelve una atestación, la solicitud de `--attestation-out` produce un error y no crea un archivo vacío.
+- `gen-staged-key`: genera una clave KES en estado staged y muestra su clave de verificación. `--out` es opcional; con esta opción, el comando imprime primero la respuesta y después escribe la clave como sobre de `cardano-cli`. El comando no sobrescribe un archivo existente. Con `--attestation-out <path>`, el comando guarda en un archivo JSON la atestación firmada de la clave staged que devuelve el agente. El firmante puede usar el archivo como `attestation` en la solicitud de certificado operativo. El agente devuelve la atestación solo cuando ejecuta un listener TLS atestado en modo `sign`. De forma predeterminada, usa la identidad TLS de atestación; `kes_agent.staged_key_attestation_key_file` hace que use una identidad ML-DSA-65. Si no devuelve una atestación, la solicitud de `--attestation-out` produce un error y no crea un archivo vacío.
 - `install-key`: instala la clave staged mediante un certificado operativo. Requiere `--opcert` y lee un sobre de `cardano-cli` de tipo `NodeOperationalCertificate`.
 - `drop-key`: elimina material de clave. Requiere `--target`, cuyo valor debe ser `staged`, `active` o `all`. El comando elimina los registros correspondientes del almacén compartido y borra la clave local, por lo que las réplicas dejan de servirla después de sincronizarse y un reinicio no la vuelve a cargar. También elimina las entregas `KeyPush` pendientes. Si falla la eliminación del almacén, el agente borra la clave local, devuelve un error y permite repetir el comando cuando el almacén vuelva a estar disponible.
 
 El listener atestado debe usar TLS y verificar el certificado del cliente mediante `attested_client_ca_file`. Bursa compara la huella SHA-256 del SPKI del certificado con `kes_agent.control_client_spki_sha256` del perfil autorizado. Una sesión remota de control solo admite `info`, `gen-staged-key` e `install-key`; `drop-key` solo funciona mediante el socket de control local. Un pin de control no concede autorización para firmar: la firma remota usa `sign_client_spki_sha256` por separado.
 
-Cada subcomando imprime la respuesta del agente como JSON y codifica en hexadecimal los campos de bytes. Cuando la respuesta incluye una atestación, la salida también incluye `attestation_spki_sha256`, que identifica la clave que firmó la atestación. Si se configura `kes_agent.staged_key_attestation_key_file`, este pin identifica la clave de atestación ML-DSA-65 configurada y no la clave TLS. `server_spki_sha256` identifica por separado la clave SPKI del servidor TLS; no sustituya un pin por el otro al configurar `opcerts[].kes_agents[].spki_sha256`. La respuesta omite `attestation_spki_sha256` cuando no incluye una atestación.
+Cada subcomando imprime la respuesta del agente como JSON y codifica en hexadecimal los campos de bytes. Cuando la respuesta incluye una atestación, la salida también incluye `attestation_spki_sha256`, que identifica la clave que firmó la atestación. La configuración de `kes_agent.staged_key_attestation_key_file` hace que este pin identifique la clave de atestación ML-DSA-65 y no la clave TLS. `server_spki_sha256` identifica por separado la clave SPKI del servidor TLS; no sustituya un pin por el otro al configurar `opcerts[].kes_agents[].spki_sha256`. La respuesta omite `attestation_spki_sha256` cuando no incluye una atestación.
 
 El comando termina con un estado distinto de cero cuando el agente rechaza una solicitud. Cada solicitud tiene un límite de 30 segundos; la cancelación detiene de inmediato la lectura o escritura bloqueada del socket.
 
@@ -350,9 +350,9 @@ El comando `bursa nitro enclave` requiere `--signer-authority-file` junto con `-
   --require-hybrid-tls
 ```
 
-Los archivos de autoridad de aprovisionamiento y de firma aceptan entradas Ed25519 o ML-DSA-65 y deben contener autoridades distintas. Repite `--profile` para servir hasta ocho perfiles con contadores independientes. El enclave solo atiende solicitudes de los perfiles configurados y vincula la evidencia de inventario y las respuestas al perfil seleccionado.
+Estos archivos de autoridad aceptan entradas Ed25519 o ML-DSA-65. Repite `--profile` para servir hasta ocho perfiles con contadores independientes. El enclave solo atiende solicitudes de los perfiles configurados y vincula la evidencia de inventario y las respuestas al perfil seleccionado.
 
-`--require-hybrid-tls` está desactivado de forma predeterminada. Cuando se activa, el enclave solo negocia X25519MLKEM768 y rechaza el inicio o la conexión si la configuración TLS/HTTPS no cumple los requisitos; no continúa con una negociación clásica.
+`--require-hybrid-tls` está desactivado de forma predeterminada. Esta opción hace que el enclave solo negocie X25519MLKEM768 y rechace el inicio o la conexión si la configuración TLS/HTTPS no cumple los requisitos; Bursa no continúa con una negociación clásica.
 
 `bursa nitro proxy` admite `--socket-mode` para controlar el acceso al socket y `--require-hybrid-tls` para exigir la negociación X25519MLKEM768 con el enclave:
 
@@ -369,7 +369,7 @@ Los archivos de autoridad de aprovisionamiento y de firma aceptan entradas Ed255
   --require-hybrid-tls
 ```
 
-Use, por ejemplo, `--socket-mode 0660` para permitir el acceso al grupo; el comando rechaza los modos con permisos de escritura para todo el mundo. Con `--require-hybrid-tls`, Bursa rechaza una configuración sin los requisitos TLS/HTTPS necesarios en lugar de ignorar la exigencia.
+Use, por ejemplo, `--socket-mode 0660` para permitir el acceso al grupo; el comando rechaza los modos con permisos de escritura para todo el mundo. `--require-hybrid-tls` hace que Bursa rechace una configuración sin los requisitos TLS/HTTPS necesarios en lugar de ignorar la exigencia.
 
 ***
 
