@@ -212,6 +212,14 @@ Webhook宛先では、URLと任意の基本認証値に対して、バージョ�
 
 Webhookの`format`には`adder`、`discord`、`slack`、`telegram`を指定できます。AdderはWebhookの宛先、認証情報の紐付け、形式、承認済みホスト、ローカル宛先の例外、リダイレクト、プロバイダーのクォータグループを検証します。リダイレクト、環境プロキシ、プライベートまたは予約済みの宛先アドレス、拒否対象アドレスへのDNS変更、`state-path`、TLS検証のバイパス、未宣言のオプションは拒否します。`format=discord`には少なくとも2秒のintervalが必要です。`format=slack`には`interval_ms`を1000以上に設定します。
 
+### パブリッククラウドのJSON webhook
+
+クラウド管理のJSON webhookでは、`format`を省略するか`format: adder`を指定した宛先に限り、顧客の公開HTTPS受信ホスト名をグローバルな`--managed-allow-hosts`に追加せずに使用できます。ファイルベースのルートには引き続き承認済みホストが必要で、プロバイダー固有の形式には各形式のホストポリシーが適用されます。
+
+パブリッククラウドのJSON宛先には、公開DNSホスト名、HTTPS、ポート443を使用します。Adderはホスト名と解決されたすべてのアドレスを検証し、ループバック、プライベート、予約済み、内部、その他の拒否対象となる宛先を拒否します。リダイレクトも拒否します。ループバック以外のクラウドJSON宛先では、`interval_ms`を2000以上に設定します。
+
+クラウドJSONの配信は、イベントごとに1回だけ試行します。成功なしで失敗応答が5回発生するか、HTTP `410`を1回受けると、その宛先を5分間一時停止します。HTTP `429`は失敗回数に加算せず、共有オリジンの一時停止を最大1分に制限します。一時停止後に配信可能となった次のイベントで回復を確認し、失われたイベントは再送しません。
+
 `format=telegram`では、認証情報にTelegram Bot APIの`sendMessage` URLを指定します。URLは`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`の形式で、`chat_id`を1つだけ含めます。テストではリテラルのループバックアドレスに対するHTTPも使用できます。TLS検証の無効化と基本認証はTelegramでは使用できません。Adderはmanaged modeでTelegramの送信間隔を3秒以上にし、`retry_after`を尊重します。成功レスポンスには`ok: true`が必要です。
 
 ## ChainSyncリゾルバーと取引通知
