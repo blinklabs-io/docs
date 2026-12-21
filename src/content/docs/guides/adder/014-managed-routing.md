@@ -507,11 +507,11 @@ handles one outstanding plugin event at a time and only observes that the
 plugin finished processing. Plugin channel acceptance therefore never proves
 that a provider accepted, stored, or delivered the event.
 
-External outcomes remain unknown, including an accept-then-disconnect failure
-that can cause a retry and a duplicate send. HTTP and log write errors remain
-separate diagnostics. A destination that fails or exhausts its active work
-budget remains degraded, while another customer's destination continues
-independently.
+External outcomes remain unknown. For managed destinations other than public
+cloud JSON, an accept-then-disconnect failure can cause a retry and a duplicate
+send. HTTP and log write errors remain separate diagnostics. A destination that
+fails or exhausts its active work budget remains degraded, while another
+customer's destination continues independently.
 
 HTTP attempts have a five-second deadline. Managed destination processing has
 a 15-second active work budget, excluding time waiting for its shared quota.
