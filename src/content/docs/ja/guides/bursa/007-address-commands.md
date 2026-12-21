@@ -39,7 +39,7 @@ Bursaは、`build`コマンドを通じて支払い検証鍵からCardanoウォ�
 ./bursa address build --stake-key stake.vkey --network mainnet --type reward
 ```
 
-> **検証鍵の入力:** `--payment-key` には支払い検証鍵に対応する `cardano-cli` 検証鍵エンベロープファイルを、`--stake-key` にはステーク検証鍵に対応する `cardano-cli` 検証鍵エンベロープファイルを指定します。裸のbech32/hex鍵値や別の役割のエンベロープは拒否されます。
+> **検証鍵の入力:** `--payment-key` には支払い検証鍵に対応する `cardano-cli` 検証鍵エンベロープファイルを、`--stake-key` にはステーク検証鍵に対応する `cardano-cli` 検証鍵エンベロープファイルを指定します。コマンドは裸のbech32/hex鍵値や別の役割のエンベロープを受け付けません。
 
 <a id="address-info"></a>
 
