@@ -22,6 +22,8 @@ There are currently 11 categories of commands that Bursa can run which makes it 
 > 10. [sign](#sign) - CIP-8/CIP-30 message signing and verification
 > 11. [signer](#signer) - Remote signing service
 
+Certificate and address commands that require a verification key now require a role-matching `cardano-cli` key envelope. Bursa rejects wrong-role envelopes, signing-key envelopes, and bare hex or Bech32 input in those envelope-required paths. The `--kes-vkey` input remains an exception and accepts its documented Bech32, hex, or KES envelope forms.
+
 ***
 
 <a name="wallet"></a>
