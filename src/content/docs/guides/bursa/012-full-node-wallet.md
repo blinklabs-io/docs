@@ -76,7 +76,7 @@ Set environment variables before the first launch to seed the wallet configurati
 | `BURSA_CONNECTOR` | `false` | Enables the dApp connector backend. |
 | `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` | `false` | When `true`, requires remote submission to use the hybrid `X25519MLKEM768` key exchange. The wallet fails to start when the value is not a boolean. |
 
-Wallet remote submission uses HTTPS with TLS 1.3 or later. When `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` is `true`, the listener offers only `X25519MLKEM768`; TLS 1.3 peers that support only a classical key exchange fail to connect. A TLS-terminating proxy in the path cannot satisfy this end-to-end hybrid requirement.
+Wallet remote submission requires HTTPS with TLS 1.3 or later. When `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` is `true`, the listener offers only `X25519MLKEM768`; TLS 1.3 peers that support only a classical key exchange fail to connect. A TLS-terminating proxy in the path cannot satisfy this end-to-end hybrid requirement.
 
 The wallet persists settings configured in its interface after the first run. After the wallet stores a setting, that value takes precedence over the environment variable.
 
