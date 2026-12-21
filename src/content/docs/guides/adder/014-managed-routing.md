@@ -63,6 +63,26 @@ restart the supervisor and enroll the worker again after correcting the
 configuration. Registrations without a request body remain available only when
 both network fields are omitted.
 
+### Local test limits
+
+During registration, Adder advertises `X-Adder-Local-Tests: 1`. A control
+server can return a `local_tests` object keyed by account and filter, for
+example:
+
+```json
+{"alice":{"blocks":2}}
+```
+
+Each configured count must be from `1` through `3`. An omitted `local_tests`
+field preserves legacy reporting until the lease receives explicit limits.
+An empty object `{}` or JSON `null` disables Local reporting. A successful
+report response consumes one allowance; HTTP `410 Gone` also consumes the
+allowance and ends that limited test early. An unchanged customer revision
+retains its remaining count unless the limits are disabled. During
+reassignment, Adder uses the lower of the saved and incoming count. A new
+customer revision starts a new test. The control server must persist remaining
+counts across reloads, reassignment, and worker replacement.
+
 When the registration response contains `X-Adder-Local-Matches: 1`, Adder
 posts the newest match for each account and rule to
 `/worker/v1/{id}/matches` every two seconds. Adder retains up to `256` pending
@@ -91,8 +111,9 @@ The managed flags are:
 The managed API listener accepts only a literal loopback address. Provide
 remote operator access through a separately administered secure tunnel. The
 `--managed-allow-local-targets` flag is an explicit exception for loopback
-webhook receivers used in local tests. Other webhook targets require HTTPS,
-an approved hostname, and a public destination address.
+webhook receivers used in local tests. Except for public cloud `format=adder`
+JSON receivers described below, other webhook targets require HTTPS, an
+approved hostname, and a public destination address.
 
 Set `--shai-origin` or `ADDER_SHAI_ORIGIN` to an origin, not a path. Use HTTPS
 for remote hosts or literal loopback HTTP for tests. Adder uses this feed for
@@ -271,7 +292,7 @@ and optional basic authentication values:
     }
   },
   "limit_group": "alerts.example.com",
-  "interval_ms": 1000
+  "interval_ms": 2000
 }
 ```
 
@@ -300,6 +321,19 @@ bypass, and undeclared options. The `format` option accepts `adder`, `discord`,
 `slack`, or `telegram`. `format=discord` requires an interval of at least two
 seconds, and managed Slack destinations require at least `1000` ms between
 requests.
+
+### Public cloud JSON receivers
+
+Cloud-managed `format=adder` JSON receivers can use a public hostname without
+`--managed-allow-hosts`. They must use HTTPS on port `443`. Adder validates the
+hostname and every resolved address; public destinations cannot resolve to
+loopback, private, reserved, or internal-style targets. Redirects remain
+forbidden. The `--managed-allow-local-targets` flag remains the explicit
+exception for loopback tests.
+
+File-based routes and provider-specific messaging webhooks continue to require
+approved hosts. Non-loopback cloud JSON destinations require an
+`interval_ms` of at least `2000`.
 
 Managed Telegram destinations require a credential URL in this exact form:
 `https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`. The URL
@@ -481,15 +515,22 @@ independently.
 
 HTTP attempts have a five-second deadline. Managed destination processing has
 a 15-second active work budget, excluding time waiting for its shared quota.
-Webhook retries remain bounded. A provider's `429` response and
-`Retry-After` value delay every destination in the canonical target
-authority's shared limit group; another origin progresses independently. The
-configured `interval_ms` sets the minimum spacing between attempts, including
-retries. All destinations in one authority group must use the same interval.
-Pending provider delays survive route removal and interval changes at the
-configuration cutover. The pilot supports authority-scoped quotas; an output
-that needs quotas shared across distinct authorities requires a dedicated
-adapter.
+For managed destinations other than public cloud JSON, webhook retries remain
+bounded. A provider's `429` response and `Retry-After` value delay every
+destination in the canonical target authority's shared limit group; another
+origin progresses independently. The configured `interval_ms` sets the
+minimum spacing between attempts, including retries. All destinations in one
+authority group must use the same interval. Pending provider delays survive
+route removal and interval changes at the configuration cutover. The pilot
+supports authority-scoped quotas; an output that needs quotas shared across
+distinct authorities requires a dedicated adapter.
+
+Public cloud JSON destinations make one delivery attempt per event. A
+destination enters a five-minute cooldown after five failures without a
+success or after one HTTP `410`; HTTP `429` does not consume this failure
+budget. A JSON receiver can pause its shared origin with `Retry-After` for at
+most one minute. The next eligible event probes recovery, and events missed
+during a pause are not replayed.
 
 Shutdown follows this sequence:
 
