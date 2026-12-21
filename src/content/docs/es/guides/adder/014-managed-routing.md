@@ -97,8 +97,9 @@ prueba limitada.
 Adder conserva las asignaciones restantes durante las recargas de configuración,
 las reasignaciones y el reemplazo de un trabajador. Cuando una reasignación
 combina una asignación guardada con una entrante, Adder utiliza el menor de los
-dos límites restantes. Cuando aumenta la revisión del cliente, Adder reinicia la
-prueba y aplica de nuevo su límite.
+dos límites restantes. Una recarga que mantiene la revisión conserva esos
+recuentos, salvo que `local_tests` se desactive. Cuando aumenta la revisión del
+cliente, Adder reinicia la prueba y aplica de nuevo su límite.
 
 ## Indicadores del operador y requisitos previos
 
@@ -536,8 +537,8 @@ proveedor haya aceptado, almacenado o entregado el evento.
 
 Los resultados externos siguen siendo desconocidos, incluido un fallo de
 aceptación seguido de desconexión que puede causar un reintento y un envío
-duplicado. Los errores de escritura HTTP y de registro siguen siendo
-diagnósticos independientes. Un destino que falla o agota su presupuesto de
+duplicado en los destinos que admiten reintentos. Los errores de escritura HTTP
+y de registro siguen siendo diagnósticos independientes. Un destino que falla o agota su presupuesto de
 trabajo activo permanece degradado, mientras el destino de otro cliente sigue
 funcionando de forma independiente.
 
