@@ -523,7 +523,7 @@ signer:
               profile: pool-a  # opcional: solo este perfil del agente
 ```
 
-`kes_vkeys` enumera la lista explícita de claves de verificación KES que el llamador puede certificar. `kes_agents` ofrece una fuente de confianza alternativa o adicional. Cada entrada de `signer.callers[].opcerts[].kes_agents[]` debe incluir `spki_sha256`, que contiene el resumen SHA-256 de la SPKI TLS o de atestación del agente de confianza y corresponde al valor `server_spki_sha256` que el agente registra al iniciar. `profile` es opcional y limita la confianza a ese perfil del agente.
+`kes_vkeys` enumera la lista explícita de claves de verificación KES que el llamador puede certificar. `kes_agents` ofrece una fuente de confianza alternativa o adicional. Cada entrada de `signer.callers[].opcerts[].kes_agents[]` debe incluir `spki_sha256`, que contiene el resumen SHA-256 de la SPKI TLS o de atestación del agente de confianza y corresponde al valor `server_spki_sha256` que el agente registra al iniciar, o a `attestation_spki_sha256` cuando se configura la identidad de atestación ML-DSA-65. `profile` es opcional y limita la confianza a ese perfil del agente.
 
 Cada entrada de `signer.callers[].opcerts[]` debe incluir `kes_vkeys`, `kes_agents` o ambos. Bursa valida estas entradas al iniciar y rechaza cualquier pin que no tenga exactamente 64 caracteres hexadecimales, los pines SPKI duplicados para la misma clave fría aunque difieran sus valores de `profile` y cualquier entrada que no tenga ninguna fuente de confianza. Bursa deniega la solicitud si la clave fría no aparece en la concesión. Sin `attestation`, la clave de verificación KES exacta también debe aparecer en `kes_vkeys`.
 
@@ -531,7 +531,7 @@ Cada entrada de `signer.callers[].opcerts[]` debe incluir `kes_vkeys`, `kes_agen
 
 Las solicitudes de opcert de `POST /v1/sign` pueden incluir el objeto `attestation` que produce `bursa kes-agent control gen-staged-key --attestation-out`. El llamador aún debe tener la clave fría en `signer.callers[].keys`. Bursa verifica la firma y la coincidencia exacta de la clave de verificación KES solicitada, el hash de la clave fría, el pin del agente de confianza y el `profile` opcional.
 
-Cuando la solicitud incluye `attestation`, Bursa deniega una atestación inválida o que no coincide, en lugar de ignorarla y usar `kes_vkeys`. Sin `attestation`, Bursa usa la autorización explícita de `kes_vkeys`.
+Cuando la solicitud incluye `attestation`, Bursa deniega una atestación inválida o que no coincide, en lugar de ignorarla y usar `kes_vkeys`. Configure `signer.require_mldsa65_staged_key_attestation` o `SIGNER_REQUIRE_MLDSA65_STAGED_KEY_ATTESTATION` para exigir una atestación de clave preparada firmada por ML-DSA-65; el valor predeterminado es `false`. Con este ajuste activado, Bursa devuelve HTTP `403` con el texto `opcert attestation refused: attestation is not signed by an ML-DSA-65 key` para una atestación clásica. Sin `attestation`, Bursa usa la autorización explícita de `kes_vkeys`.
 
 ### Restricciones de transacciones por llamador
 
