@@ -9,6 +9,7 @@ description: Notas de la versión de Adder
 
 ☑️ Seleccione una versión para consultar las notas completas.
 
+- Versión: v0.50.3 - *[Ver notas de la versión](../v0-50-3)*
 - Versión: v0.50.1 - *[Ver notas de la versión](../v0-50-1)*
 - Versión: v0.50.0 - *[Ver notas de la versión](../v0-50-0)*
 - Versión: v0.49.0 - *[Ver notas de la versión](../v0-49-0)*
