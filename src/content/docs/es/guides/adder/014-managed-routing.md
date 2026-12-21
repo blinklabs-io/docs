@@ -339,8 +339,8 @@ versión de credencial y el valor:
 En los trabajadores administrados en la nube, un destino `webhook` con
 `format: adder` puede usar un receptor JSON público sin incluir el nombre de
 host del cliente en `--managed-allow-hosts`. Los receptores JSON públicos de
-nube que no sean de loopback deben usar un nombre de host DNS público mediante
-HTTPS en el puerto `443`. La excepción explícita de
+nube que no sean de loopback deben usar un nombre de host DNS público, HTTPS y
+el puerto `443`. La excepción explícita de
 `--managed-allow-local-targets` sigue rigiendo los destinos de prueba de
 loopback. Cuando `webhook`
 omite el formato, Adder utiliza `adder`; esta excepción solo aplica a los
