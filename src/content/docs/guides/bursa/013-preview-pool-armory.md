@@ -218,6 +218,8 @@ Build the firmware and the host tools from the same Bursa commit, and load the n
 
 Never load an image older than the one a device has run. Older images do not know the host key staging object ([bursa#1257](https://github.com/blinklabs-io/bursa/pull/1257)), the second block of cold key objects or the record of which scope owns each one: their device wipe leaves those on the chip, and their provisioning image can import into an object another scope owns. To go back to older firmware, wipe the device with the current wipe image first.
 
+After an ML-DSA-65 host key is pinned, the device stores a versioned host-key list that older firmware cannot read. Before downgrading, use a compatible current image to remove the last ML-DSA-65 host key or wipe the device, then load the older firmware.
+
 A board with nothing on its eMMC and no microSD card boots into USB recovery mode. Load an image into RAM with [armory-boot](https://github.com/usbarmory/armory-boot), the provisioning image first:
 
 ```sh
