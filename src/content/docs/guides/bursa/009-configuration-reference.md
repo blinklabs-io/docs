@@ -334,10 +334,13 @@ Set `kes_agent.attested_listen_address` to serve `sign` mode to a block producer
 | `kes_agent.control_client_spki_sha256` | `KESAGENT_CONTROL_CLIENT_SPKI_SHA256` | Allow pinned client certificates to open remote control sessions for the implicit `default` profile. | Optional. Each value is a SHA-256 SPKI digest written as exactly 64 hexadecimal characters. When `kes_agent.profiles` is set, configure `kes_agent.profiles[].control_client_spki_sha256` in YAML for each profile instead; Bursa rejects the top-level value. Bursa requires verified client certificates on the attested TLS listener. |
 | `kes_agent.sign_client_spki_sha256` | `KESAGENT_SIGN_CLIENT_SPKI_SHA256` | Allow pinned client certificates to open remote signing sessions for the implicit `default` profile. | Optional. Each value is a SHA-256 SPKI digest written as exactly 64 hexadecimal characters. When `kes_agent.profiles` is set, configure `kes_agent.profiles[].sign_client_spki_sha256` in YAML for each profile instead; Bursa rejects the top-level value. Bursa requires verified client certificates on the attested TLS listener. |
 | `kes_agent.attested_plaintext` | `KESAGENT_ATTESTED_PLAINTEXT` | Serve the remote listener on plain TCP instead of TLS. | Defaults to `false`. When `true`, leave `attested_tls_cert_file`, `attested_tls_key_file`, and `attested_client_ca_file` unset. |
+| `kes_agent.attested_require_hybrid_tls` | `KESAGENT_ATTESTED_REQUIRE_HYBRID_TLS` | Restricts the attested listener to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Requires `attested_listen_address` with TLS and refuses `attested_plaintext`; classical-only peers fail the TLS handshake. |
 | `kes_agent.attestation_provider` | `KESAGENT_ATTESTATION_PROVIDER` | Name the attestation verifier that the producer must use. | Required when `attested_listen_address` is set. The `none` provider sends no attestation evidence. |
 | `kes_agent.attester_address` | `KESAGENT_ATTESTER_ADDRESS` | Reach the attestation adapter inside the protected workload that produces nonce-bound evidence. | Required for every provider except `none`, which rejects it. Use an `https://` URL, a loopback `http://` URL, or a `unix://` socket URL. |
+| `kes_agent.staged_key_attestation_key_file` | `KESAGENT_STAGED_KEY_ATTESTATION_KEY_FILE` | Loads the ML-DSA-65 identity seed for staged-key attestations. | Optional and usable only in `sign` mode. Provide a file containing exactly 64 hexadecimal characters. |
+| `kes_agent.require_staged_key_attestation_key` | `KESAGENT_REQUIRE_STAGED_KEY_ATTESTATION_KEY` | Requires the ML-DSA-65 staged-key attestation identity. | Defaults to `false`. In `sign` mode, Bursa refuses startup without `staged_key_attestation_key_file`; in `serve-key` mode, Bursa refuses this setting. |
 
-With TLS, the listener requires TLS 1.3 and a certificate and key. At startup the agent logs the SHA-256 fingerprint of the served certificate's public key as `server_spki_sha256`; a producer can pin that value. With `attested_plaintext`, the agent does not authenticate the remote peer. Bursa exits at startup when a remote listener setting is invalid.
+With TLS, the listener requires TLS 1.3 and a certificate and key. When `attested_require_hybrid_tls` is `true`, the listener permits only `X25519MLKEM768` and refuses classical-only peers. At startup the agent logs the SHA-256 fingerprint of the served certificate's public key as `server_spki_sha256`; a producer can pin that value for the TLS listener. When `staged_key_attestation_key_file` is set, staged-key generation instead prints `attestation_spki_sha256` for the ML-DSA-65 attestation identity, and signer grants must pin that value. With `attested_plaintext`, the agent does not authenticate the remote peer. Bursa exits at startup when a remote listener setting is invalid.
 
 The control and signing pin lists grant separate authorities. A control pin does not grant signing authority, and a signing pin does not grant control authority. Remote attested control supports only `info`, `gen-staged-key`, and `install-key`; `drop-key` remains available only through the local control socket. Bursa cannot admit a pinned remote session over plaintext or TLS without verified client certificates through `attested_client_ca_file`.
 
@@ -427,7 +430,7 @@ kes_agent:
     type: postgres
     dsn_env: BURSA_KES_AGENT_STORE_DSN
     age_recipients:
-      - age1examplerecipient
+       - age1pq1... # post-quantum hybrid recipient
     age_identity_file: /etc/bursa/kes-agent/age-identity.txt
     key_poll_interval: 10s
 ```
@@ -442,11 +445,11 @@ kes_agent:
     type: sqlite
     path: /var/lib/bursa/kes-agent/agent.db
     age_recipients:
-      - age1examplerecipient
+       - age1pq1... # post-quantum hybrid recipient
     age_identity_file: /etc/bursa/kes-agent/age-identity.txt
 ```
 
-Concurrent installs for the same SQLite file are serialized. One install succeeds; another fails unless it installs the same operational certificate. `drop-key` remains local: it removes the agent's in-memory copy without removing the stored key, so a restart can load the stored installed key again.
+Concurrent installs for the same SQLite file are serialized. One install succeeds; another fails unless it installs the same operational certificate. `drop-key` wipes the local installed and staged key records, removes the matching installed and staged records from the shared store, and removes queued key pushes. Store synchronization clears the key from replicas and prevents stale staged-key reporting; a restart does not reload the dropped key. Bursa wipes the local key even when shared-store deletion fails, returns an error, and allows `drop-key` to be retried after the store becomes reachable.
 
 ### Migrate socket permissions
 
