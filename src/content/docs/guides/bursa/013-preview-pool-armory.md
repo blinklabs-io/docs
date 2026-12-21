@@ -313,6 +313,14 @@ Without a host key, the device signs for any host on its USB link. Once one is r
 
 Register two keys: `provision.skey` on the offline machine, which signs every later provisioning and wipe request, and `host.skey` on the host, which signs transactions and opcerts. The device holds up to four, one per machine: the offline machine, a laptop, a Bursa signer service. `armory-pool host-key` writes a key mode 600 and prints the registration request for its public key; `armory-pool` refuses a key file with any group or other permission.
 
+The default `armory-pool host-key` command creates an Ed25519 host key. To create an ML-DSA-65 host key, select the algorithm explicitly:
+
+```sh
+armory-pool host-key -algorithm mldsa65 -out host.skey > host-key.json
+```
+
+The ML-DSA-65 signing key uses an `ArmoryHostSigningKey_mldsa65` envelope containing the FIPS 204 seed. The `host-key.json` registration request contains only the public key.
+
 On the offline machine, create the provisioning key and register it while the device still accepts unsigned requests:
 
 ```sh
