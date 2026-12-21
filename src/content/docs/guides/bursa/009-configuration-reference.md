@@ -149,8 +149,26 @@ The `software`/`file` signer backend loads plaintext private key material into p
 | --- | --- | --- | --- |
 | `signer.allow_insecure_file_backend` | `SIGNER_ALLOW_INSECURE_FILE_BACKEND` | `false` | Explicitly permits a `software`/`file` backend on a non-loopback signer listener. |
 | `signer.listen_address` | `SIGNER_LISTEN_ADDRESS` | `""` | Determines whether the signer listener uses a loopback address. |
+| `signer.tls_cert_file` | `SIGNER_TLS_CERT_FILE` | `""` | Provides the signer TLS certificate when the listener uses TLS. |
+| `signer.tls_key_file` | `SIGNER_TLS_KEY_FILE` | `""` | Provides the signer TLS private key when the listener uses TLS. |
+| `signer.require_hybrid_tls` | `SIGNER_REQUIRE_HYBRID_TLS` | `false` | Restricts the listener to the `X25519MLKEM768` TLS key exchange. Requires both TLS files and refuses classical-only peers. |
 
 For a configured `software`/`file` backend, Bursa refuses startup when `signer.listen_address` is non-loopback unless `signer.allow_insecure_file_backend` is `true`. The empty `signer.listen_address` value means all interfaces and counts as non-loopback for this check. A loopback listener or an explicit `true` opt-in permits startup, but Bursa emits a warning whenever the backend is in use. Use a custody backend such as `Vault` or `SOPS` instead of plaintext key material in production.
+
+The signer TLS listener requires TLS 1.3 or later. When `signer.require_hybrid_tls` is `true`, Bursa requires both TLS files, refuses plaintext or incomplete TLS configuration, and rejects classical-only peers during the TLS handshake.
+
+### Signer request authentication
+
+Configure `signer.authorized_keys` to authenticate signed signer API requests:
+
+| Configuration path | Purpose | Default or requirement |
+| --- | --- | --- |
+| `signer.authorized_keys[].caller` | Identifies the caller named by `X-Bursa-Key`. | Set a caller identifier. |
+| `signer.authorized_keys[].algorithm` | Selects the request-signing algorithm. | Defaults to `ed25519`. Set `ed25519` or `mldsa65`. |
+| `signer.authorized_keys[].public_key_hex` | Provides the caller's public key in hexadecimal form. | Set exactly one of this field or `ed25519_pubkey_hex`. Use it with either supported algorithm. |
+| `signer.authorized_keys[].ed25519_pubkey_hex` | Provides a legacy Ed25519 caller public key in hexadecimal form. | Set exactly one of this field or `public_key_hex`. Use it only with `algorithm: ed25519`. |
+
+Each authorized key must set exactly one public-key field. Bursa rejects an unknown algorithm, an algorithm and key field that do not match, or both key fields during startup. Ed25519 requests require a 64-byte raw signature, and ML-DSA-65 requests require a 3309-byte raw signature. The `X-Bursa-Signature` header carries the exact hexadecimal representation of the raw signature, so the header must contain 128 hexadecimal characters for Ed25519 or 6618 hexadecimal characters for ML-DSA-65.
 
 ## Signer JWT authentication
 
