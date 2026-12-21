@@ -271,7 +271,7 @@ and optional basic authentication values:
     }
   },
   "limit_group": "alerts.example.com",
-    "interval_ms": 2000
+  "interval_ms": 2000
 }
 ```
 
@@ -296,11 +296,11 @@ must restrict credential files in the same way as the operator token file.
 
 A cloud-managed customer JSON destination uses the `webhook` plugin with
 `format: adder`. Omitting `format` selects `adder` by default. A non-loopback
-cloud JSON destination can use a public DNS hostname with HTTPS on port `443`
+cloud JSON destination must use a public DNS hostname with HTTPS on port `443`
 without an entry in `--managed-allow-hosts`. Adder validates the hostname and
-every address returned during connection setup. Loopback, private, reserved,
-internal, special-use, and otherwise denied addresses are rejected, and
-redirects remain forbidden.
+every address returned during connection setup. Adder rejects loopback,
+private, reserved, internal, special-use, and otherwise denied addresses, and
+rejects redirects.
 
 File-based routes still require `--managed-allow-hosts`. This public-host
 exception applies only to cloud JSON `adder` destinations; Slack, Discord, and
@@ -311,11 +311,12 @@ target exception.
 Set `interval_ms` to at least `2000` for every non-loopback cloud JSON
 destination.
 
-Cloud JSON delivery sends one attempt per event. Five unsuccessful responses
-without a success, or one HTTP `410`, pauses that destination for five minutes.
-HTTP `429` does not count toward the five-failure threshold; its shared-origin
-pause lasts no longer than one minute. The next eligible event tests recovery,
-and events missed while the destination is paused are not replayed.
+Cloud JSON delivery sends one attempt per event. After five unsuccessful
+responses without a success, Adder pauses that destination for five minutes;
+Adder also pauses it for five minutes after HTTP `410`. HTTP `429` does not
+count toward the five-failure threshold, and the shared-origin pause cannot
+exceed one minute. The next eligible event tests recovery, and Adder does not
+replay events missed while the destination is paused.
 
 Adder validates webhook targets, credential bindings, formats, approved
 hosts, local target exceptions, redirects, and provider quota groups. It
