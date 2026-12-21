@@ -75,7 +75,7 @@ PUT /wallet/settings/history-expiry
 | --- | --- | --- |
 | `signer.backends[].type` | 署名バックエンドを選択します。 | `pkcs11`、`nitro`、`confidential-space`、`sops` を指定します。 |
 | `signer.backends[].address` | アテステーション付き署名バックエンドのエンドポイントです。 | `http://`、`https://`、`unix:///` のエンドポイントを指定します。 |
-| `signer.backends[].profile` | Confidential Space または SOPS バックエンドをネットワークのプロファイルに結び付けます。 | 1〜32 文字で、英字、数字、`.`、`_`、`@`、`-` を使用します。`nitro` では設定できません。 |
+| `signer.backends[].profile` | Confidential Space、Nitro、または SOPS バックエンドをネットワークのプロファイルに結び付けます。 | 1〜32 文字で、英字、数字、`.`、`_`、`@`、`-` を使用します。Nitro では、エンクレーブが提供するプロファイルのいずれかを指定します。 |
 | `signer.backends[].module` | `.so` ファイルを含む `PKCS#11` モジュールのパスです。 | 必須です。空の値は拒否されます。 |
 | `signer.backends[].token_label` | ラベルでトークンまたはスロットを選択します。 | このフィールドまたは `slot` の少なくとも一方が必須です。 |
 | `signer.backends[].slot` | スロット ID を明示して選択します。 | このフィールドまたは `token_label` の少なくとも一方が必須です。 |
@@ -85,16 +85,17 @@ PUT /wallet/settings/history-expiry
 | `signer.backends[].keys[].type` | 一致するトークンオブジェクトに Cardano の鍵の種類を割り当てます。 | 各 `keys` 項目に必須です。`payment`、`stake`、`drep`、`cc-hot`、`cc-cold`、`pool`、`policy` を使用します。 |
 | `signer.backends[].root_ca_file` | AWS Nitro Enclaves のルート証明書です。 | `nitro` で必須です。固定された AWS Nitro ルート証明書を使用します。 |
 | `signer.backends[].pcrs` | 期待する Nitro PCR インデックスと 16 進数値の組です。 | `nitro` で必須です。PCR0 が存在し、0 以外である必要があります。 |
-| `signer.backends[].host_key_file` | Nitro への署名要求を認可する署名者権限鍵ファイルです。 | `nitro` で必須です。所有者だけが読み取れるファイルを指定します。プロビジョニング権限鍵とは別の鍵を使用します。 |
+| `signer.backends[].host_key_file` | Nitro への署名要求を認可する署名者権限鍵ファイルです。 | `nitro` で必須です。所有者だけが読み取れるファイルを指定します。プロビジョニング権限鍵とは別の鍵を使用します。`ArmoryHostSigningKey_ed25519` または `ArmoryHostSigningKey_mldsa65` エンベロープを使用できます。 |
+| `signer.backends[].require_hybrid_tls` | アテステーション付きバックエンドへの TLS 接続で、X25519MLKEM768 だけを許可します。 | `nitro`、`confidential-space`、`armory` でのみ使用できます。`https://` アドレスが必要です。その他のバックエンドでは `require_hybrid_tls applies only to nitro, confidential-space and armory backends` で拒否し、HTTPS 以外のアドレスでは `require_hybrid_tls needs an https enclave address` で拒否します。既定値は `false` です。 |
 | `signer.backends[].audience` | Confidential Space アテステーショントークンに必要な audience です。 | `confidential-space` で必須です。 |
 | `signer.backends[].image_digest` | 必要な Confidential Space コンテナイメージのダイジェストです。 | `confidential-space` で必須です。`sha256:` ダイジェストを使用します。 |
 | `signer.backends[].jwks_url` | Confidential Space アテステーショントークンの署名鍵セットです。 | `confidential-space` で任意です。既定では Google の公開トークン署名セットを使用します。 |
 
-プロファイルを指定したバックエンドは、要求の `profile` と一致する場合だけその要求を処理します。同じ鍵を複数のプロファイルで保持する場合も、各プロファイルのカウンター、ウォーターマーク、発行済み記録を別々に保持します。プロファイルを指定しない要求は、その鍵を保持するバックエンドが 1 つだけの場合に限り処理します。`nitro` バックエンドはプロファイルをサポートしないため、`profile` を設定しないでください。
+プロファイルを指定したバックエンドは、要求の `profile` と一致する場合だけその要求を処理します。同じ鍵を複数のプロファイルで保持する場合も、各プロファイルのカウンター、ウォーターマーク、発行済み記録を別々に保持します。プロファイルを指定しない要求は、その鍵を保持するバックエンドが 1 つだけの場合に限り処理します。Nitro エンクレーブは起動時に指定した最大 8 個のプロファイルを提供し、Nitro バックエンドではそのいずれかを `profile` に指定できます。プロファイルなしで起動した Nitro は、プロファイルなしの要求だけを処理します。
 
-`armory` と `confidential-space` では、空でない `profile` を指定するとインベントリのアテステーション証拠がそのプロファイルに結び付きます。プロファイルを使用するプロデューサーと検証側は同時にアップグレードしてください。異なるプロファイルの証拠や従来のプロファイルなしの証拠を混在させると検証に失敗します。空の `profile` では従来のプロファイルなしの動作を使用します。`nitro` はプロファイルなしのインベントリだけを受け付けるため、`profile` を設定すると拒否します。
+`armory`、`confidential-space`、および `nitro` では、空でない `profile` を指定するとインベントリのアテステーション証拠がそのプロファイルに結び付きます。プロファイルを使用するプロデューサーと検証側は同時にアップグレードしてください。異なるプロファイルの証拠や従来のプロファイルなしの証拠を混在させると検証に失敗します。空の `profile` では従来のプロファイルなしの動作を使用します。プロファイルを設定した Nitro は、提供しているプロファイルを指定しないインベントリと要求を拒否します。
 
-Nitro では `root_ca_file` と PCR の検証に加えて、`host_key_file` に署名者権限の秘密鍵を設定します。この鍵は所有者だけが読み取れるようにし、エンクレーブの測定済みイメージに登録する署名者権限公開鍵に対応させます。プロビジョニング権限は別の鍵であり、プロビジョニング専用に管理します。
+Nitro では `root_ca_file` と PCR の検証に加えて、`host_key_file` に署名者権限の秘密鍵を設定します。この鍵は所有者だけが読み取れるようにし、エンクレーブの測定済みイメージに登録する署名者権限公開鍵に対応させます。プロビジョニング権限は別の鍵であり、プロビジョニング専用に管理します。署名者権限鍵とプロビジョニング権限鍵には、32 バイトの Ed25519 または 1952 バイトの ML-DSA-65 公開鍵を使用できます。Nitro のプロビジョニング認可署名は Ed25519 では 64 バイト、ML-DSA-65 では 3309 バイトです。
 
 ### 署名サービスの JWT 認証
 
@@ -131,6 +132,21 @@ Secret Manager は条件付きでバージョンを追加できないため、1 
 
 プロファイルごとに鍵をインポートする場合、インポートした各プロファイルのプール鍵を `bursa-confidential-space-key/3` エンベロープに保存します。起動時に指定する `--profile` の集合は、インポート時の集合と完全に一致する必要があります。プロファイルを指定しなかった場合や、過不足がある場合は起動を拒否します。以前の Bursa リリースでは `/3` エンベロープを読み取れません。共有鍵をインポートした場合は、このエンベロープを使わずに複数のプロファイルを提供できます。インポートしていないプロファイルを追加するには、`--create-profile-counter` でそのプロファイルを指定します。
 
+<a id="authorized-keys-request-signing"></a>
+
+### authorized keys による要求署名
+
+`signer.authorized_keys` は、要求への署名による認証を許可する公開鍵を登録します。各項目には `caller`、`algorithm`、`public_key_hex` を指定します。
+
+| `algorithm` | `public_key_hex` | 署名サイズ |
+| --- | --- | --- |
+| `ed25519`（省略時の既定値） | 32 バイトの公開鍵を 16 進数で指定します。 | 64 バイト |
+| `mldsa65` | FIPS 204 の ML-DSA-65 パック済み公開鍵 1952 バイトを 16 進数で指定します。 | 3309 バイト |
+
+Ed25519 では、従来の `ed25519_pubkey_hex` を `public_key_hex` の代わりに使用できます。2 つの鍵フィールドは同時に指定せず、`ed25519_pubkey_hex` は `mldsa65` と併用できません。未対応のアルゴリズム、サイズが異なる鍵、または不正なエンコードは起動時に拒否します。ML-DSA-65 署名は空のコンテキスト文字列を使用し、要求本文を読み取る前に、呼び出し元のアルゴリズムに対応する署名サイズを検証します。
+
+クライアントは `METHOD|PATH|HEX(SHA-256(body))|TIMESTAMP|NONCE` を署名し、`X-Bursa-Key`、`X-Bursa-Signature`、`X-Bursa-Timestamp`、`X-Bursa-Nonce` を送信します。`X-Bursa-Signature` は署名の小文字 16 進数表現で、Ed25519 では 64 バイト、ML-DSA-65 では 3309 バイトです。
+
 <a id="wallet-storage-and-encryption"></a>
 
 ### ウォレットの保存と暗号化
@@ -145,11 +161,14 @@ Secret Manager は条件付きでバージョンを追加できないため、1 
 | `google.secret_prefix` | `GCP_SECRET_PREFIX` | GCP Secret Manager 内のウォレット秘密情報の名前空間を指定します。 | `storage.backend` が `gcp` の場合に指定します。 |
 | `aws.kms_key_arn` | `AWS_KMS_KEY_ARN` | SOPS 暗号化に使用する AWS KMS マスター鍵を選択します。 | AWS KMS が暗号鍵を提供する場合、SOPS のマスター鍵リソースの 1 つとして設定します。 |
 | `age.recipients` | `AGE_RECIPIENTS` | SOPS 暗号化の age 受信者一覧です。 | カンマ区切りで指定します。 |
+| `age.require_post_quantum` | `AGE_REQUIRE_POST_QUANTUM` | ポスト量子ハイブリッドではない age 受信者の使用を拒否します。 | 既定値は `false` です。`true` の場合、すべての受信者に `age1pq1...` を使用します。 |
 | `storage.allow_unencrypted_wallet_storage` | `STORAGE_ALLOW_UNENCRYPTED_WALLET_STORAGE` | ウォレットを暗号化せずに保存することを許可します。 | SOPS マスター鍵なしのファイル保存、または SQLite 保存では明示的に有効にします。 |
 
 GCP バックエンドでは、`google.secret_prefix` を必ず指定します。空または不正な値を指定した場合、Bursa は GCP バックエンドの初期化に失敗します。接頭辞とウォレット名には英字、数字、ハイフン、アンダースコアだけを使用し、ウォレット名は空にできません。接頭辞とウォレット名を連結した Secret Manager ID は 255 文字を超えないようにします。Bursa は設定した接頭辞の範囲だけでウォレットの一覧表示、読み込み、保存、削除を実行します。
 
 SOPS 暗号化には、少なくとも 1 つのマスター鍵リソースの設定が必要です。不正な鍵リソースは暗号化の開始前に拒否されます。暗号化なしの保存を明示的に許可すると、ウォレットを暗号化せずに永続化できます。
+
+ポスト量子ハイブリッドの受信者には `age1pq1...` を使用します。`age1...` のような古典的な受信者は、`age.require_post_quantum` が無効な場合も使用できますが、Bursa は受信者ごとに警告をログに記録します。`age.require_post_quantum: true` または `AGE_REQUIRE_POST_QUANTUM=true` を設定すると、`age1pq1...` 以外の受信者をウォレットストレージ、SOPS 暗号化、KES ステージ済み鍵ストアで拒否します。拒否エラーは `age.require_post_quantum` と `AGE_REQUIRE_POST_QUANTUM` を示します。
 
 <a id="build-requirements"></a>
 
@@ -181,6 +200,7 @@ pkcs11 backend not compiled in (build with -tags pkcs11)
 | --- | --- | --- | --- |
 | `signer.allow_insecure_file_backend` | `SIGNER_ALLOW_INSECURE_FILE_BACKEND` | `false` | `software`/`file` バックエンドを非ループバックの署名リスナーで明示的に許可します。 |
 | `signer.listen_address` | `SIGNER_LISTEN_ADDRESS` | `""` | 署名リスナーがループバックを使用するかどうかを決めます。 |
+| `signer.require_hybrid_tls` | `SIGNER_REQUIRE_HYBRID_TLS` | `false` | TLS リスナーで X25519MLKEM768 だけを許可します。`signer.tls_cert_file` と `signer.tls_key_file` が必要です。証明書または鍵がない場合は `signer.require_hybrid_tls requires signer.tls_cert_file and signer.tls_key_file` で拒否します。 |
 
 `software`/`file` バックエンドを設定した場合、`signer.listen_address` がループバック以外で、`signer.allow_insecure_file_backend` が `true` でなければ、起動を拒否します。空の `signer.listen_address` は全インターフェイスを意味し、この検査ではループバック以外とみなします。ループバックリスナーまたは明示的な `true` の指定で起動できますが、このバックエンドの使用中は常に警告を出します。本番環境では、平文の鍵ではなく `Vault` や `SOPS` などの鍵保管バックエンドを使用してください。
 
@@ -238,7 +258,7 @@ signer:
 
 呼び出し元に運用証明書の発行を許可する場合は、`signer.callers[].opcerts` でコールド鍵と、発行対象にできる KES 検証鍵または信頼する KES エージェントを個別に指定します。`opcerts[].key` は同じ呼び出し元の `keys` に含めます。`kes_vkeys` には対象のステージ済み KES 検証鍵の明示的な許可リストを指定し、`kes_agents` には信頼する KES エージェントのピンを指定します。各運用証明書の許可設定には `kes_vkeys` または `kes_agents` の少なくとも一方が必要です。
 
-`kes_agents[].spki_sha256` は、アテステーション対象 KES エージェントの TLS/アテステーション公開鍵の SPKI フィンガープリント (`server_spki_sha256`) であり、正確に 64 文字の 16 進数で指定します。この形式でないピンは起動時に拒否します。`profile` は省略可能です。同じコールド鍵の許可設定に同じ SPKI ピンを重複して指定すると、`profile` の文字列が異なっていても起動時に拒否します。
+`kes_agents[].spki_sha256` は、アテステーション対象 KES エージェントの TLS 公開鍵の SPKI フィンガープリント (`server_spki_sha256`) であり、正確に 64 文字の 16 進数で指定します。`kes_agent.staged_key_attestation_key_file` を設定した場合は、`gen-staged-key` の出力にある `attestation_spki_sha256` を指定します。この形式でないピンは起動時に拒否します。`profile` は省略可能です。同じコールド鍵の許可設定に同じ SPKI ピンを重複して指定すると、`profile` の文字列が異なっていても起動時に拒否します。
 
 ```yaml
 signer:
@@ -258,6 +278,8 @@ signer:
 この許可は、`signer.callers[].keys` に記載したコールド鍵と、`kes_vkeys` に一覧した KES 検証鍵、または `kes_agents` の検証に成功した `attestation` に基づいて適用されます。
 
 opcert の `SignRequest` には、`bursa kes-agent control gen-staged-key --attestation-out` で保存した JSON の `attestation` オブジェクトを含めることができます。認可には呼び出し元のコールド鍵の許可設定が必要であり、署名、要求された KES 検証鍵との完全一致、コールド鍵ハッシュ、設定済みエージェントの SPKI ピン、および設定した場合の `profile` を検証します。`attestation` が存在する場合、形式不正または検証不一致の attestation は、KES 検証鍵が `kes_vkeys` に含まれていても拒否します。`attestation` を含まない要求は `kes_vkeys` による許可経路を使用します。
+
+`signer.require_mldsa65_staged_key_attestation: true`（`SIGNER_REQUIRE_MLDSA65_STAGED_KEY_ATTESTATION`）を設定すると、ステージ済み鍵の attestation に ML-DSA-65 署名を必須にします。古典的な attestation は HTTP `403` と、次の正確なメッセージで拒否します: `opcert attestation refused: attestation is not signed by an ML-DSA-65 key`。attestation がない要求は引き続き `kes_vkeys` の許可設定で判定します。既定値は `false` です。
 
 <a id="metrics"></a>
 
