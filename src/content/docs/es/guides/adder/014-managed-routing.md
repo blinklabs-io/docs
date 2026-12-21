@@ -79,6 +79,27 @@ cancela el informe activo. Los webhooks y los latidos continúan de forma
 independiente. Establezca `--managed-log-dir` explícitamente para conservar
 también el archivo de respaldo `local-log`.
 
+Los trabajadores anuncian la compatibilidad con límites de informes enviando
+`X-Adder-Local-Tests: 1` en `/worker/v1/register`. La respuesta puede incluir
+`local_tests` como un mapa de cuentas y filtros, con un límite de entre `1` y
+`3` para cada combinación. Por ejemplo:
+
+```json
+{"alice":{"blocks":2}}
+```
+
+Si la respuesta omite `local_tests`, Adder conserva los informes locales
+heredados. Un objeto vacío `{}` o el valor JSON `null` desactiva los informes
+locales. Cada respuesta correcta consume una unidad del límite correspondiente;
+una respuesta HTTP `410 Gone` también consume la asignación y termina antes la
+prueba limitada.
+
+Adder conserva las asignaciones restantes durante las recargas de configuración,
+las reasignaciones y el reemplazo de un trabajador. Cuando una reasignación
+combina una asignación guardada con una entrante, Adder utiliza el menor de los
+dos límites restantes. Cuando aumenta la revisión del cliente, Adder reinicia la
+prueba y aplica de nuevo su límite.
+
 ## Indicadores del operador y requisitos previos
 
 Los indicadores administrados son:
