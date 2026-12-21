@@ -271,7 +271,7 @@ and optional basic authentication values:
     }
   },
   "limit_group": "alerts.example.com",
-  "interval_ms": 1000
+    "interval_ms": 2000
 }
 ```
 
@@ -291,6 +291,31 @@ directory, and cannot be shared across customers. Adder does not allow the
 contents of an applied reference version to change, even when the customer
 revision advances. Publish a new version to rotate a credential. The operator
 must restrict credential files in the same way as the operator token file.
+
+### Public cloud JSON destinations
+
+A cloud-managed customer JSON destination uses the `webhook` plugin with
+`format: adder`. Omitting `format` selects `adder` by default. A non-loopback
+cloud JSON destination can use a public DNS hostname with HTTPS on port `443`
+without an entry in `--managed-allow-hosts`. Adder validates the hostname and
+every address returned during connection setup. Loopback, private, reserved,
+internal, special-use, and otherwise denied addresses are rejected, and
+redirects remain forbidden.
+
+File-based routes still require `--managed-allow-hosts`. This public-host
+exception applies only to cloud JSON `adder` destinations; Slack, Discord, and
+Telegram destinations continue to use their provider-specific host and
+allowlist rules, and local test targets continue to use the explicit local
+target exception.
+
+Set `interval_ms` to at least `2000` for every non-loopback cloud JSON
+destination.
+
+Cloud JSON delivery sends one attempt per event. Five unsuccessful responses
+without a success, or one HTTP `410`, pauses that destination for five minutes.
+HTTP `429` does not count toward the five-failure threshold; its shared-origin
+pause lasts no longer than one minute. The next eligible event tests recovery,
+and events missed while the destination is paused are not replayed.
 
 Adder validates webhook targets, credential bindings, formats, approved
 hosts, local target exceptions, redirects, and provider quota groups. It
