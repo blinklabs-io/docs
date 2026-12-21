@@ -6,7 +6,7 @@ description: Bursa の kes-agent と従来の API のセキュリティに関す
 
 ## 概要
 
-このガイドは Bursa の署名サービスと KES エージェントの設定を説明します。`signer.backends` は `pkcs11`、`nitro`、`confidential-space`、`sops` の署名バックエンドに対応します。
+このガイドは Bursa の署名サービスと KES エージェントの設定を説明します。`signer.backends` は `pkcs11`、`nitro`、`confidential-space`、`armory`、`sops` の署名バックエンドに対応します。
 
 <a id="load-a-configuration-file"></a>
 
@@ -201,6 +201,8 @@ pkcs11 backend not compiled in (build with -tags pkcs11)
 | `signer.allow_insecure_file_backend` | `SIGNER_ALLOW_INSECURE_FILE_BACKEND` | `false` | `software`/`file` バックエンドを非ループバックの署名リスナーで明示的に許可します。 |
 | `signer.listen_address` | `SIGNER_LISTEN_ADDRESS` | `""` | 署名リスナーがループバックを使用するかどうかを決めます。 |
 | `signer.require_hybrid_tls` | `SIGNER_REQUIRE_HYBRID_TLS` | `false` | TLS リスナーで X25519MLKEM768 だけを許可します。`signer.tls_cert_file` と `signer.tls_key_file` が必要です。証明書または鍵がない場合は `signer.require_hybrid_tls requires signer.tls_cert_file and signer.tls_key_file` で拒否します。 |
+
+署名サービスの TLS リスナーは TLS 1.3 を必要とします。既定では、TLS 1.3 クライアントが対応するハイブリッド鍵交換を優先し、対応しない場合は古典的な鍵交換を使用します。`signer.require_hybrid_tls: true` を設定すると X25519MLKEM768 だけを許可し、対応しないクライアントを拒否します。
 
 `software`/`file` バックエンドを設定した場合、`signer.listen_address` がループバック以外で、`signer.allow_insecure_file_backend` が `true` でなければ、起動を拒否します。空の `signer.listen_address` は全インターフェイスを意味し、この検査ではループバック以外とみなします。ループバックリスナーまたは明示的な `true` の指定で起動できますが、このバックエンドの使用中は常に警告を出します。本番環境では、平文の鍵ではなく `Vault` や `SOPS` などの鍵保管バックエンドを使用してください。
 
@@ -454,7 +456,7 @@ SQLite ストアでは、Bursa はデータベースファイルを作成し、�
 
 SQLite は 1 台のホストで 1 つのエージェントを実行するために使用します。2 つ目の独立したエージェントを別のホストで実行するために SQLite ファイルをコピーしないでください。複数のレプリカでストレージを共有する場合は PostgreSQL ストアを使用します。SQLite ファイルは、`age_recipients` と `age_identity_file` のペアがない場合はガードだけを保持します。ペアを設定した場合は封印したインストール済み KES 鍵も保持し、再起動後にファイルから鍵を読み込みます。
 
-SQLite ストアへの同時の鍵のインストールは直列化されます。`drop-key` は `active` でインストール済み記録を、`staged` でステージ済み記録を、`all` で両方を共有ストアから削除します。削除後、他のレプリカは次回の同期でその鍵の提供を停止し、再起動しても削除した鍵を読み込みません。共有ストアの削除に失敗した場合は、エージェントがローカルの鍵を消去してエラーを返すため、ストアが復旧した後に `drop-key` を再実行します。
+共有ストアへの同時の鍵のインストールは直列化されます。PostgreSQL または SQLite の共有ストアで `drop-key` を実行すると、`active` はインストール済み記録を、`staged` はステージ済み記録を、`all` は両方を削除します。削除後、他のレプリカは次回の同期でその鍵の提供を停止し、再起動しても削除した鍵を読み込みません。共有ストアの削除に失敗した場合は、エージェントがローカルの鍵を消去してエラーを返すため、ストアが復旧した後に `drop-key` を再実行します。
 
 `age_recipients` と `age_identity_file` がない場合、各レプリカまたはエージェントは自身の KES 鍵をメモリ内にのみ保持し、ストアはスロットガードのみを保存します。設定した場合、エージェントはステージ済みの鍵を `age_recipients` 宛てに age で封印してストアに保存し、各レプリカまたはエージェントは `age_identity_file` のアイデンティティでインストール済みの鍵の封印を解きます。
 
