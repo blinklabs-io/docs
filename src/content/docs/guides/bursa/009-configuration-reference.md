@@ -116,11 +116,14 @@ Configure wallet persistence and SOPS encryption with the following fields:
 | `google.project` | `GOOGLE_PROJECT` | Selects the Google Cloud project that contains the wallet secrets. | Set this field when using the `gcp` storage backend. |
 | `google.secret_prefix` | `GCP_SECRET_PREFIX` | Sets the namespace prefix for wallet secrets in Google Cloud Secret Manager. | Required and non-empty when `storage.backend` is `gcp`; use only letters, numbers, hyphens, or underscores, and leave room for a wallet name within the combined 255-character Secret Manager ID limit. |
 | `age.recipients` | `AGE_RECIPIENTS` | Lists age recipients for SOPS encryption. | Provide recipients as a comma-separated value. |
+| `age.require_post_quantum` | `AGE_REQUIRE_POST_QUANTUM` | Requires post-quantum hybrid Age recipients. | Defaults to `false`. When `true`, Bursa rejects non-hybrid recipients for wallet storage and SOPS encryption, and for KES staged-key storage. |
 | `storage.allow_unencrypted_wallet_storage` | `STORAGE_ALLOW_UNENCRYPTED_WALLET_STORAGE` | Allows wallet persistence without encryption. | Explicitly enable this opt-in for file storage without a SOPS master key or for SQLite storage. |
 
 The `gcp` backend refuses to start when `google.secret_prefix` is empty or contains characters other than letters, numbers, hyphens, or underscores. Wallet names must use the same characters, and the prefix plus wallet name must fit within the 255-character Secret Manager ID limit. Bursa scopes list, load, save, and delete operations to the configured prefix namespace.
 
 SOPS encryption requires at least one configured master-key resource. Bursa rejects malformed key resources before encryption starts. The unencrypted-storage opt-in permits unencrypted wallet persistence.
+
+Use `age1pq1...` as the post-quantum hybrid recipient format for `age.recipients` and `kes_agent.store.age_recipients`. When `age.require_post_quantum` is `false`, Bursa accepts classical recipients but logs a warning for each one. When it is `true`, Bursa rejects classical recipients during wallet storage initialization, SOPS encryption, or KES staged-key store setup.
 
 ## Build requirements
 
