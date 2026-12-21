@@ -454,7 +454,7 @@ SQLite ストアでは、Bursa はデータベースファイルを作成し、�
 
 SQLite は 1 台のホストで 1 つのエージェントを実行するために使用します。2 つ目の独立したエージェントを別のホストで実行するために SQLite ファイルをコピーしないでください。複数のレプリカでストレージを共有する場合は PostgreSQL ストアを使用します。SQLite ファイルは、`age_recipients` と `age_identity_file` のペアがない場合はガードだけを保持します。ペアを設定した場合は封印したインストール済み KES 鍵も保持し、再起動後にファイルから鍵を読み込みます。
 
-SQLite ストアへの同時の鍵のインストールは直列化されます。`drop-key` は引き続きローカル操作であり、SQLite ファイルに保存した鍵の記録は変更しません。エージェントは次回の起動時にその保存済みの鍵を読み込みます。
+SQLite ストアへの同時の鍵のインストールは直列化されます。`drop-key` は `active` でインストール済み記録を、`staged` でステージ済み記録を、`all` で両方を共有ストアから削除します。削除後、他のレプリカは次回の同期でその鍵の提供を停止し、再起動しても削除した鍵を読み込みません。共有ストアの削除に失敗した場合は、エージェントがローカルの鍵を消去してエラーを返すため、ストアが復旧した後に `drop-key` を再実行します。
 
 `age_recipients` と `age_identity_file` がない場合、各レプリカまたはエージェントは自身の KES 鍵をメモリ内にのみ保持し、ストアはスロットガードのみを保存します。設定した場合、エージェントはステージ済みの鍵を `age_recipients` 宛てに age で封印してストアに保存し、各レプリカまたはエージェントは `age_identity_file` のアイデンティティでインストール済みの鍵の封印を解きます。
 
@@ -517,13 +517,14 @@ DSN は、YAML ファイルにパスワードを埋め込まず、指定した�
 | --- | --- | --- | --- |
 | `api.tls_cert_file` | `API_TLS_CERT_FILE` | このファイルのサーバー TLS 証明書を提示します。 | 非ループバックのリスナーでは必須です。 |
 | `api.tls_key_file` | `API_TLS_KEY_FILE` | このファイルのサーバー TLS 秘密鍵を使用します。 | 非ループバックのリスナーでは必須です。 |
+| `api.require_hybrid_tls` | `API_REQUIRE_HYBRID_TLS` | API の TLS リスナーで X25519MLKEM768 だけを許可します。 | 既定値は `false`。`api.tls_cert_file` と `api.tls_key_file` が必要で、ない場合は `api.require_hybrid_tls needs api.tls_cert_file and api.tls_key_file` で拒否します。 |
 | `api.jwt_secret` | `API_JWT_SECRET` | HS256 シークレットで Bearer トークンを認証します。 | `api.jwks_url` の代わりに使用し、32 バイト以上を指定します。 |
 | `api.jwks_url` | `API_JWKS_URL` | JWKS エンドポイントで Bearer トークンを認証します。 | `api.jwt_secret` の代わりに使用します。ループバックでの開発を除き HTTPS が必須です。 |
 | `api.jwt_issuer` | `API_JWT_ISSUER` | Bearer トークンの issuer を制限します。 | 受け入れる issuer を制限する場合に設定します。 |
 | `api.jwt_audience` | `API_JWT_AUDIENCE` | Bearer トークンの対象 audience を指定します。 | 空でない値を指定します。 |
 | `api.jwt_admin_subjects` | `API_JWT_ADMIN_SUBJECTS` | 永続化したウォレットの管理用 JWT subject の、空でない許可リストです。 | いずれかのウォレットストレージを設定する場合、1 つ以上の空でない subject が必要です。リストが空または未設定なら起動を拒否します。 |
 
-ループバック以外の従来の API リスナーには、読み取り可能な TLS ファイルの両方と、Bearer の信頼元 `api.jwt_secret` または `api.jwks_url` のちょうど一方が必要です。信頼元がちょうど 1 つでなければ起動を拒否します。どちらかの信頼元を設定する場合は `api.jwt_audience` も必須で、すべての Bearer トークンの `aud` クレームを同じ値にします。audience がない、または一致しないトークンは認証に失敗します。HS256 シークレットは 32 バイト以上が必要です。JWKS URL は HTTPS を使用し、ループバックでの開発に限り HTTP を使用できます。
+ループバック以外の従来の API リスナーには、読み取り可能な TLS ファイルの両方と、Bearer の信頼元 `api.jwt_secret` または `api.jwks_url` のちょうど一方が必要です。TLS リスナーは TLS 1.3 を使用し、TLS 1.2 だけを提供するクライアントまたはプロキシはハンドシェイクに失敗します。既定では、API は X25519MLKEM768 を優先し、相手が対応しない場合は古典的な鍵交換を使用します。`api.require_hybrid_tls: true` を設定すると X25519MLKEM768 だけを許可します。信頼元がちょうど 1 つでなければ起動を拒否します。どちらかの信頼元を設定する場合は `api.jwt_audience` も必須で、すべての Bearer トークンの `aud` クレームを同じ値にします。audience がない、または一致しないトークンは認証に失敗します。HS256 シークレットは 32 バイト以上が必要です。JWKS URL は HTTPS を使用し、ループバックでの開発に限り HTTP を使用できます。
 
 API は既定でループバックを使用します。TLS ファイルを省略したループバックでの開発は平文で利用できますが、ループバック以外のリスナーでは TLS と Bearer 認証が必須です。
 
