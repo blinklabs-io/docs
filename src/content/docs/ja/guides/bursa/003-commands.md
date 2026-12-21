@@ -284,6 +284,7 @@ APIでは、`/api/tx/sign` と `/api/tx/assemble` の `tx_cbor` にも同じEra�
   --wif-credentials /etc/bursa/wif.json \
   --tls-cert-file /etc/bursa/workload.crt \
   --tls-key-file /etc/bursa/workload.key \
+  --require-hybrid-tls \
   --client-ca-file /etc/bursa/signer-ca.crt \
   --profile pool@mainnet --profile pool@preview \
   --create-profile-counter pool@preview
@@ -300,10 +301,11 @@ Confidential Space の VM には永続ストレージがありません。ロー
   --tls-secret "projects/$PROJECT/secrets/$TLS_SECRET" \
   --wif-credentials /etc/bursa/wif.json \
   --client-ca-file /etc/bursa/signer-ca.crt \
+  --require-hybrid-tls \
   --profile pool@mainnet --profile pool@preview
 ```
 
-`--state-secret` は `--wrapped-key-file`、`--counter-bucket`、`--counter-object` と同時に指定できず、`--tls-secret` は `--tls-cert-file`、`--tls-key-file` と同時に指定できません。各プロファイルのカウンターは Cloud Storage のオブジェクトではなく、状態シークレット内のレコードになります。Bursa はどちらのシークレットも作成せず、このモードではプールのコールド鍵を生成しません。インポートで状態シークレットに鍵を書き込むまで、通常の起動は失敗します。クライアント CA と Workload Identity Federation の設定は秘密情報ではないため、Bursa のイメージから派生したイメージに含めてください。権限と障害時の動作は [Confidential Space のカストディの永続化](/ja/guides/bursa/009-configuration-reference/#confidential-space-custody-persistence) を参照してください。
+`--state-secret` は `--wrapped-key-file`、`--counter-bucket`、`--counter-object` と同時に指定できず、`--tls-secret` は `--tls-cert-file`、`--tls-key-file` と同時に指定できません。各プロファイルのカウンターは Cloud Storage のオブジェクトではなく、状態シークレット内のレコードになります。Bursa はどちらのシークレットも作成せず、このモードではプールのコールド鍵を生成しません。インポートで状態シークレットに鍵を書き込むまで、通常の起動は失敗します。`--require-hybrid-tls` は既定で無効です。有効にするとワークロードはTLS 1.3と `X25519MLKEM768` だけを使用し、従来の鍵交換しかサポートしないピアを拒否します。必要なTLS証明書または鍵がない設定も拒否します。クライアントCAとWorkload Identity Federationの設定は秘密情報ではないため、Bursaのイメージから派生したイメージに含めてください。権限と障害時の動作は [Confidential Space のカストディの永続化](/ja/guides/bursa/009-configuration-reference/#confidential-space-custody-persistence) を参照してください。
 
 #### 既存のプールのコールド鍵をインポートする
 
@@ -314,6 +316,7 @@ Confidential Space の VM には永続ストレージがありません。ロー
   --listen :8080 \
   --import \
   --import-authority-file /etc/bursa/import-authority.pub \
+  --require-hybrid-tls \
   --audience "$WORKLOAD_AUDIENCE" \
   --kms-key "$KMS_KEY_RESOURCE" \
   --state-secret "projects/$PROJECT/secrets/$STATE_SECRET" \
@@ -322,7 +325,7 @@ Confidential Space の VM には永続ストレージがありません。ロー
   --client-ca-file /etc/bursa/signer-ca.crt
 ```
 
-`--import` には `--state-secret` と `--import-authority-file` が必要で、`--profile` と `--create-profile-counter` は指定できません。プロファイルはインポートのリクエストで指定します。`--import-authority-file` にはプロビジョニング権限の Ed25519 公開鍵を 16 進数で保存します。この鍵は署名クライアントの TLS の ID とは別の鍵にする必要があります。インポートモードのワークロードはインポート用のルートだけを提供し、署名は行わず、インポートが 1 回成功すると終了します。
+`--import` には `--state-secret` と `--import-authority-file` が必要で、`--profile` と `--create-profile-counter` は指定できません。プロファイルはインポートのリクエストで指定します。`--import-authority-file` にはEd25519またはML-DSA-65のプロビジョニング権限入力を指定します。この鍵は署名クライアントのTLSのIDとは別の鍵にする必要があります。インポートモードのワークロードはインポート用のルートだけを提供し、署名は行わず、インポートが1回成功すると終了します。
 
 コールド鍵を保持するマシンでインポートクライアントを実行します。
 
@@ -335,13 +338,14 @@ Confidential Space の VM には永続ストレージがありません。ロー
   --audience "$WORKLOAD_AUDIENCE" \
   --image-digest sha256:IMAGE_DIGEST \
   --kms-key "$KMS_KEY_RESOURCE" \
+  --require-hybrid-tls \
   --signing-key-file pool-cold.skey \
   --vkey-file pool-cold.vkey \
   --authority-key-file import-authority.key \
   --profile pool@mainnet=8 --profile pool@preview=0
 ```
 
-クライアントは、オーディエンスとイメージのダイジェストを含むワークロードのアテステーショントークンを検証してから、鍵をワークロード向けに封印して送信します。`--signing-key-file` には拡張されていない `StakePoolSigningKey_ed25519` ファイルを指定し、その鍵から `--vkey-file` の鍵が導出できる必要があります。`--authority-key-file` にはプロビジョニング権限の Ed25519 シードを 16 進数で保存します。各 `--profile` は `NAME=NEXT` の形式で、`NEXT` はそのプロファイルが次に署名できる運用証明書の発行番号です。オンチェーンかどうかにかかわらずそのプロファイルで署名した最大の発行番号に 1 を加えた値とし、そのプロファイルのネットワークにおけるプールのオンチェーンのカウンターに 1 を加えた値を下回らないようにします。一度も発行していないプロファイルには `0` を指定します。先に以前の署名者での証明書の発行を停止してください。インポート後にワークロードが `NEXT` を修正することはできません。
+クライアントは、オーディエンスとイメージのダイジェストを含むワークロードのアテステーショントークンを検証してから、鍵をワークロード向けに封印して送信します。`--signing-key-file` には拡張されていない `StakePoolSigningKey_ed25519` ファイルを指定し、その鍵から `--vkey-file` の鍵が導出できる必要があります。`--authority-key-file` にはEd25519またはML-DSA-65のプロビジョニング権限入力を指定します。各 `--profile` は `NAME=NEXT` の形式で、`NEXT` はそのプロファイルが次に署名できる運用証明書の発行番号です。オンチェーンかどうかにかかわらずそのプロファイルで署名した最大の発行番号に1を加えた値とし、そのプロファイルのネットワークにおけるプールのオンチェーンのカウンターに1を加えた値を下回らないようにします。一度も発行していないプロファイルには `0` を指定します。先に以前の署名者での証明書の発行を停止してください。インポート後にワークロードが `NEXT` を修正することはできません。`--require-hybrid-tls` を指定すると、インポートクライアントはTLS 1.3とHTTPSを要求し、`X25519MLKEM768` だけを使用します。従来の鍵交換しかサポートしないピアやTLSを終端するプロキシ経由の接続を拒否します。このオプションは既定で無効です。
 
 プロファイルごとに異なる鍵をインポートする場合は、両方の繰り返し指定可能な鍵フラグに、対応する `NAME=FILE` エントリを指定します。
 
@@ -376,8 +380,13 @@ Confidential Space の VM には永続ストレージがありません。ロー
   --server-key-file /etc/bursa/nitro/server-key.pem \
   --client-ca-file /etc/bursa/nitro/proxy-ca.pem \
   --provision-authority-file /etc/bursa/nitro/provision-authority.hex \
-  --signer-authority-file /etc/bursa/nitro/signer-authority.hex
+  --signer-authority-file /etc/bursa/nitro/signer-authority.hex \
+  --profile pool-mainnet \
+  --profile pool-preview \
+  --require-hybrid-tls
 ```
+
+プロビジョニング権限と署名者権限には、Ed25519またはML-DSA-65の権限入力を指定します。2つの権限は同じものにできません。`--profile` は最大8回まで繰り返し指定でき、検証済みのプロファイル名を使用します。プロファイルを設定すると、署名またはインベントリの各リクエストにいずれかのプロファイルを指定する必要があり、運用証明書のカウンターはプロファイルごとに分離されます。`--profile` を指定しない場合、エンクレーブはプロファイルなしで動作し、プロファイルなしのリクエストだけを受け付けます。再起動時はプロファイル設定と封印済みカウンター状態を一致させてください。`--require-hybrid-tls` は既定で無効です。有効にするとTLS 1.3と `X25519MLKEM768` だけを使用し、従来の鍵交換しかサポートしないピアを拒否します。
 
 ### Nitro proxy
 
@@ -392,8 +401,11 @@ Confidential Space の VM には永続ストレージがありません。ロー
   --client-cert-file /etc/bursa/nitro/proxy.pem \
   --client-key-file /etc/bursa/nitro/proxy-key.pem \
   --enclave-server-name "$ENCLAVE_SERVER_NAME" \
-  --socket /run/bursa/nitro.sock --socket-mode 0660
+  --socket /run/bursa/nitro.sock --socket-mode 0660 \
+  --require-hybrid-tls
 ```
+
+`0660` は所有者とグループのアクセスを許可します。Bursaは全ユーザーが書き込めるソケットモードを拒否します。`--require-hybrid-tls` は既定で無効です。有効にするとNitroのエンクレーブとプロキシはTLS 1.3と `X25519MLKEM768` だけを使用し、従来の鍵交換しかサポートしないピアやエンクレーブ接続前にTLSを終端するプロキシ経由の接続を拒否します。
 
 ***
 
