@@ -270,7 +270,7 @@ Una VM de Confidential Space no tiene almacenamiento persistente. Para ejecutar 
   --require-hybrid-tls
 ```
 
-`--state-secret` no se puede combinar con `--wrapped-key-file`, `--counter-bucket` ni `--counter-object`, y `--tls-secret` no se puede combinar con `--tls-cert-file` ni `--tls-key-file`. Cada contador de perfil es un registro dentro del secreto de estado en lugar de un objeto de Cloud Storage. Bursa no crea ninguno de los dos secretos y en este modo nunca genera una clave fría de pool: un inicio normal falla hasta que una importación escribe la clave en el secreto de estado. La CA de clientes y la configuración de Workload Identity Federation no son secretas; inclúyelas en una imagen derivada de la imagen de Bursa. `--require-hybrid-tls` está desactivado de forma predeterminada. Cuando se activa, solo permite la negociación X25519MLKEM768 y Bursa rechaza el inicio si faltan los requisitos TLS o HTTPS, en lugar de continuar con una conexión que no cumpla la opción. Consulta [Persistencia de la custodia de Confidential Space](/es/guides/bursa/009-configuration-reference/#confidential-space-custody-persistence) para los permisos y el comportamiento ante fallos.
+`--state-secret` no se puede combinar con `--wrapped-key-file`, `--counter-bucket` ni `--counter-object`, y `--tls-secret` no se puede combinar con `--tls-cert-file` ni `--tls-key-file`. Cada contador de perfil es un registro dentro del secreto de estado en lugar de un objeto de Cloud Storage. Bursa no crea ninguno de los dos secretos y en este modo nunca genera una clave fría de pool: un inicio normal falla hasta que una importación escribe la clave en el secreto de estado. La CA de clientes y la configuración de Workload Identity Federation no son secretas; inclúyelas en una imagen derivada de la imagen de Bursa. `--require-hybrid-tls` está desactivado de forma predeterminada. Con esta opción, Bursa solo permite la negociación X25519MLKEM768 y rechaza el inicio si faltan los requisitos TLS o HTTPS, en lugar de continuar con una conexión que no cumpla la opción. Consulta [Persistencia de la custodia de Confidential Space](/es/guides/bursa/009-configuration-reference/#confidential-space-custody-persistence) para los permisos y el comportamiento ante fallos.
 
 #### Importar una clave fría de pool existente
 
@@ -346,7 +346,7 @@ El comando `bursa nitro enclave` requiere `--signer-authority-file` junto con `-
   --client-ca-file /etc/bursa/nitro/proxy-ca.pem \
   --provision-authority-file /etc/bursa/nitro/provision-authority.hex \
   --signer-authority-file /etc/bursa/nitro/signer-authority.hex \
-  --profile pool@mainnet --profile pool@preview \
+  --profile PROFILE_A --profile PROFILE_B \
   --require-hybrid-tls
 ```
 
