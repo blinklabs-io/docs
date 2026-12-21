@@ -91,8 +91,9 @@ The managed flags are:
 The managed API listener accepts only a literal loopback address. Provide
 remote operator access through a separately administered secure tunnel. The
 `--managed-allow-local-targets` flag is an explicit exception for loopback
-webhook receivers used in local tests. Other webhook targets require HTTPS,
-an approved hostname, and a public destination address.
+webhook receivers used in local tests. Except for that local test exception,
+file-based webhook targets and provider-specific formats require HTTPS, an
+approved hostname, and a public destination address.
 
 Set `--shai-origin` or `ADDER_SHAI_ORIGIN` to an origin, not a path. Use HTTPS
 for remote hosts or literal loopback HTTP for tests. Adder uses this feed for
@@ -300,7 +301,7 @@ cloud JSON destination must use a public DNS hostname with HTTPS on port `443`
 without an entry in `--managed-allow-hosts`. Adder validates the hostname and
 every address returned during connection setup. Adder rejects loopback,
 private, reserved, internal, special-use, and otherwise denied addresses, and
-rejects redirects.
+the general webhook checks below also reject redirects.
 
 File-based routes still require `--managed-allow-hosts`. This public-host
 exception applies only to cloud JSON `adder` destinations; Slack, Discord, and
