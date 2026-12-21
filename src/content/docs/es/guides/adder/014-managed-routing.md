@@ -319,7 +319,7 @@ para la URL y los valores opcionales de autenticación básica:
     }
   },
   "limit_group": "alerts.example.com",
-  "interval_ms": 1000
+  "interval_ms": 2000
 }
 ```
 
