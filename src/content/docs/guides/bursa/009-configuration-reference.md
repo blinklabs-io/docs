@@ -255,7 +255,7 @@ signer:
 
 Every opcert grant must contain `kes_vkeys`, `kes_agents`, or both. The signer rejects a grant with neither list during startup.
 
-An opcert `POST /v1/sign` request may include the optional `attestation` object returned by `bursa kes-agent control gen-staged-key --attestation-out`. When present, the signer verifies the attestation signature and requires the attestation to match the requested `kes_vkey`, the cold-key hash, and a configured `kes_agents[]` SPKI pin. When a pin includes `profile`, the attestation profile must match it. The signer refuses a present but invalid attestation, even when the requested vkey also appears in `kes_vkeys`; requests without an attestation continue through the explicit `kes_vkeys` path.
+An opcert `POST /v1/sign` request may include the optional `attestation` object returned by `bursa kes-agent control gen-staged-key --attestation-out`. When present, the signer verifies the attestation signature and requires the attestation to match the requested `kes_vkey`, the cold-key hash, and a configured `kes_agents[]` SPKI pin. When a pin includes `profile`, the attestation profile must match it. Set `signer.require_mldsa65_staged_key_attestation` to require an ML-DSA-65 staged-key attestation; it defaults to `false`, and the signer returns HTTP `403` with `opcert attestation refused: attestation is not signed by an ML-DSA-65 key` for a classical attestation. The signer refuses a present but invalid attestation, even when the requested vkey also appears in `kes_vkeys`; requests without an attestation continue through the explicit `kes_vkeys` path.
 
 ## Signer health endpoints
 
@@ -463,13 +463,14 @@ Configure the legacy API under the `api` YAML key.
 | --- | --- | --- | --- |
 | `api.tls_cert_file` | `API_TLS_CERT_FILE` | Present the server TLS certificate from this file. | Set for a non-loopback listener. |
 | `api.tls_key_file` | `API_TLS_KEY_FILE` | Present the server TLS private key from this file. | Set for a non-loopback listener. |
+| `api.require_hybrid_tls` | `API_REQUIRE_HYBRID_TLS` | Restricts the API listener to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Requires both API TLS files and rejects classical-only clients. |
 | `api.jwt_secret` | `API_JWT_SECRET` | Authenticate bearer tokens with an HS256 secret. | Use instead of `api.jwks_url`; provide at least 32 bytes. |
 | `api.jwks_url` | `API_JWKS_URL` | Authenticate bearer tokens through a JWKS endpoint. | Use instead of `api.jwt_secret`; Bursa requires HTTPS except for loopback development. |
 | `api.jwt_issuer` | `API_JWT_ISSUER` | Constrain the issuer that bearer tokens can contain. | Set to constrain the accepted issuer. |
 | `api.jwt_audience` | `API_JWT_AUDIENCE` | Matches the required `aud` claim in bearer tokens. | Required when `api.jwt_secret` or `api.jwks_url` is configured. |
 | `api.jwt_admin_subjects` | `API_JWT_ADMIN_SUBJECTS` | Defines the non-empty JWT subject allowlist for persisted wallet administration. | Whenever any wallet-storage backend is configured, include at least one non-empty subject. Bursa refuses startup when the list is empty or missing. |
 
-A non-loopback legacy API listener must provide both readable TLS files and exactly one bearer trust source: `api.jwt_secret` or `api.jwks_url`. Bursa rejects startup unless it receives exactly one source. When an operator configures either trust source, `api.jwt_audience` is mandatory and every bearer token must carry the same value in its `aud` claim; Bursa rejects a missing or mismatched audience. An HS256 secret must contain at least 32 bytes. A JWKS URL must use HTTPS, while loopback development can use HTTP.
+A non-loopback legacy API listener must provide both readable TLS files and exactly one bearer trust source: `api.jwt_secret` or `api.jwks_url`. Bursa rejects startup unless it receives exactly one source. When an operator configures either trust source, `api.jwt_audience` is mandatory and every bearer token must carry the same value in its `aud` claim; Bursa rejects a missing or mismatched audience. An HS256 secret must contain at least 32 bytes. A JWKS URL must use HTTPS, while loopback development can use HTTP. API TLS requires TLS 1.3 or later. When `api.require_hybrid_tls` is `true`, Bursa requires both API TLS files and rejects classical-only clients during the TLS handshake.
 
 The default API listener uses loopback. Bursa can keep loopback development in plaintext when operators omit TLS files, but Bursa requires TLS and bearer authentication for a non-loopback listener.
 
