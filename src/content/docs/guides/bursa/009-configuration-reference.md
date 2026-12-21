@@ -73,7 +73,7 @@ Add a backend entry under `signer.backends`, set its `type` to the selected back
 | `signer.backends[].root_ca_file` | Specifies the AWS Nitro Enclaves root certificate. | Required for `nitro`; use the pinned AWS Nitro root certificate. |
 | `signer.backends[].pcrs` | Specifies expected Nitro PCR index and hexadecimal value pairs. | Required for `nitro`; PCR0 must be present and nonzero. |
 | `signer.backends[].host_key_file` | Supplies the signer authority key for Nitro challenge-bound signing. | Required for `nitro`; use Ed25519 or ML-DSA-65 authority key material in an owner-only key file. The signer authority must differ from the provisioning authority. |
-| `signer.backends[].require_hybrid_tls` | Restricts a supported network signer backend to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Use only with a supported backend and an address that provides HTTPS; Bursa rejects unsupported backend types, missing listener material or address, plaintext endpoints, and Unix endpoints where HTTPS is required. Classical-only peers fail the TLS handshake. |
+| `signer.backends[].require_hybrid_tls` | Restricts a supported network signer backend to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Use only with a supported backend and a configured address; Bursa rejects unsupported backend types, missing addresses, plaintext endpoints, and Unix endpoints where HTTPS is required. Classical-only peers fail the TLS handshake. |
 | `signer.backends[].audience` | Specifies the audience that a Confidential Space attestation token must contain. | Required for `confidential-space`. |
 | `signer.backends[].image_digest` | Specifies the required Confidential Space container image digest. | Required for `confidential-space`; use a `sha256:` digest. |
 | `signer.backends[].jwks_url` | Specifies the token-signing key set for Confidential Space attestation tokens. | Optional for `confidential-space`; defaults to Google's published token-signing set. |
@@ -251,7 +251,7 @@ signer:
 | `signer.callers[].keys[]` | Include the cold key that the caller may use for operational certificates. | Bursa denies the caller's operational-certificate request. |
 | `signer.callers[].opcerts[].key` | Match a cold key in the same caller's `keys` list. | Bursa rejects the caller grant or denies the request. |
 | `signer.callers[].opcerts[].kes_vkeys[]` | Optionally list each exact staged KES verification key that the caller may certify without an attestation. | Bursa denies an unlisted KES verification key when the request has no attestation. |
-| `signer.callers[].opcerts[].kes_agents[]` | Optionally trust an agent for this cold key. Each entry requires `spki_sha256`, the agent's attestation/TLS server SPKI SHA-256, the same identity exposed as `server_spki_sha256` by the attested KES listener, and may include `profile`. | Bursa requires the pin to decode to exactly 64 hexadecimal characters (32 bytes) and rejects duplicate SPKI pins for one cold-key grant, even when their `profile` values differ. |
+| `signer.callers[].opcerts[].kes_agents[]` | Optionally trust an agent for this cold key. Each entry requires `spki_sha256`, which normally matches the attested KES listener's `server_spki_sha256`; when `staged_key_attestation_key_file` is set, use the `attestation_spki_sha256` value instead. Entries may include `profile`. | Bursa requires the pin to decode to exactly 64 hexadecimal characters (32 bytes) and rejects duplicate SPKI pins for one cold-key grant, even when their `profile` values differ. |
 
 Every opcert grant must contain `kes_vkeys`, `kes_agents`, or both. The signer rejects a grant with neither list during startup.
 
@@ -463,7 +463,7 @@ Configure the legacy API under the `api` YAML key.
 | --- | --- | --- | --- |
 | `api.tls_cert_file` | `API_TLS_CERT_FILE` | Present the server TLS certificate from this file. | Set for a non-loopback listener. |
 | `api.tls_key_file` | `API_TLS_KEY_FILE` | Present the server TLS private key from this file. | Set for a non-loopback listener. |
-| `api.require_hybrid_tls` | `API_REQUIRE_HYBRID_TLS` | Restricts the API listener to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Requires both API TLS files and rejects classical-only clients. |
+| `api.require_hybrid_tls` | `API_REQUIRE_HYBRID_TLS` | Restricts the API listener to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Requires an API listen address and both TLS files; Bursa rejects missing listener material or address, plaintext, and classical-only clients. |
 | `api.jwt_secret` | `API_JWT_SECRET` | Authenticate bearer tokens with an HS256 secret. | Use instead of `api.jwks_url`; provide at least 32 bytes. |
 | `api.jwks_url` | `API_JWKS_URL` | Authenticate bearer tokens through a JWKS endpoint. | Use instead of `api.jwt_secret`; Bursa requires HTTPS except for loopback development. |
 | `api.jwt_issuer` | `API_JWT_ISSUER` | Constrain the issuer that bearer tokens can contain. | Set to constrain the accepted issuer. |
