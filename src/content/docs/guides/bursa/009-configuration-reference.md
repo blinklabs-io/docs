@@ -5,7 +5,7 @@ description: YAML and environment-variable reference for Bursa `kes-agent` and l
 
 ## Overview
 
-This guide describes Bursa signer and KES-agent configuration. The `signer.backends` settings support the `pkcs11`, `nitro`, `confidential-space`, and `sops` signer backends.
+This guide describes Bursa signer and KES-agent configuration. The `signer.backends` settings support the `pkcs11`, `nitro`, `confidential-space`, `sops`, and `armory` signer backends.
 
 ## Load a configuration file
 
@@ -60,7 +60,7 @@ Add a backend entry under `signer.backends`, set its `type` to the selected back
 
 | Configuration path | Purpose | Validation |
 | --- | --- | --- |
-| `signer.backends[].type` | Selects the signer backend. | Set to `pkcs11`, `nitro`, `confidential-space`, or `sops`. |
+| `signer.backends[].type` | Selects the signer backend. | Set to `pkcs11`, `nitro`, `confidential-space`, `sops`, or `armory`. |
 | `signer.backends[].address` | Specifies the endpoint for an attested signer backend. | Set to an `http://`, `https://`, or `unix:///` endpoint. |
 | `signer.backends[].module` | Specifies the path to the `PKCS#11` module, including the `.so` file. | Set this field. Bursa rejects an empty value. |
 | `signer.backends[].token_label` | Selects the token or slot by its label. | Set this field or `slot`. Bursa requires at least one selection field. |
@@ -73,7 +73,7 @@ Add a backend entry under `signer.backends`, set its `type` to the selected back
 | `signer.backends[].root_ca_file` | Specifies the AWS Nitro Enclaves root certificate. | Required for `nitro`; use the pinned AWS Nitro root certificate. |
 | `signer.backends[].pcrs` | Specifies expected Nitro PCR index and hexadecimal value pairs. | Required for `nitro`; PCR0 must be present and nonzero. |
 | `signer.backends[].host_key_file` | Supplies the signer authority key for Nitro challenge-bound signing. | Required for `nitro`; use Ed25519 or ML-DSA-65 authority key material in an owner-only key file. The signer authority must differ from the provisioning authority. |
-| `signer.backends[].require_hybrid_tls` | Restricts a supported network signer backend to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Use only with a supported backend and a configured address; Bursa rejects unsupported backend types, missing addresses, plaintext endpoints, and Unix endpoints where HTTPS is required. Classical-only peers fail the TLS handshake. |
+| `signer.backends[].require_hybrid_tls` | Restricts a supported network signer backend, including `armory`, to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Use only with `armory` or another supported backend and a configured address; Bursa rejects unsupported backend types, missing addresses, plaintext endpoints, and Unix endpoints where HTTPS is required. Classical-only peers fail the TLS handshake. |
 | `signer.backends[].audience` | Specifies the audience that a Confidential Space attestation token must contain. | Required for `confidential-space`. |
 | `signer.backends[].image_digest` | Specifies the required Confidential Space container image digest. | Required for `confidential-space`; use a `sha256:` digest. |
 | `signer.backends[].jwks_url` | Specifies the token-signing key set for Confidential Space attestation tokens. | Optional for `confidential-space`; defaults to Google's published token-signing set. |
