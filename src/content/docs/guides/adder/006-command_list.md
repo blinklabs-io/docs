@@ -101,7 +101,7 @@ Managed routing starts when `--managed-config-dir` is set. See the [managed rout
 
 > operator-approved webhook hostnames (default empty)
 
-> Remote webhook targets must use an approved hostname.
+> File-based managed routes and messaging-provider webhook formats require an approved hostname. Public cloud-managed JSON destinations using `format=adder` can target public hostnames over HTTPS on port `443` without an entry in this list under the separate public destination policy.
 
 <br />
 
