@@ -163,6 +163,7 @@ Configure `signer.authorized_keys` to authenticate signed signer API requests:
 
 | Configuration path | Purpose | Default or requirement |
 | --- | --- | --- |
+| `signer.authorized_keys` | Lists callers that can authenticate signed signer API requests. | Optional. Configure one entry for each authorized caller. |
 | `signer.authorized_keys[].caller` | Identifies the caller named by `X-Bursa-Key`. | Set a caller identifier. |
 | `signer.authorized_keys[].algorithm` | Selects the request-signing algorithm. | Defaults to `ed25519`. Set `ed25519` or `mldsa65`. |
 | `signer.authorized_keys[].public_key_hex` | Provides the caller's public key in hexadecimal form. | Set exactly one of this field or `ed25519_pubkey_hex`. Use it with either supported algorithm. |
