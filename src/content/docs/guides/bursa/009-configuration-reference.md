@@ -69,19 +69,20 @@ Add a backend entry under `signer.backends`, set its `type` to the selected back
 | `signer.backends[].keys[]` | Defines an optional allowlist of token objects. | When present, give every entry a `name` and `type`. |
 | `signer.backends[].keys[].name` | Matches the token object's `CKA_LABEL`. | Set this field for each `keys` entry. |
 | `signer.backends[].keys[].type` | Assigns a Cardano key type to the matching token object. | Set this field for each `keys` entry. Use `payment`, `stake`, `drep`, `cc-hot`, `cc-cold`, `pool`, or `policy`. |
-| `signer.backends[].profile` | Binds a Confidential Space or SOPS backend to a profile. | Optional. Use 1 to 32 letters, digits, `.`, `_`, `@`, or `-`. Leave unset for Nitro because its enclave protocol does not implement profile binding. |
+| `signer.backends[].profile` | Binds a backend to a profile. | Optional. Use 1 to 32 letters, digits, `.`, `_`, `@`, or `-`. For Confidential Space and SOPS, the profile binds the backend. For Nitro, select a profile served by the enclave. |
 | `signer.backends[].root_ca_file` | Specifies the AWS Nitro Enclaves root certificate. | Required for `nitro`; use the pinned AWS Nitro root certificate. |
 | `signer.backends[].pcrs` | Specifies expected Nitro PCR index and hexadecimal value pairs. | Required for `nitro`; PCR0 must be present and nonzero. |
-| `signer.backends[].host_key_file` | Supplies the signer authority key for Nitro challenge-bound signing. | Required for `nitro`; use an owner-only key file. The signer authority must differ from the provisioning authority. |
+| `signer.backends[].host_key_file` | Supplies the signer authority key for Nitro challenge-bound signing. | Required for `nitro`; use Ed25519 or ML-DSA-65 authority key material in an owner-only key file. The signer authority must differ from the provisioning authority. |
+| `signer.backends[].require_hybrid_tls` | Restricts a supported network signer backend to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Use only with a supported backend and an address that provides HTTPS; Bursa rejects unsupported backend types, missing listener material or address, plaintext endpoints, and Unix endpoints where HTTPS is required. Classical-only peers fail the TLS handshake. |
 | `signer.backends[].audience` | Specifies the audience that a Confidential Space attestation token must contain. | Required for `confidential-space`. |
 | `signer.backends[].image_digest` | Specifies the required Confidential Space container image digest. | Required for `confidential-space`; use a `sha256:` digest. |
 | `signer.backends[].jwks_url` | Specifies the token-signing key set for Confidential Space attestation tokens. | Optional for `confidential-space`; defaults to Google's published token-signing set. |
 
-Profile routing applies to Confidential Space and SOPS backends. A request must select the matching profile. A request without a profile is usable only when one backend unambiguously holds the key. Each profile keeps independent counter and record scope. Nitro does not support `profile`; leave it unset.
+Profile routing applies to Confidential Space, SOPS, and Nitro backends. A request must select the matching profile, and a Nitro request must name a profile served by the enclave. A request without a profile is usable only when one backend unambiguously holds the key. Each profile keeps independent counter and record scope.
 
 ### Profile-bound inventory compatibility
 
-Armory and Confidential Space inventory evidence binds to a non-empty requested profile. The producer and verifier must use versions that support profile-bound inventory together; otherwise, inventory verification fails. Legacy unprofiled behavior remains available when the requested profile is empty. Nitro inventory remains unprofiled, so leave `profile` empty for Nitro; Bursa rejects a configured Nitro profile for inventory.
+Armory, Confidential Space, and Nitro inventory evidence binds to a non-empty requested profile. The producer and verifier must use versions that support profile-bound inventory together; otherwise, inventory verification fails. Legacy unprofiled behavior remains available when the requested profile is empty. A configured Nitro profile must match a profile served by the enclave.
 
 ### Nitro custody persistence
 
