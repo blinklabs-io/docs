@@ -91,6 +91,8 @@ El arreglo externo contiene dos elementos: la tupla del certificado de cuatro el
 >   `--counter` &emsp; &nbsp; &nbsp; &nbsp;Número de secuencia del certificado (debe incrementarse con cada nuevo certificado) <br>
 >   `--kes-period` &emsp; Período KES en el momento de la creación del certificado
 
+> **Formato de las claves de verificación:** Los indicadores de clave de verificación de los certificados, incluidos `--cold-vkey`, `--vrf-vkey`, `--owner-stake-vkey`, `--stake-vkey`, `--drep-vkey` y `--hot-vkey`, requieren un sobre de clave de `cardano-cli` cuyo rol coincida con el indicador. Bursa rechaza sobres de claves de firma, sobres de otro rol y valores hex o bech32 sin sobre para estos indicadores. `--kes-vkey` sigue siendo la excepción y continúa aceptando entradas en formato bech32 o hex.
+
 El valor del contador debe incrementarse cada vez que se crea un nuevo certificado operacional, si y solo si has minado un bloque con la clave KES anterior. El período KES es el slot actual dividido por los slots por período KES (típicamente 129600 slots = ~36 horas en mainnet).
 
 Para crear `node.cert` podemos ejecutar el siguiente comando.
