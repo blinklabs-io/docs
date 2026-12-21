@@ -348,10 +348,13 @@ Start the Nitro enclave with separate provisioning and signer authority files:
   --server-key-file /etc/bursa/nitro/server-key.pem \
   --client-ca-file /etc/bursa/nitro/proxy-ca.pem \
   --provision-authority-file /etc/bursa/nitro/provision-authority.hex \
-  --signer-authority-file /etc/bursa/nitro/signer-authority.hex
+  --signer-authority-file /etc/bursa/nitro/signer-authority.hex \
+  --profile pool-mainnet \
+  --profile pool-preview \
+  --require-hybrid-tls
 ```
 
-The provisioning and signer authorities must not be the same.
+The provisioning and signer authorities must not be the same. Each authority flag accepts Ed25519 or ML-DSA-65 authority input. Repeat `--profile` up to eight times with validated profile names. With profiles configured, every signing or inventory request must name one of the configured profiles; Bursa keeps the operational-certificate counter scope separate for each profile. Without `--profile`, the enclave remains unprofiled, accepts requests without a profile, and does not accept profiled requests. Profile configuration and sealed counter state must remain compatible across restarts.
 
 ### Nitro proxy
 
@@ -366,10 +369,11 @@ Set `--socket-mode` when the proxy socket requires group access:
   --client-cert-file /etc/bursa/nitro/proxy.pem \
   --client-key-file /etc/bursa/nitro/proxy-key.pem \
   --enclave-server-name "$ENCLAVE_SERVER_NAME" \
-  --socket /run/bursa/nitro.sock --socket-mode 0660
+  --socket /run/bursa/nitro.sock --socket-mode 0660 \
+  --require-hybrid-tls
 ```
 
-Mode `0660` supports owner and group access. Bursa rejects world-writable socket modes.
+Mode `0660` supports owner and group access. Bursa rejects world-writable socket modes. `--require-hybrid-tls` is disabled by default. When enabled, the Nitro enclave and proxy require TLS 1.3 and negotiate only `X25519MLKEM768`; they refuse classical-only peers and a path that terminates TLS before the enclave connection.
 
 ***
 
