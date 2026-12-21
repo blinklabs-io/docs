@@ -68,9 +68,9 @@ Establece las variables de entorno antes de la primera ejecución para inicializ
 | `BURSA_SYNC` | `mithril` | `BURSA_SYNC=genesis` reproduce la cadena desde el principio en lugar de arrancar desde una instantánea de Mithril. |
 | `BURSA_LEAN` | `false` | Activa el almacenamiento reducido, que poda los datos históricos de la cadena para ahorrar disco. |
 | `BURSA_CONNECTOR` | `false` | Activa el backend del conector de dApps. |
-| `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` | `false` | Cuando se establece en `true`, exige que el envío remoto use el intercambio de claves híbrido `X25519MLKEM768`. Solo acepta los valores booleanos `true` y `false`; la billetera no se inicia con otro valor. |
+| `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` | `false` | Con el valor `true`, exige que el envío remoto use el intercambio de claves híbrido `X25519MLKEM768`. Solo acepta los valores booleanos `true` y `false`; la billetera no se inicia con otro valor. |
 
-El envío remoto de la billetera requiere HTTPS con TLS 1.3 o posterior. Cuando `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` es `true`, la billetera permite exclusivamente el intercambio de claves `X25519MLKEM768`; los pares TLS 1.3 que solo admiten un intercambio de claves clásico no pueden conectarse. Un proxy que termina TLS no puede cumplir este requisito híbrido de extremo a extremo.
+El envío remoto de la billetera requiere HTTPS con TLS 1.3 o posterior. Cuando `BURSA_REMOTE_SUBMIT_REQUIRE_HYBRID_TLS` tiene el valor `true`, la billetera restringe la negociación al intercambio de claves `X25519MLKEM768`; los pares TLS 1.3 que solo admiten un intercambio de claves clásico no pueden conectarse. Un proxy que termina TLS no puede cumplir este requisito híbrido de extremo a extremo.
 
 La billetera conserva los ajustes configurados mediante su interfaz tras la primera ejecución. Cuando un ajuste ya está almacenado, tiene prioridad sobre la variable de entorno.
 
