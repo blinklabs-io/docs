@@ -321,7 +321,7 @@ By default, `armory-pool host-key` creates an Ed25519 host key. To create an ML-
 armory-pool host-key -algorithm mldsa65 -out host.skey > host-key.json
 ```
 
-The ML-DSA-65 signing key uses an `ArmoryHostSigningKey_mldsa65` envelope containing the FIPS 204 seed. The `host-key.json` registration request contains only the public key.
+For ML-DSA-65, the command writes an `ArmoryHostSigningKey_mldsa65` envelope containing the FIPS 204 seed. The `host-key.json` registration request contains only the public key.
 
 On the offline machine, create the provisioning key and register it while the device still accepts unsigned requests:
 
