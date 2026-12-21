@@ -98,8 +98,9 @@ El servidor de la API administrada solo acepta una dirección de loopback
 literal. El operador debe proporcionar el acceso remoto mediante un túnel seguro
 administrado por separado. El indicador `--managed-allow-local-targets` es una
 excepción explícita para los receptores webhook de loopback que se utilizan en
-pruebas locales. Los demás destinos webhook requieren HTTPS, un nombre de host
-aprobado y una dirección de destino pública.
+pruebas locales. Salvo esa excepción de pruebas locales, los destinos webhook
+basados en archivos y los formatos específicos de proveedores requieren HTTPS, un
+nombre de host aprobado y una dirección de destino pública.
 
 Guarde el token en un archivo normal restringido. Mantenga una sola línea con
 al menos 32 caracteres y no incluya el token en las URL. En Unix, los archivos
@@ -336,13 +337,15 @@ versión de credencial y el valor:
 #### Receptores JSON públicos en la nube
 
 En los trabajadores administrados en la nube, un destino `webhook` con
-`format: adder` debe usar un nombre de host DNS público mediante HTTPS en el
-puerto `443` sin incluir el nombre de host del cliente en
-`--managed-allow-hosts`. Cuando `webhook` omite el formato, Adder utiliza
-`adder`; esta excepción solo aplica a los destinos JSON de nube con
-`format: adder`. Las rutas basadas en archivos siguen necesitando hosts
-aprobados y los formatos de proveedores conservan su política específica de
-formato.
+`format: adder` puede usar un receptor JSON público sin incluir el nombre de
+host del cliente en `--managed-allow-hosts`. Los receptores JSON públicos de
+nube que no sean de loopback deben usar un nombre de host DNS público mediante
+HTTPS en el puerto `443`. Los destinos de prueba de loopback siguen sujetos a
+la excepción explícita de `--managed-allow-local-targets`. Cuando `webhook`
+omite el formato, Adder utiliza `adder`; esta excepción solo aplica a los
+destinos JSON de nube con `format: adder`. Las rutas basadas en archivos siguen
+necesitando hosts aprobados y los formatos de proveedores conservan su política
+específica de formato.
 
 Adder valida el nombre de host y todas las direcciones resueltas antes de
 conectar. Rechaza direcciones de loopback, privadas, reservadas, internas u
