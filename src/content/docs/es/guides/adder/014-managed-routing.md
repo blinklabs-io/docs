@@ -543,11 +543,12 @@ funcionando de forma independiente.
 Los intentos HTTP tienen un plazo de cinco segundos. El procesamiento de
 destinos administrados tiene un presupuesto de trabajo activo de 15 segundos,
 sin incluir el tiempo de espera de su cuota compartida. Los reintentos de
-webhook siguen acotados. Una respuesta `429` de un proveedor y su valor
+webhook que admiten reintentos siguen acotados; los destinos JSON `format=adder`
+administrados en la nube realizan un solo intento por evento. Una respuesta `429` de un proveedor y su valor
 `Retry-After` retrasan cada destino del grupo de límite compartido de la
 autoridad de destino canónica; otro origen avanza de forma independiente. El
-`interval_ms` configurado establece el espacio mínimo entre intentos, incluidos
-los reintentos. Todos los destinos de un grupo de autoridades deben usar el
+`interval_ms` configurado establece el espacio mínimo entre intentos para los
+destinos que admiten reintentos. Todos los destinos de un grupo de autoridades deben usar el
 mismo intervalo. Los retrasos pendientes del proveedor sobreviven a la
 eliminación de rutas y a los cambios de intervalo en el cambio de configuración.
 El piloto admite cuotas con alcance de autoridad; una salida que necesite cuotas
