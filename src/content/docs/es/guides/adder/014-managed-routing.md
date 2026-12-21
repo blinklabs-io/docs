@@ -119,8 +119,10 @@ El servidor de la API administrada solo acepta una dirección de loopback
 literal. El operador debe proporcionar el acceso remoto mediante un túnel seguro
 administrado por separado. El indicador `--managed-allow-local-targets` es una
 excepción explícita para los receptores webhook de loopback que se utilizan en
-pruebas locales. Los demás destinos webhook requieren HTTPS, un nombre de host
-aprobado y una dirección de destino pública.
+pruebas locales. Los destinos webhook basados en archivos y los formatos de
+proveedores requieren HTTPS, un nombre de host aprobado y una dirección de
+destino pública; los destinos JSON `format=adder` administrados en la nube siguen
+la política específica descrita en esta referencia.
 
 Guarde el token en un archivo normal restringido. Mantenga una sola línea con
 al menos 32 caracteres y no incluya el token en las URL. En Unix, los archivos
