@@ -194,7 +194,7 @@ Webhook宛先では、URLと任意の基本認証値に対して、バージョ�
     }
   },
   "limit_group": "alerts.example.com",
-  "interval_ms": 1000
+  "interval_ms": 2000
 }
 ```
 
