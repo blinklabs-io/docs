@@ -91,6 +91,8 @@ The outer array has two elements: the four element certificate tuple and the 32 
 >   `--counter` &emsp; &nbsp; &nbsp; &nbsp;Certificate sequence number (must increment with each new cert) <br>
 >   `--kes-period` &emsp; KES period at certificate creation time
 
+> **Verification key format:** Flags such as `--cold-vkey`, `--vrf-vkey`, `--owner-stake-vkey`, `--stake-vkey`, `--drep-vkey`, `--hot-vkey`, and other certificate verification key flags require a `cardano-cli` key envelope with the expected role. Bursa rejects signing key envelopes, verification key envelopes for another role, and bare hex or bech32 values for these flags. `--kes-vkey` remains the exception and continues to accept bech32 or hex input.
+
 ✅ The counter value must be incremented each time a new operational certificate
 is created, if and only if, you minted a block with old KES key. The KES period is the current slot divided by the slots per KES
 period (typically 129600 slots = ~36 hours on mainnet).
