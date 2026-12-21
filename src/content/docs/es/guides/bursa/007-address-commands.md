@@ -37,7 +37,7 @@ Son útiles para pagos simples sin delegación de staking.
 ./bursa address build --stake-key stake.vkey --network mainnet --type reward
 ```
 
-> **Entrada de clave de verificación:** `--payment-key` requiere un archivo de envoltorio de clave de verificación de `cardano-cli` para pagos y `--stake-key` requiere un archivo de envoltorio de clave de verificación de `cardano-cli` para stake. Los comandos de dirección afectados rechazan valores de clave bech32 o hex sin envoltorio y envoltorios de otro rol.
+> **Entrada de clave de verificación:** `--payment-key` y `--stake-key` requieren archivos de envoltorio de clave de verificación de `cardano-cli` del rol correspondiente: pago para `--payment-key` y stake para `--stake-key`. Los comandos de dirección afectados rechazan valores bech32 o hex sin envoltorio y envoltorios de otro rol.
 
 #### Información de dirección
 Podemos usar el comando `address info` para mostrar información sobre una dirección de Cardano.
