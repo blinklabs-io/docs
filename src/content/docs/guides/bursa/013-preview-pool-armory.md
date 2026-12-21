@@ -202,7 +202,7 @@ The device runs one of three images:
 - **Wipe image** (`armory-wipe.imx`): deletes a profile and its keys, a cold key no profile names, every key and profile, or the signing log head. It neither signs nor provisions. See [Removing a profile or wiping the device](#removing-a-profile-or-wiping-the-device).
 
 ```sh
-git clone --branch v0.29.0 https://github.com/blinklabs-io/bursa.git
+git clone --branch v0.31.0 https://github.com/blinklabs-io/bursa.git
 cd bursa/armory/firmware
 source ~/tamago/env.sh
 make imx
