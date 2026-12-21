@@ -256,6 +256,7 @@ Start a Confidential Space workload with repeatable profile options:
   --wif-credentials /etc/bursa/wif.json \
   --tls-cert-file /etc/bursa/workload.crt \
   --tls-key-file /etc/bursa/workload.key \
+  --require-hybrid-tls \
   --client-ca-file /etc/bursa/signer-ca.crt \
   --profile pool@mainnet \
   --profile pool@preview \
@@ -263,7 +264,7 @@ Start a Confidential Space workload with repeatable profile options:
   --create-profile-counter pool@preview
 ```
 
-Repeat `--profile` for each explicitly configured profile and repeat `--create-profile-counter <profile>` for each profile that needs a counter. Bursa isolates each profile in its own Cloud Storage counter object. During active-key startup, Bursa does not silently recreate a missing profile counter; specify that profile with `--create-profile-counter` when adding it.
+Repeat `--profile` for each explicitly configured profile and repeat `--create-profile-counter <profile>` for each profile that needs a counter. Bursa isolates each profile in its own Cloud Storage counter object. During active-key startup, Bursa does not silently recreate a missing profile counter; specify that profile with `--create-profile-counter` when adding it. `--require-hybrid-tls` is disabled by default. When enabled, the workload requires TLS 1.3 and negotiates only `X25519MLKEM768`; it refuses classical-only peers and configurations without the required TLS material. The HTTPS path must remain end to end because a TLS-terminating proxy prevents the workload from enforcing the requirement.
 
 A Confidential Space VM has no persistent storage. To run the workload without local state, keep the wrapped pool key and every profile counter in Secret Manager with `--state-secret`, and the workload HTTPS certificate in a separate Secret Manager secret with `--tls-secret`:
 
@@ -274,6 +275,7 @@ A Confidential Space VM has no persistent storage. To run the workload without l
   --kms-key "$KMS_KEY_RESOURCE" \
   --state-secret "projects/$PROJECT/secrets/$STATE_SECRET" \
   --tls-secret "projects/$PROJECT/secrets/$TLS_SECRET" \
+  --require-hybrid-tls \
   --wif-credentials /etc/bursa/wif.json \
   --client-ca-file /etc/bursa/signer-ca.crt \
   --profile pool@mainnet \
@@ -291,6 +293,7 @@ Start the workload once in import mode against an empty state secret:
   --listen :8080 \
   --import \
   --import-authority-file /etc/bursa/import-authority.pub \
+  --require-hybrid-tls \
   --audience "$WORKLOAD_AUDIENCE" \
   --kms-key "$KMS_KEY_RESOURCE" \
   --state-secret "projects/$PROJECT/secrets/$STATE_SECRET" \
@@ -299,7 +302,7 @@ Start the workload once in import mode against an empty state secret:
   --client-ca-file /etc/bursa/signer-ca.crt
 ```
 
-`--import` requires `--state-secret` and `--import-authority-file`, and it excludes `--profile` and `--create-profile-counter` because the profiles come from the import request. `--import-authority-file` holds the hex Ed25519 public key of the provisioning authority, which must be a different key from the signer client's TLS identity. In import mode the workload serves only the import routes, never signs, and exits after one successful import.
+`--import` requires `--state-secret` and `--import-authority-file`, and it excludes `--profile` and `--create-profile-counter` because the profiles come from the import request. `--import-authority-file` supplies the provisioning authority public key to the workload and accepts Ed25519 or ML-DSA-65 authority input. The provisioning authority must differ from the signer client's TLS identity. In import mode the workload serves only the import routes, never signs, and exits after one successful import.
 
 Run the import client on the machine that holds the cold key:
 
@@ -315,11 +318,12 @@ Run the import client on the machine that holds the cold key:
   --signing-key-file pool-cold.skey \
   --vkey-file pool-cold.vkey \
   --authority-key-file import-authority.key \
+  --require-hybrid-tls \
   --profile pool@mainnet=8 \
   --profile pool@preview=0
 ```
 
-The client verifies the workload's attestation token, including the audience and the image digest, before it seals the key to the workload and sends it. `--signing-key-file` must be the non-extended `StakePoolSigningKey_ed25519` file, and it must derive the key in `--vkey-file`. `--authority-key-file` holds the provisioning authority's hex Ed25519 seed. Each `--profile` is `NAME=NEXT`, where `NEXT` is the next operational certificate issue number that profile may sign: one above the highest issue number signed under that profile, whether or not that certificate is on chain, and never below the pool's on-chain counter on that profile's network plus one. Use `0` for a profile that has never issued. Stop issuing certificates with the previous signer first; the workload cannot correct `NEXT` after the import.
+The client verifies the workload's attestation token, including the audience and the image digest, before it seals the key to the workload and sends it. `--signing-key-file` must be the non-extended `StakePoolSigningKey_ed25519` file, and it must derive the key in `--vkey-file`. `--authority-key-file` supplies the provisioning authority signing key and accepts Ed25519 or ML-DSA-65 authority input. This signing authority file is separate from the public authority file supplied to the workload with `--import-authority-file`. Each `--profile` is `NAME=NEXT`, where `NEXT` is the next operational certificate issue number that profile may sign: one above the highest issue number signed under that profile, whether or not that certificate is on chain, and never below the pool's on-chain counter on that profile's network plus one. Use `0` for a profile that has never issued. Stop issuing certificates with the previous signer first; the workload cannot correct `NEXT` after the import. The import client requires TLS 1.3 and HTTPS when `--require-hybrid-tls` is enabled, negotiates only `X25519MLKEM768`, and refuses classical-only peers or a TLS-terminating proxy path.
 
 For distinct keys, use `NAME=FILE` for every value in both repeatable key flags:
 
