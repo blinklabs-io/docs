@@ -528,9 +528,9 @@ distinct authorities requires a dedicated adapter.
 Public cloud JSON destinations make one delivery attempt per event. A
 destination enters a five-minute cooldown after five failures without a
 success or after one HTTP `410`; HTTP `429` does not consume this failure
-budget. A JSON receiver can pause its shared origin with `Retry-After` for at
-most one minute. The next eligible event probes recovery, and events missed
-during a pause are not replayed.
+budget. A `Retry-After` response from a JSON receiver pauses its shared origin
+for at most one minute. The next eligible event probes recovery, and the
+system does not replay events missed during a pause.
 
 Shutdown follows this sequence:
 
