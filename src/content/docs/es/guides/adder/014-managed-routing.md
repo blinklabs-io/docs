@@ -333,6 +333,29 @@ versión de credencial y el valor:
 }
 ```
 
+#### Receptores JSON públicos en la nube
+
+En los trabajadores administrados en la nube, un destino `webhook` con
+`format: adder` puede usar un nombre de host DNS público mediante HTTPS en el
+puerto `443` sin incluir el nombre de host del cliente en
+`--managed-allow-hosts`. Cuando `webhook` omite el formato, Adder utiliza
+`adder`; esta excepción solo aplica a los destinos JSON de nube con
+`format: adder`. Las rutas basadas en archivos siguen necesitando hosts
+aprobados y los formatos de proveedores conservan su política específica de
+formato.
+
+Adder valida el nombre de host y todas las direcciones resueltas antes de
+conectar. Rechaza direcciones de loopback, privadas, reservadas, internas u
+otras direcciones denegadas, y también rechaza las redirecciones. Los destinos
+JSON públicos en la nube requieren un `interval_ms` de al menos `2000`.
+
+La entrega JSON en la nube realiza un único intento por evento. Cinco
+respuestas no exitosas sin una respuesta exitosa, o una respuesta HTTP `410`,
+pausan ese destino durante cinco minutos. HTTP `429` no incrementa ese
+contador, y la pausa del origen JSON compartido queda limitada a un minuto.
+El siguiente evento elegible prueba la recuperación; los eventos perdidos no
+se vuelven a enviar.
+
 Configure la credencial de un destino `webhook` con `format` igual a
 `telegram` exactamente con la forma
 `https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>` y debe
