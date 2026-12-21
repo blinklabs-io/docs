@@ -374,9 +374,10 @@ aumente la revisión del cliente. Publique una versión nueva para rotar una
 credencial. El operador debe restringir los archivos de credenciales del mismo
 modo que el archivo de token del operador.
 
-Adder valida destinos webhook, vinculaciones de credenciales, formatos, hosts
-aprobados cuando corresponden, excepciones de destinos locales, redirecciones y
-grupos de cuota del proveedor. Rechaza redirecciones, proxies del entorno, direcciones de destino
+Adder valida los destinos webhook, las vinculaciones de credenciales, los
+formatos, las excepciones de destinos locales, las redirecciones y los grupos
+de cuota del proveedor. Aplica la lista de nombres de host aprobados cuando
+corresponde. Rechaza redirecciones, proxies del entorno, direcciones de destino
 privadas o reservadas, cambios DNS hacia direcciones denegadas, `state-path`,
 la omisión de la verificación TLS y opciones no declaradas. `format=discord`
 requiere un intervalo de al menos dos segundos. `webhook` admite los formatos
@@ -389,11 +390,11 @@ un nombre de host HTTPS público en el puerto `443` sin añadirlo a
 `--managed-allow-hosts`. Adder valida el nombre de host y todas las direcciones
 que resuelve antes de conectarse; rechaza destinos de loopback, privados,
 reservados o internos. Los destinos basados en archivos y los formatos de
-proveedores de mensajería aún requieren un host aprobado. Para las pruebas con
+proveedores de mensajería aún requieren un nombre de host aprobado. Para las pruebas con
 destinos de loopback, habilite la excepción explícita
 `--managed-allow-local-targets`.
 
-Los destinos JSON de nube que no usan loopback requieren un `interval_ms` mínimo
+Los destinos JSON administrados en la nube que no usan loopback requieren un `interval_ms` mínimo
 de `2000`. Adder realiza un solo intento por evento. Cada destino entra en un
 período de enfriamiento de cinco minutos después de cinco fallos o de una
 respuesta HTTP `410`; las respuestas HTTP `429` no consumen el presupuesto de
