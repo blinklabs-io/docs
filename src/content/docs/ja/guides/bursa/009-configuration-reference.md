@@ -73,7 +73,7 @@ PUT /wallet/settings/history-expiry
 
 | 設定パス | 用途 | 検証 |
 | --- | --- | --- |
-| `signer.backends[].type` | 署名バックエンドを選択します。 | `pkcs11`、`nitro`、`confidential-space`、`sops` を指定します。 |
+| `signer.backends[].type` | 署名バックエンドを選択します。 | `pkcs11`、`nitro`、`confidential-space`、`armory`、`sops` を指定します。 |
 | `signer.backends[].address` | アテステーション付き署名バックエンドのエンドポイントです。 | `http://`、`https://`、`unix:///` のエンドポイントを指定します。 |
 | `signer.backends[].profile` | Confidential Space、Nitro、または SOPS バックエンドをネットワークのプロファイルに結び付けます。 | 1〜32 文字で、英字、数字、`.`、`_`、`@`、`-` を使用します。Nitro では、エンクレーブが提供するプロファイルのいずれかを指定します。 |
 | `signer.backends[].module` | `.so` ファイルを含む `PKCS#11` モジュールのパスです。 | 必須です。空の値は拒否されます。 |
@@ -327,6 +327,8 @@ opcert の `SignRequest` には、`bursa kes-agent control gen-staged-key --atte
 | `kes_agent.max_kes_evolutions` | `KESAGENT_MAX_KES_EVOLUTIONS` | 運用証明書の進化回数を制限します。 | 既定値は `62` です。 |
 | `kes_agent.evolve_interval` | `KESAGENT_EVOLVE_INTERVAL` | スケジューラーの間隔を `1m` などの Go の期間で指定します。 | 既定値は `1m`。Go の期間を指定します。 |
 | `kes_agent.guard_file` | `KESAGENT_GUARD_FILE` | 単調増加する KES 期間ガードを永続的なパスに保存します。 | 永続的なパスを指定します。[共有ストア](#shared-store)では設定しないでください。 |
+| `kes_agent.staged_key_attestation_key_file` | `KESAGENT_STAGED_KEY_ATTESTATION_KEY_FILE` | `sign` モードでステージ済み鍵の attestation に使用する ML-DSA-65 の 32 バイト seed ファイルです。 | 省略可能です。64 文字の 16 進数を含む所有者専用ファイルを指定します。`sign` モードでのみ使用できます。設定すると、署名者は `attestation_spki_sha256` をピン留めします。 |
+| `kes_agent.require_staged_key_attestation_key` | `KESAGENT_REQUIRE_STAGED_KEY_ATTESTATION_KEY` | ステージ済み鍵の attestation に ML-DSA-65 seed ファイルを必須にします。 | 既定値は `false` です。`sign` モードでファイルがない場合は `kes_agent.require_staged_key_attestation_key requires kes_agent.staged_key_attestation_key_file` で起動を拒否し、`serve-key` モードでは `kes_agent.require_staged_key_attestation_key requires sign mode` で拒否します。 |
 
 サービスソケットと制御ソケットには異なるパスが必要です。8 進数の権限モードを指定でき、両方の既定値は所有者のみの `0600` です。異なるユーザー ID で動くプロデューサーのため、サービスソケットにはグループアクセスを許可できますが、その他のユーザーに書き込みは許可できません。制御ソケットは KES 鍵のインストールや削除を受け付けるため、書き込みは所有者のみに制限する必要があります。
 
@@ -364,12 +366,13 @@ kes_agent:
 | `kes_agent.attested_tls_key_file` | `KESAGENT_ATTESTED_TLS_KEY_FILE` | リモートリスナーで、このファイルのサーバー TLS 秘密鍵を使用します。 | `attested_plaintext` が `true` でない限り、`attested_tls_cert_file` とともに必須です。Unix では、グループやその他のユーザーにアクセスを許可する鍵ファイルを拒否します。 |
 | `kes_agent.attested_client_ca_file` | `KESAGENT_ATTESTED_CLIENT_CA_FILE` | この PEM ファイルの CA 証明書で、プロデューサーのクライアント証明書を検証します。 | 省略可能。設定した場合、すべての接続はこの CA が検証するクライアント証明書を提示する必要があります。未設定の場合、リスナーはクライアント証明書を要求しません。ファイルには少なくとも 1 つの証明書が必要です。 |
 | `kes_agent.attested_plaintext` | `KESAGENT_ATTESTED_PLAINTEXT` | リモートリスナーを TLS ではなく平文の TCP で提供します。 | 既定値は `false`。`true` の場合、`attested_tls_cert_file`、`attested_tls_key_file`、`attested_client_ca_file` は設定しないでください。 |
+| `kes_agent.attested_require_hybrid_tls` | `KESAGENT_ATTESTED_REQUIRE_HYBRID_TLS` | リモート TLS リスナーで X25519MLKEM768 だけを許可します。 | 既定値は `false`。`attested_listen_address`、TLS 証明書、TLS 鍵が必要です。`attested_plaintext` との併用は `kes_agent.attested_require_hybrid_tls cannot be combined with attested_plaintext` で拒否し、アドレスがない場合は `kes_agent.attested_require_hybrid_tls requires kes_agent.attested_listen_address` で拒否します。TLS 1.3 が必要です。 |
 | `kes_agent.control_client_spki_sha256` | `KESAGENT_CONTROL_CLIENT_SPKI_SHA256` | 単一プロファイルのリモート制御セッションを許可するクライアント証明書の SubjectPublicKeyInfo の SHA-256 ダイジェスト一覧です。 | 各値は 64 文字の 16 進数で指定します。`attested_listen_address`、`attested_client_ca_file`、TLS を使用するリスナーが必要です。`attested_plaintext` とは併用できません。 |
 | `kes_agent.sign_client_spki_sha256` | `KESAGENT_SIGN_CLIENT_SPKI_SHA256` | 単一プロファイルのリモート署名セッションを許可するクライアント証明書の SubjectPublicKeyInfo の SHA-256 ダイジェスト一覧です。 | 各値は 64 文字の 16 進数で指定します。`attested_listen_address`、`attested_client_ca_file`、TLS を使用するリスナーが必要です。`attested_plaintext` とは併用できません。 |
 | `kes_agent.attestation_provider` | `KESAGENT_ATTESTATION_PROVIDER` | プロデューサーが使用する必要がある構成証明の検証方式を指定します。 | `attested_listen_address` を設定した場合は必須です。`none` プロバイダーは構成証明のエビデンスを送りません。 |
 | `kes_agent.attester_address` | `KESAGENT_ATTESTER_ADDRESS` | 保護されたワークロード内で、ナンスに結び付いたエビデンスを生成する構成証明アダプターに接続します。 | `none` 以外のすべてのプロバイダーで必須です。`none` では指定すると拒否されます。`https://` URL、ループバックの `http://` URL、または `unix://` ソケット URL を指定します。 |
 
-TLS を使う場合、リスナーには TLS 1.3 と証明書および鍵が必要です。起動時に、エージェントは提供する証明書の公開鍵の SHA-256 フィンガープリントを `server_spki_sha256` としてログに出力します。プロデューサーはこの値をピン留めできます。`attested_plaintext` の場合、エージェントはリモートのピアを認証しません。リモートリスナーの設定が無効な場合、Bursa は起動時に終了します。
+TLS を使う場合、リスナーには TLS 1.3 と証明書および鍵が必要です。通常は相手が対応するハイブリッドまたは古典的な鍵交換を選択します。`attested_require_hybrid_tls: true` を設定すると、X25519MLKEM768 だけを提供し、対応しないクライアントを拒否します。TLS 終端プロキシをリスナーの前に置くと、この設定の強制は機能しません。起動時に、エージェントは提供する証明書の公開鍵の SHA-256 フィンガープリントを `server_spki_sha256` としてログに出力します。プロデューサーはこの値をピン留めできます。`staged_key_attestation_key_file` を設定した場合、ステージ済み鍵の attestation には TLS 鍵ではなく ML-DSA-65 鍵を使用し、`gen-staged-key` の出力に `attestation_spki_sha256` を表示します。`attested_plaintext` の場合、エージェントはリモートのピアを認証しません。リモートリスナーの設定が無効な場合、Bursa は起動時に終了します。
 
 `control_client_spki_sha256` と `sign_client_spki_sha256` は別々の許可リストです。前者はリモート制御の許可だけを与え、署名の許可は与えません。後者はプロファイルごとのリモート署名を許可します。リモート制御で使用できるコマンドは `info`、`gen-staged-key`、`install-key` だけです。`drop-key` はリモートでは拒否し、ローカルの制御ソケットだけで使用できます。
 
@@ -471,7 +474,7 @@ kes_agent:
     type: postgres
     dsn_env: BURSA_KES_AGENT_STORE_DSN
     age_recipients:
-      - age1examplerecipient
+       - age1pq1...
     age_identity_file: /etc/bursa/kes-agent/age-identity.txt
     key_poll_interval: 10s
 ```
@@ -492,7 +495,7 @@ kes_agent:
     type: sqlite
     path: /var/lib/bursa/kes-agent/agent.db
     age_recipients:
-      - age1examplerecipient
+       - age1pq1...
     age_identity_file: /etc/bursa/kes-agent/age-identity.txt
 ```
 
