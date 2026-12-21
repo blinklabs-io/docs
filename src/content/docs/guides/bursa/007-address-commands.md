@@ -37,7 +37,7 @@ They are useful for simple payments without staking delegation.
 ./bursa address build --stake-key stake.vkey --network mainnet --type reward
 ```
 
-> **Verification key input:** Supply `--payment-key` with a payment verification key envelope file and `--stake-key` with a stake verification key envelope file. The affected address commands reject bare bech32 or hex key values and envelopes for another role.
+> **Verification key input:** Use a payment verification key envelope file with `--payment-key` and a stake verification key envelope file with `--stake-key`. The affected address commands reject bare bech32 or hex key values and envelopes for another role.
 
 #### Address Info
 We can use the `address info` command to display information about a Cardano address. 
