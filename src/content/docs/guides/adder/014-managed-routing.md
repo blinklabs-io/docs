@@ -86,7 +86,6 @@ event. Capacity or memory limits can prevent retention; Adder increments
 retires its pending reports and cancels an active report. Local reporting does
 not block webhooks or heartbeats.
 
-
 ## Operator flags and prerequisites
 
 The managed flags are:
