@@ -86,9 +86,10 @@ counts across reloads, reassignment, and worker replacement.
 When the registration response contains `X-Adder-Local-Matches: 1`, Adder
 posts the newest match for each account and rule to
 `/worker/v1/{id}/matches` every two seconds. Adder retains up to `256` pending
-keys. For an event larger than `64 KiB`, it sends a summary containing its
-timestamp, type, truncation marker, and original size instead of the full
-event. Capacity or memory limits can prevent retention; Adder increments
+keys. For an event larger than `64 KiB`, it sends a bounded summary
+that retains transaction context, compact fee and output details, and an
+`omittedAddresses` count for addresses excluded from the summary. The summary
+also identifies truncation and the original event size. Capacity or memory limits can prevent retention; Adder increments
 `local_dropped` for each such match. Removing or replacing an assignment
 retires its pending reports and cancels an active report. Local reporting does
 not block webhooks or heartbeats.

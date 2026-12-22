@@ -9,6 +9,7 @@ description: Adder Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.50.4 - *[View Release Notes](../v0-50-4)*
 - Version: v0.50.3 - *[View Release Notes](../v0-50-3)*
 - Version: v0.50.2 - *[View Release Notes](../v0-50-2)*
 - Version: v0.50.1 - *[View Release Notes](../v0-50-1)*
