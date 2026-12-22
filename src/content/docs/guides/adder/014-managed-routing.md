@@ -70,10 +70,11 @@ explicit `null` disables all Local tests. An omitted field preserves legacy
 reporting; after a lease receives explicit limits, omitted customer or filter
 entries remain disabled.
 
-Successful responses consume the configured allowance. An HTTP `410` response
-consumes the allowance and ends the limited test early. Reloads and worker
-replacement preserve remaining counts; reassignment applies the lower saved or
-incoming count. Advance the customer revision to start a test again.
+A successful report response consumes the configured allowance. An HTTP `410`
+response consumes the allowance and ends the limited test early. Persist
+remaining counts with accepted reports so reloads and worker replacement retain
+them; reassignment applies the lower saved or incoming count. Advance the
+customer revision to start a test again.
 
 When the registration response contains `X-Adder-Local-Matches: 1`, Adder
 posts the newest match for each account and rule to
