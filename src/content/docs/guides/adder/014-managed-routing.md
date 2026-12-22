@@ -41,6 +41,59 @@ The source can connect to Dingo or a public Cardano peer. All customer lanes
 share this one input; the configuration assigns each matching event to its
 destinations.
 
+## Cloud-managed enrollment
+
+Cloud-managed workers require a named ChainSync network. Set `network` on the
+`chainsync` input before starting a cloud-managed worker.
+If the configuration sets `network-magic`, it must agree with the named network.
+Adder registers the resolved values, for example
+`{"network":"preview","network_magic":2}`.
+Adder rejects a configuration when the named network and `network-magic` resolve to
+different networks.
+
+Upgrade the API in mainnet-only mode first. Keep the original registration,
+heartbeat, and configuration response fields for existing workers and
+registrations without a request body because older workers reject unknown
+fields. Upgrade all workers before requiring named enrollment or enabling a
+second network. Use a different enrollment credential for each network.
+
+Registration and every configuration response must echo the expected `network`
+as a string. A missing, malformed, or mismatched confirmation stops the worker;
+restart the supervisor and enroll the worker again after correcting the
+configuration. Registrations without a request body remain available only when
+both network fields are omitted.
+
+### Local test limits
+
+During registration, Adder advertises `X-Adder-Local-Tests: 1`. A control
+server can return a `local_tests` object keyed by account and filter, for
+example:
+
+```json
+{"alice":{"blocks":2}}
+```
+
+Each configured count must be from `1` through `3`. An omitted `local_tests`
+field preserves legacy reporting until the lease receives explicit limits.
+An empty object `{}` or JSON `null` disables Local reporting. A successful
+report response consumes one allowance; HTTP `410 Gone` also consumes the
+allowance and ends that limited test early. An unchanged customer revision
+retains its remaining count unless the limits are disabled. During
+reassignment, Adder uses the lower of the saved and incoming count. A new
+customer revision starts a new test. The control server must persist remaining
+counts across reloads, reassignment, and worker replacement.
+
+When the registration response contains `X-Adder-Local-Matches: 1`, Adder
+posts the newest match for each account and rule to
+`/worker/v1/{id}/matches` every two seconds. Adder retains up to `256` pending
+keys. For an event larger than `64 KiB`, it sends a bounded summary
+that retains transaction context, compact fee and output details, and an
+`omittedAddresses` count for addresses excluded from the summary. The summary
+also identifies truncation and the original event size. Capacity or memory limits can prevent retention; Adder increments
+`local_dropped` for each such match. Removing or replacing an assignment
+retires its pending reports and cancels an active report. Local reporting does
+not block webhooks or heartbeats.
+
 ## Operator flags and prerequisites
 
 The managed flags are:
@@ -54,12 +107,19 @@ The managed flags are:
 | `--managed-address` | `127.0.0.1:8081` | Sets the private managed API listener address. Adder accepts only a literal loopback address. |
 | `--managed-allow-hosts` | Empty | Lists operator-approved webhook hostnames. |
 | `--managed-allow-local-targets` | `false` | Allows loopback webhook receivers for local tests. |
+| `--shai-origin` | `ADDER_SHAI_ORIGIN` | Selects the Shai origin for managed market alerts. |
 
 The managed API listener accepts only a literal loopback address. Provide
 remote operator access through a separately administered secure tunnel. The
 `--managed-allow-local-targets` flag is an explicit exception for loopback
-webhook receivers used in local tests. Other webhook targets require HTTPS,
-an approved hostname, and a public destination address.
+webhook receivers used in local tests. Except for public cloud `format=adder`
+JSON receivers described below, other webhook targets require HTTPS, an
+approved hostname, and a public destination address.
+
+Set `--shai-origin` or `ADDER_SHAI_ORIGIN` to an origin, not a path. Use HTTPS
+for remote hosts or literal loopback HTTP for tests. Adder uses this feed for
+market alerts when the worker uses a `mainnet` ChainSync input; see
+[Market alerts](#market-alerts) for the required configuration.
 
 Store the token in a restricted regular file. Keep one line with at least 32
 characters in the file and keep the token out of URLs. On Unix, credential and
@@ -125,6 +185,8 @@ destination. The supported canonical event types are:
 - `input.drep-registration`
 - `input.drep-update`
 - `input.drep-retirement`
+- `price.threshold_crossed`
+- `price.spread_crossed`
 
 Optional `criteria` can contain arrays named `addresses`, `policies`,
 `asset_fingerprints`, `pool_ids`, and `drep_ids`. Address, policy, and asset
@@ -133,6 +195,41 @@ appear. The matcher accepts pool criteria for block rules, all criteria for
 transaction rules, address, pool, and DRep criteria for governance rules,
 DRep criteria for DRep certificate rules, and no Cardano criteria for
 rollback rules.
+
+Add the optional `name` property to give a rule a label in notification text.
+Adder falls back to the rule ID when `name` is empty. Notifications display at
+most five matching names and append `+N more` when additional rules match.
+Market rules use only the `market` object and require a Shai feed configuration;
+do not combine market criteria with Cardano criteria. Supported pairs are
+`ADA/USD`, `NIGHT/ADA`, `USDCx/ADA`, and `STRIKE/ADA`. Price threshold rules
+accept `above` or `below`; spread rules accept only `above`. Use a positive
+threshold with at most six decimal places. Spread rules accept `input_ada` of
+`100`, `1000`, or `5000`, and limit the threshold to `100%`.
+
+This example defines one price threshold and one spread threshold:
+
+```json
+{
+  "id": "u1",
+  "revision": 2,
+  "destinations": [{"id": "alerts", "plugin": "webhook", "options": {"format": "slack"}}],
+  "filters": [
+    {
+      "id": "ada-price",
+      "name": "ADA price",
+      "event_type": "price.threshold_crossed",
+      "market": {"pair": "ADA/USD", "direction": "above", "threshold": "0.45"},
+      "destination": "alerts"
+    },
+    {
+      "id": "night-spread",
+      "event_type": "price.spread_crossed",
+      "market": {"pair": "NIGHT/ADA", "direction": "above", "threshold": "0.5", "input_ada": 1000},
+      "destination": "alerts"
+    }
+  ]
+}
+```
 
 This customer sends blocks and rollbacks to every destination and
 transactions to the `local` destination:
@@ -196,7 +293,7 @@ and optional basic authentication values:
     }
   },
   "limit_group": "alerts.example.com",
-  "interval_ms": 1000
+  "interval_ms": 2000
 }
 ```
 
@@ -217,12 +314,100 @@ contents of an applied reference version to change, even when the customer
 revision advances. Publish a new version to rotate a credential. The operator
 must restrict credential files in the same way as the operator token file.
 
+### Public cloud JSON destinations
+
+A cloud-managed customer JSON destination uses the `webhook` plugin with
+`format: adder`. Omitting `format` selects `adder` by default. A non-loopback
+cloud JSON destination must use a public DNS hostname with HTTPS on port `443`
+without an entry in `--managed-allow-hosts`. Adder validates the hostname and
+every address returned during connection setup. Adder rejects loopback,
+private, reserved, internal, special-use, and otherwise denied addresses, and
+the general webhook checks below also reject redirects.
+
+File-based routes still require `--managed-allow-hosts`. This public-host
+exception applies only to cloud JSON `adder` destinations; Slack, Discord, and
+Telegram destinations continue to use their provider-specific host and
+allowlist rules, and local test targets continue to use the explicit local
+target exception.
+
+Set `interval_ms` to at least `2000` for every non-loopback cloud JSON
+destination.
+
+Cloud JSON delivery sends one attempt per event. After five unsuccessful
+responses without a success, Adder pauses that destination for five minutes;
+Adder also pauses it for five minutes after HTTP `410`. HTTP `429` does not
+count toward the five-failure threshold, and the shared-origin pause cannot
+exceed one minute. The next eligible event tests recovery, and Adder does not
+replay events missed while the destination is paused.
+
 Adder validates webhook targets, credential bindings, formats, approved
 hosts, local target exceptions, redirects, and provider quota groups. It
 rejects redirects, environment proxies, private or reserved destination
 addresses, DNS changes into denied addresses, `state-path`, TLS verification
-bypass, and undeclared options. `format=discord` requires an interval of at
-least two seconds.
+bypass, and undeclared options. The `format` option accepts `adder`, `discord`,
+`slack`, or `telegram`. `format=discord` requires an interval of at least two
+seconds, and managed Slack destinations require at least `1000` ms between
+requests.
+
+### Public cloud JSON receivers
+
+Cloud-managed `format=adder` JSON receivers can use a public hostname without
+`--managed-allow-hosts`. They must use HTTPS on port `443`. Adder validates the
+hostname and every resolved address; public destinations cannot resolve to
+loopback, private, reserved, or internal-style targets. Redirects remain
+forbidden. The `--managed-allow-local-targets` flag remains the explicit
+exception for loopback tests.
+
+File-based routes and provider-specific messaging webhooks continue to require
+approved hosts. Non-loopback cloud JSON destinations require an
+`interval_ms` of at least `2000`.
+
+Managed Telegram destinations require a credential URL in this exact form:
+`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`. The URL
+must contain exactly one `chat_id` and use HTTPS with `api.telegram.org`; use
+literal loopback HTTP only for tests. Telegram destinations reject TLS
+verification bypass and basic authentication username or password options.
+Adder spaces managed Telegram requests at least three seconds apart per host,
+honors the provider's `retry_after` value, and accepts a successful response
+only when its JSON body contains `"ok": true`.
+
+## ChainSync input resolution and transaction alerts
+
+Configure `--input-chainsync-blockfrost-url` or
+`plugins.input.chainsync.blockfrost-url` to resolve spending inputs through a
+Blockfrost-compatible API. Set the base URL to a path ending in `/api/v0`.
+Use HTTPS except for literal loopback HTTP in tests. Do not include credentials,
+a query, or a fragment in the URL.
+
+The Blockfrost resolver cannot run with `kupo-url`. When `KUPO_URL` supplies a
+global Kupo endpoint, set the ChainSync `kupo-url` value explicitly to `""` to
+select Blockfrost instead. Adder fetches each distinct referenced parent
+transaction once and selects the outputs spent by the new transaction. Up to
+four requests may run concurrently under a shared three-second timeout, and
+each response has a `4 MiB` limit. Adder preserves the order of spending
+inputs in the resolved data and accepts resolved data only when it contains
+every requested input. If a lookup fails or the provider returns incomplete
+data, Adder emits the transaction without resolved inputs. Adder skips input
+resolution for invalid phase-2 transactions. Alerts then report direction as
+unknown and can hide spend-only matches.
+
+Slack, Discord, and Telegram transaction notifications include matching filter
+names and direction or change information when spending inputs are available.
+Address matching also considers stake addresses. Adder sends one notification
+per destination. Notifications show at most five filter names followed by
+`+N more`; the raw `adder` event JSON remains unchanged.
+
+## Market alerts
+
+Market alerts require `--shai-origin` or `ADDER_SHAI_ORIGIN`, a configured Shai
+feed, and a ChainSync input on `mainnet`. Adder rejects market assignments for
+workers on another ChainSync network or without a configured Shai feed. The
+market feed uses mainnet data.
+
+`price.threshold_crossed` reports a supported pair crossing its configured
+threshold. `price.spread_crossed` reports a supported asset pair whose modeled
+spread crosses its threshold for the configured trade size. Spread estimates
+include pool fees and a fixed `5.28 ADA` execution and network cost.
 
 ## Authenticated configuration API
 
@@ -333,6 +518,7 @@ Status and process totals distinguish these counters:
 | `unknown_outcomes` | Submissions whose external result remains uncertain. |
 | `canceled` | Counts work that revocation or shutdown cancels. |
 | `diagnostic_dropped` | Counts metadata diagnostics that overflow the diagnostic queue. |
+| `local_dropped` | Counts local match reports that capacity or the memory budget prevents Adder from retaining. |
 
 Customer counters cover admission and matching. Destination counters cover
 submissions and outcomes. Process totals retain counts from removed
@@ -348,23 +534,30 @@ handles one outstanding plugin event at a time and only observes that the
 plugin finished processing. Plugin channel acceptance therefore never proves
 that a provider accepted, stored, or delivered the event.
 
-External outcomes remain unknown, including an accept-then-disconnect failure
-that can cause a retry and a duplicate send. HTTP and log write errors remain
-separate diagnostics. A destination that fails or exhausts its active work
-budget remains degraded, while another customer's destination continues
-independently.
+External outcomes remain unknown. For managed destinations other than public
+cloud JSON, an accept-then-disconnect failure can cause a retry and a duplicate
+send. HTTP and log write errors remain separate diagnostics. A destination that
+fails or exhausts its active work budget remains degraded, while another
+customer's destination continues independently.
 
 HTTP attempts have a five-second deadline. Managed destination processing has
 a 15-second active work budget, excluding time waiting for its shared quota.
-Webhook retries remain bounded. A provider's `429` response and
-`Retry-After` value delay every destination in the canonical target
-authority's shared limit group; another origin progresses independently. The
-configured `interval_ms` sets the minimum spacing between attempts, including
-retries. All destinations in one authority group must use the same interval.
-Pending provider delays survive route removal and interval changes at the
-configuration cutover. The pilot supports authority-scoped quotas; an output
-that needs quotas shared across distinct authorities requires a dedicated
-adapter.
+For managed destinations other than public cloud JSON, webhook retries remain
+bounded. A provider's `429` response and `Retry-After` value delay every
+destination in the canonical target authority's shared limit group; another
+origin progresses independently. The configured `interval_ms` sets the
+minimum spacing between attempts, including retries. All destinations in one
+authority group must use the same interval. Pending provider delays survive
+route removal and interval changes at the configuration cutover. The pilot
+supports authority-scoped quotas; an output that needs quotas shared across
+distinct authorities requires a dedicated adapter.
+
+Public cloud JSON destinations make one delivery attempt per event. A
+destination enters a five-minute cooldown after five failures without a
+success or after one HTTP `410`; HTTP `429` does not consume this failure
+budget. A `Retry-After` response from a JSON receiver pauses its shared origin
+for at most one minute. The next eligible event probes recovery, and the
+system does not replay events missed during a pause.
 
 Shutdown follows this sequence:
 
@@ -388,8 +581,8 @@ Managed mode restricts destinations to `log` and `webhook`:
 | Adapter | Managed disposition |
 | --- | --- |
 | `log` | Enabled for trusted local JSON append files whose basename starts with the owning customer ID followed by a period. |
-| `webhook` | Enabled for one target using `adder` or `discord` format, instance-owned credentials, confined transport, authority quota, and bounded retries. |
-| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | Managed mode rejects these adapters because bot or server lifecycle, multi-target sending, or provider account quotas require a dedicated adapter. |
+| `webhook` | Enabled for one target using `adder`, `discord`, `slack`, or `telegram` format, instance-owned credentials, confined transport, authority quota, and bounded retries. |
+| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | Managed mode still rejects standalone adapters because bot or server lifecycle, multi-target sending, or provider account quotas require a dedicated adapter. |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | Managed mode rejects these adapters because SDK or broker buffers, retries, endpoint discovery, credentials, and quota boundaries require a dedicated adapter. |
 | `notify`, `notify-json` | Managed mode rejects these adapters because desktop and file side effects are not customer-isolated. |
 

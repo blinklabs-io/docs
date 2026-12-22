@@ -22,7 +22,7 @@ Descarga la última versión desde [GitHub](https://github.com/blinklabs-io/ding
 ```
 mkdir -p ~/dingo
 cd ~/dingo
-wget https://github.com/blinklabs-io/dingo/releases/download/v0.97.0/dingo-v0.97.0-linux-amd64.tar.gz -O - | tar -xz
+wget https://github.com/blinklabs-io/dingo/releases/download/v0.101.0/dingo-v0.101.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 Comprueba que el binario funcione:
@@ -68,6 +68,8 @@ npx @blinklabs/dingo devnet
 
 Sin `--data-dir`, Dingo guarda la configuración, las claves de prueba y los datos de la cadena en un directorio temporal privado que elimina al terminar el proceso. Cada ejecución inicia una cadena nueva.
 
+Dingo coloca `dingo.socket` dentro del directorio de estado privado. El `dingo.yaml` que genera en ese estado contiene la ruta real en `socketPath`, y el inicio muestra `Node socket: <socketPath>`. Los scripts y clientes deben usar la ruta impresa o el valor de `socketPath`; no deben buscar un socket en el directorio actual. En Unix, si la ruta del estado es demasiado larga para una dirección de socket, Dingo usa un directorio privado `0700` llamado `dingo-devnet-<hash>` bajo el directorio temporal del sistema. Dingo elimina ese directorio al salir y conserva la ruta asociada al estado cuando la ejecución usa `--data-dir`. En Windows, Dingo usa la tubería con nombre `\\.\pipe\dingo-devnet-<hash>` y muestra su nombre al iniciar.
+
 Usa `--data-dir` para conservar y reanudar una cadena:
 
 ```
@@ -92,9 +94,34 @@ Dingo proporciona `faucet.skey`, `faucet.vkey` y `faucet.addr` en `cardano/keys/
 
 Al reanudar una devnet persistente sin `--reset`, Dingo solo restaura o actualiza los archivos del faucet y reescribe la configuración local. Conserva las credenciales del productor, la asignación de génesis existente y los datos de la cadena.
 
+### Faucet de devnet
+
+`dingo devnet` sirve un faucet para pruebas locales en `127.0.0.1:3010` de forma predeterminada. Configura otra dirección con `--faucet-address <host:port>` o desactívalo con `--faucet-address ""`. Solo `dingo devnet` sirve este faucet.
+
+El cliente envía una solicitud `POST` a `/fund` con una dirección y una cantidad en `lovelace`:
+
+```
+curl -X POST http://127.0.0.1:3010/fund \
+  -H 'Content-Type: application/json' \
+  -d '{"address":"addr_test1...","lovelace":100000000}'
+```
+
+`lovelace` puede ser un entero o una cadena decimal. El faucet espera la confirmación del pago en un bloque antes de responder. La integración debe esperar esa respuesta antes de consultar la dirección o continuar con el pago siguiente.
+
+| Estado | Significado |
+| --- | --- |
+| `200` | El pago entra en el ledger y la respuesta contiene `{"tx_hash":"..."}`. |
+| `400` | El cuerpo no es válido, la dirección no pertenece a la red con magic `42` o `lovelace` es menor que el valor mínimo de UTxO. |
+| `405` | La solicitud usa un método distinto de `POST`. |
+| `422` | El faucet no puede cubrir el pago. |
+| `500` | El faucet no puede construir el pago. |
+| `502` | El nodo rechaza el pago o responde a una consulta con un valor que el faucet no puede usar, como una era del ledger distinta de Conway. |
+| `503` | El nodo todavía no está listo o el servidor cancela la solicitud mientras espera a otra solicitud; la integración debe reintentarlo. |
+| `504` | El cliente envía el pago pero el ledger no lo incluye a tiempo, o el nodo pierde la respuesta. El pago todavía puede confirmarse y el faucet mantiene sus entradas reservadas. |
+
 ## Paso 2 - Crear dingo.yaml
 
-Consulta la [referencia de configuración](/es/guides/dingo/009-configuration-reference/) para conocer todos los ajustes, valores predeterminados y sustituciones mediante entorno o línea de comandos de Dingo v0.97.0. Descarga el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example) de esa versión como punto de partida.
+Consulta la [referencia de configuración](/es/guides/dingo/009-configuration-reference/) para conocer todos los ajustes, valores predeterminados y sustituciones mediante entorno o línea de comandos de Dingo v0.101.0. Descarga el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.0/dingo.yaml.example) de esa versión como punto de partida.
 
 Dingo incorpora las configuraciones de red de Cardano, incluidos los archivos de génesis y config.json, para preview, preprod, mainnet, DijkstraNet y `prime-mainnet`. Selecciona DijkstraNet con la opción de red `dijkstra`; DijkstraNet utiliza la magia de red `6`. Para seleccionar `prime-mainnet`, configura `network: "prime-mainnet"` en `dingo.yaml`. No necesitas descargar las configuraciones por separado.
 

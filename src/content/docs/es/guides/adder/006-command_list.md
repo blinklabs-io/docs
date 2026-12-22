@@ -18,6 +18,14 @@ description: Lista de Comandos de Adder.
 
 > Si la misma configuración se proporciona por varios métodos, Adder usa este orden de precedencia: opciones de línea de comandos > variables de entorno > archivo de configuración YAML > valores predeterminados.
 
+### Resolución de entradas opcional
+
+Kupo o un proveedor compatible con Blockfrost resuelve las referencias de las entradas de transacción a las salidas que consumen. Esto permite que los filtros de dirección, activo y política inspeccionen los remitentes y los activos gastados mediante `resolvedInputs`, además de las salidas nuevas.
+
+La entrada `chainsync` puede usar el valor YAML de nivel superior `kupo_url` o la variable de entorno `KUPO_URL`. Cada entrada también admite `plugins.input.<name>.kupo-url` en YAML y las opciones específicas de entrada que aparecen más abajo. Para un proveedor compatible con Blockfrost, use `plugins.input.chainsync.blockfrost-url` o `--input-chainsync-blockfrost-url`. La URL de Blockfrost debe terminar en `/api/v0`, no puede incluir credenciales, consultas ni fragmentos, y debe usar HTTPS salvo para HTTP en una dirección de loopback literal. `blockfrost-url` y `kupo-url` se excluyen mutuamente.
+
+El proveedor seleccionado debe usar la misma red Cardano que Adder y devolver todas las salidas solicitadas. ChainSync conserva el orden de las entradas, emite la transacción sin `resolvedInputs` cuando falla la búsqueda o los datos están incompletos y omite la resolución para transacciones phase-2 no válidas.
+
 ***
 
 ## Filtro:
@@ -264,6 +272,17 @@ La forma hexadecimal debe contener únicamente los 56 caracteres hexadecimales d
 > URL de la API de Kupo
 <br />
 
+```text
+  --input-chainsync-blockfrost-url string
+```
+
+> especifica la URL base compatible con Blockfrost para resolver entradas de transacciones; debe terminar en `/api/v0`, no incluir credenciales, consulta ni fragmento, y usar HTTPS, excepto HTTP para una dirección IP literal de loopback
+>
+> No combine esta opción con `kupo-url`. Para seleccionar Blockfrost, establezca `kupo-url` de ChainSync como una cadena vacía para anular la variable global `KUPO_URL`. No existe un indicador global `--blockfrost-url`; en YAML, use `plugins.input.chainsync.blockfrost-url`.
+>
+> Para el uso de dirección y cambio, consulte la [referencia de enrutamiento administrado](/es/guides/adder/014-managed-routing/).
+<br />
+
 
 ### input-mempool:
 
@@ -356,7 +375,7 @@ La forma hexadecimal debe contener únicamente los 56 caracteres hexadecimales d
 
 > lista los nombres de host de webhook aprobados por el operador (predeterminado "")
 
-> Los destinos remotos requieren un nombre de host aprobado y HTTPS.
+> Los destinos administrados basados en archivos y los formatos de webhook de proveedores de mensajería requieren un nombre de host aprobado. Los destinos JSON `format=adder` administrados en la nube que cumplan los requisitos para nombres de host públicos, HTTPS y puerto `443` siguen una política independiente y no requieren una entrada en esta lista.
 
 ```text
   --managed-allow-local-targets
@@ -381,6 +400,16 @@ La forma hexadecimal debe contener únicamente los 56 caracteres hexadecimales d
 > especifica el archivo restringido que contiene el token de la API del operador (predeterminado "")
 
 > Requiere un archivo regular restringido con un token de al menos 32 caracteres.
+
+```text
+  --shai-origin string
+```
+
+> habilita un origen Shai de confianza para las alertas de mercado; su valor predeterminado procede de `ADDER_SHAI_ORIGIN`
+
+> Use HTTPS en los orígenes remotos; reserve HTTP para una dirección IP literal de loopback en pruebas.
+
+> Consulte la [referencia de enrutamiento administrado](/es/guides/adder/014-managed-routing/) para conocer las restricciones de las reglas de mercado.
 
 ## Salida:
 
@@ -545,7 +574,7 @@ Las opciones de cada plugin de salida también se pueden establecer en YAML bajo
   --output-webhook-format string
 ```
 
-> especifica el formato de carga del webhook a usar (predeterminado "adder")
+> especifica el formato de carga del webhook a usar: `adder`, `discord`, `slack` o `telegram` (predeterminado "adder")
 <br />
 
 ```text

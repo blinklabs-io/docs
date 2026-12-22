@@ -33,7 +33,7 @@ Download the latest release from the <a href="https://github.com/blinklabs-io/di
 ```
 mkdir -p ~/dingo
 cd ~/dingo
-  wget https://github.com/blinklabs-io/dingo/releases/download/v0.97.0/dingo-v0.97.0-linux-amd64.tar.gz -O - | tar -xz
+  wget https://github.com/blinklabs-io/dingo/releases/download/v0.101.0/dingo-v0.101.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 You can verify the binary works by running:
@@ -131,15 +131,48 @@ refreshes only the faucet files and rewrites the local configuration. It
 preserves producer credentials, the existing genesis allocation, and chain
 data.
 
+### Devnet node socket
+
+The generated `dingo.yaml` in the devnet state directory contains the actual `socketPath`. Startup also prints the same value as `Node socket: <socketPath>`. Use the printed path or the configured `socketPath` in scripts and tools instead of assuming that `dingo.socket` exists in the current working directory.
+
+On Unix, the node normally uses `dingo.socket` inside the private state directory. If the state directory path is too long for a Unix socket address, Dingo uses a private `0700` directory named `dingo-devnet-<hash>` under the system temporary directory. Dingo removes that fallback directory when a run without `--data-dir` exits; a persistent `--data-dir` reuses the same path for that state.
+
+On Windows, Dingo uses a named pipe derived from a stable hash in the form `\\.\pipe\dingo-devnet-<hash>` instead of a Unix socket. The startup output and generated `socketPath` contain the pipe name.
+
+### Devnet faucet
+
+`dingo devnet` provides a local testing faucet through `--faucet-address <host:port>`. The default is `127.0.0.1:3010`; pass `--faucet-address ""` to disable the listener. This listener belongs only to `dingo devnet` and does not run with a standard `dingo` command.
+
+Fund a devnet address with a JSON `POST /fund` request:
+
+```sh
+curl -X POST http://127.0.0.1:3010/fund \
+  -H 'Content-Type: application/json' \
+  -d '{"address":"addr_test1...","lovelace":100000000}'
+```
+
+The request must contain `address` and `lovelace`. The `lovelace` value can be an integer or a decimal string. A successful response has status `200` and the form `{"tx_hash":"..."}`. The faucet waits until the payment is included in a block before returning the response.
+
+| Status | Meaning |
+| --- | --- |
+| `200` | The payment is in the ledger; the response contains `tx_hash`. |
+| `400` | The body is malformed, the address is not a payment address for network magic `42`, or `lovelace` is below the minimum UTxO value. |
+| `405` | The request uses a method other than `POST`. |
+| `422` | The faucet cannot cover the payment. |
+| `500` | The faucet could not build the payment. |
+| `502` | The node rejected the payment or returned a response that the faucet cannot use, such as a ledger era other than Conway. |
+| `503` | The node is not ready, or the request was cancelled while waiting for an earlier request; retry the request. |
+| `504` | The payment was sent but did not reach the ledger in time. It may still land, and Dingo keeps its inputs reserved. |
+
 ***
 
 <br>
 
 ## Step 2 - Create dingo.yaml Configuration File
 
-For all Dingo v0.97.0 settings, defaults, and environment or command-line
+For all Dingo v0.101.0 settings, defaults, and environment or command-line
 overrides, see the [configuration reference](/guides/dingo/009-configuration-reference/).
-Download the release-matched [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example)
+Download the release-matched [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.0/dingo.yaml.example)
 to use as a starting point for your own settings.
 
 Dingo ships with embedded Cardano network configurations for `preview`, `preprod`, `mainnet`, DijkstraNet (`dijkstra`), and `prime-mainnet`. You do not need to download them separately. Set `network: "dijkstra"` to select DijkstraNet; its network magic is `6`.

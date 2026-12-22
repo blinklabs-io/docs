@@ -9,6 +9,10 @@ description: Dingo Release Notes
 
 ☑️ Select a version below to view the full release notes. The latest release appears first.
 
+- Version: v0.101.0 - *[View Release Notes](../v0-101-0)*
+- Version: v0.100.1 - *[View Release Notes](../v0-100-1)*
+- Version: v0.100.0 - *[View Release Notes](../v0-100-0)*
+- Version: v0.99.0 - *[View Release Notes](../v0-99-0)*
 - Version: v0.97.0 - *[View Release Notes](../v0-97-0)*
 - Version: v0.96.4 - *[View Release Notes](../v0-96-4)*
 - Version: v0.96.3 - *[View Release Notes](../v0-96-3)*

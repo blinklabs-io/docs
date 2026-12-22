@@ -10,6 +10,7 @@ description: Notas de la versión de gOuroboros
 ☑️ La lista siguiente permite ver las notas de la versión completas.
 
 - Versión: v0.227.2 - *[Ver notas de la versión](../v0-227-2)*
+- Versión: v0.227.1 - *[Ver notas de la versión](../v0-227-1)*
 - Versión: v0.226.0 - *[Ver notas de la versión](../v0-226-0)*
 - Versión: v0.225.7 - *[Ver notas de la versión](../v0-225-7)*
 - Versión: v0.225.6 - *[Ver notas de la versión](../v0-225-6)*

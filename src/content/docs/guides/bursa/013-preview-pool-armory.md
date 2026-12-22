@@ -7,7 +7,7 @@ description: Set up a Preview stake pool from scratch with Bursa and a USB armor
 
 This guide takes a Preview stake pool from nothing to forging blocks. Bursa builds and submits the transactions. A USB armory Mk II with an NXP SE050 secure element holds the pool's cold key and owner key. Dingo runs the block producer as a local install, a Docker container, or a Kubernetes workload.
 
-It needs Bursa v0.29.0 or later. Use Preview and test funds only: [What is not built yet](#what-is-not-built-yet) lists what is still open.
+It needs Bursa v0.31.0 or later. Use Preview and test funds only: [What is not built yet](#what-is-not-built-yet) lists what is still open.
 
 ## How the pieces fit
 
@@ -46,8 +46,8 @@ Every signature comes back with a second signature, from the same key, over the 
 ## Before you start
 
 - A USB armory Mk II with an SE050, and a host with a free USB port
-- Bursa v0.29.0 or later: `go install github.com/blinklabs-io/bursa/cmd/bursa@v0.29.0` (Go 1.26.11 or later)
-- `armory-pool`, `opcert-check` and `signlog-verify`, the tools that talk to the armory, on both the offline machine and the host. The `armory` directory is its own Go module: `git clone --branch v0.29.0 https://github.com/blinklabs-io/bursa.git && cd bursa/armory && go build -o . ./cmd/armory-pool ./cmd/opcert-check ./cmd/signlog-verify`
+- Bursa v0.31.0 or later: `go install github.com/blinklabs-io/bursa/cmd/bursa@v0.31.0` (Go 1.26.11 or later)
+- `armory-pool`, `opcert-check` and `signlog-verify`, the tools that talk to the armory, on both the offline machine and the host. The `armory` directory is its own Go module: `git clone --branch v0.31.0 https://github.com/blinklabs-io/bursa.git && cd bursa/armory && go build -o . ./cmd/armory-pool ./cmd/opcert-check ./cmd/signlog-verify`
 - `armory-boot-usb`, to load the firmware: `go install github.com/usbarmory/armory-boot/cmd/armory-boot-usb@latest`. Without a udev rule for the board, run it with `sudo`.
 - `jq` and `curl` on both machines, `xxd` and `b2sum` on the offline machine for the registration pins, and `openssl` for the signer's certificates
 - A synced Preview node whose socket Bursa can reach, for Steps 4 and 5. Start it as a relay early ([Step 3](#step-3-run-the-node) shows the three setups) and set `SOCKET` to its socket path. `bursa query pool` uses the `GetPoolState` query, which cardano-node answers and Dingo answers from v0.90.0.
@@ -202,7 +202,7 @@ The device runs one of three images:
 - **Wipe image** (`armory-wipe.imx`): deletes a profile and its keys, a cold key no profile names, every key and profile, or the signing log head. It neither signs nor provisions. See [Removing a profile or wiping the device](#removing-a-profile-or-wiping-the-device).
 
 ```sh
-git clone --branch v0.29.0 https://github.com/blinklabs-io/bursa.git
+git clone --branch v0.31.0 https://github.com/blinklabs-io/bursa.git
 cd bursa/armory/firmware
 source ~/tamago/env.sh
 make imx
@@ -217,6 +217,8 @@ These commands build the default `NETWORK=testnet` images, which serve every tes
 Build the firmware and the host tools from the same Bursa commit, and load the new signing image before you use the new `armory-pool`. `armory-pool witness` asks the device for a signing summary (protocol version 2), and firmware built before that change refuses it. If the signing image is on the eMMC, write the new one there too.
 
 Never load an image older than the one a device has run. Older images do not know the host key staging object ([bursa#1257](https://github.com/blinklabs-io/bursa/pull/1257)), the second block of cold key objects or the record of which scope owns each one: their device wipe leaves those on the chip, and their provisioning image can import into an object another scope owns. To go back to older firmware, wipe the device with the current wipe image first.
+
+After an ML-DSA-65 host key is pinned, the device stores a versioned host-key list that older firmware cannot read. Before downgrading, use a compatible current image to remove the last ML-DSA-65 host key or wipe the device, then load the older firmware.
 
 A board with nothing on its eMMC and no microSD card boots into USB recovery mode. Load an image into RAM with [armory-boot](https://github.com/usbarmory/armory-boot), the provisioning image first:
 
@@ -312,6 +314,14 @@ The response, saved in `profile.json`, holds the owner key: `owner_public_key` (
 Without a host key, the device signs for any host on its USB link. Once one is registered, it refuses every signing request not signed by a registered host key. A mainnet build refuses to sign until one is registered.
 
 Register two keys: `provision.skey` on the offline machine, which signs every later provisioning and wipe request, and `host.skey` on the host, which signs transactions and opcerts. The device holds up to four, one per machine: the offline machine, a laptop, a Bursa signer service. `armory-pool host-key` writes a key mode 600 and prints the registration request for its public key; `armory-pool` refuses a key file with any group or other permission.
+
+By default, `armory-pool host-key` creates an Ed25519 host key. To create an ML-DSA-65 host key, select the algorithm explicitly:
+
+```sh
+armory-pool host-key -algorithm mldsa65 -out host.skey > host-key.json
+```
+
+For ML-DSA-65, the command writes an `ArmoryHostSigningKey_mldsa65` envelope containing the FIPS 204 seed. The `host-key.json` registration request contains only the public key.
 
 On the offline machine, create the provisioning key and register it while the device still accepts unsigned requests:
 
@@ -1186,3 +1196,14 @@ Start the device on the provisioning image. With `SIGNING_IMX` set to the signin
 ## What is not built yet
 
 - Secure boot ([bursa#1112](https://github.com/blinklabs-io/bursa/issues/1112)). Until the board's fuses are burnt, its boot ROM runs any image from the eMMC, a card or USB recovery mode, and that image can use the keys in the SE050, so keep the armory where nobody else can reach it. Every image can be signed with a high assurance boot (HAB) key ([bursa#1171](https://github.com/blinklabs-io/bursa/pull/1171)), and the report prints the boot ROM's HAB status ([bursa#1174](https://github.com/blinklabs-io/bursa/pull/1174)): on an unfused board a signed image reports `hab: status success, config open, state non-secure, no events`, and an unsigned one lists the failed checks. Burning the fuses cannot be undone and is not covered here.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

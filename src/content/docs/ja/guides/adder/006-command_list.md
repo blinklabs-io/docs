@@ -22,6 +22,14 @@ description: "Adderコマンドの一覧です。"
 
 > 複数の方法で同じ設定を指定した場合、Adderは次の優先順位を使用します。CLIフラグ > 環境変数 > YAML設定ファイル > デフォルト値。
 
+### オプションの入力解決
+
+KupoまたはBlockfrost互換プロバイダーは、トランザクション入力が消費する出力を解決します。これにより、アドレス、アセット、ポリシーフィルターは新しい出力に加えてイベントの`resolvedInputs`も検査できます。
+
+ChainSyncとmempoolの入力は、共有設定のトップレベルYAML `kupo_url`または環境変数`KUPO_URL`を使用できます。各入力では、YAMLの`plugins.input.<name>.kupo-url`と入力固有フラグを指定できます。Blockfrost互換プロバイダーには`plugins.input.chainsync.blockfrost-url`または`--input-chainsync-blockfrost-url`を使用します。Blockfrost URLは`/api/v0`で終わり、認証情報、クエリ、フラグメントを含めることはできません。リモートURLにはHTTPSを使用し、HTTPはリテラルのループバックアドレスに限ります。`blockfrost-url`と`kupo-url`は同時に指定できません。
+
+選択したプロバイダーはAdderと同じCardanoネットワークを使用し、要求されたすべての出力を返す必要があります。ChainSyncは入力順序を維持し、ルックアップに失敗した場合やプロバイダーのデータが不完全な場合は`resolvedInputs`なしで取引を出力します。無効なphase-2トランザクションでは解決を実行しません。
+
 ***
 
 <a id="filter"></a>
@@ -275,6 +283,17 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
 > kupo-urlアドレス
 <br />
 
+```
+  --input-chainsync-blockfrost-url string
+```
+
+> トランザクション入力を解決するBlockfrost互換APIのベースURLを指定します。URLは`/api/v0`で終わる必要があります。認証情報、クエリ、フラグメントは指定できません。HTTPS、またはリテラルのループバックアドレスを使用するHTTPに限ります。
+>
+> `--input-chainsync-kupo-url`とは同時に指定できません。`KUPO_URL`を設定している場合にKupoを無効にするには、ChainSyncの`kupo-url`を明示的に空文字列に設定します。
+>
+> YAMLではトップレベルの`--blockfrost-url`を使用せず、ChainSync入力の`plugins.input.chainsync.blockfrost-url`を指定します。managed routingで方向やchangeを利用する場合の設定は、[Managedカスタマールーティングと設定リファレンス](/ja/guides/adder/014-managed-routing/)を参照してください。
+<br />
+
 
 <a id="input-mempool"></a>
 
@@ -432,7 +451,7 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
   --output-webhook-format string
 ```
 
-> 使用するWebhookペイロード形式を指定します(デフォルト "adder")
+> 使用するWebhookペイロード形式を指定します: `adder`、`discord`、`slack`、`telegram`（デフォルト "adder"）
 <br />
 
 ```
@@ -1011,6 +1030,15 @@ Adderは`input.governance`イベントに`--filter-drep`、`--filter-pool`、`--
 ```
 
 > [管理ルーティングの詳細](/ja/guides/adder/014-managed-routing/)。この設定ディレクトリを指定すると管理ルーティングが有効になります（デフォルトは空）。設定ディレクトリには有効なマニフェストが必要です。
+<br />
+
+```
+  --shai-origin string
+```
+
+> 信頼するShai originを指定します（デフォルトは環境変数`ADDER_SHAI_ORIGIN`）。リモートoriginにはHTTPS、テスト用にはリテラルのループバックアドレスのHTTPを指定します。認証情報、クエリ、フラグメント、`/`以外のパスは指定できません。
+>
+> マーケットルールの詳細は、[Managedカスタマールーティングと設定リファレンス](/ja/guides/adder/014-managed-routing/)を参照してください。
 <br />
 
 ```

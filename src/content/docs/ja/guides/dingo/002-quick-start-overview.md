@@ -37,7 +37,7 @@ Go に書かれている Cardano ブロックチェーンノードは、ミニ�
 ```
 mkdir -p ~/dingo
 cd ~/dingo
-  wget https://github.com/blinklabs-io/dingo/releases/download/v0.97.0/dingo-v0.97.0-linux-amd64.tar.gz -O - | tar -xz
+  wget https://github.com/blinklabs-io/dingo/releases/download/v0.101.0/dingo-v0.101.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 実行中のバイナリの動作を確認することができます。
@@ -117,6 +117,37 @@ Dingo は `cardano/keys/` ディレクトリに `faucet.skey`、`faucet.vkey`、
 
 `--reset`なしで永続的なdevnetが再開すると、Dingoは、蛇口ファイルだけを復元または更新し、ローカル設定を書き換えます。 これにより、プロデューサーの資格情報、既存の創世記割り当て、チェーンデータが保存されます。
 
+### Devnet のソケット
+
+Dingo は生成された状態ディレクトリの `dingo.yaml` に、実際の接続先を `socketPath` として記録します。Unix では、Dingo は通常、プライベートな状態ディレクトリ内に `dingo.socket` を置きます。起動時に Dingo は `Node socket: <socketPath>` と表示します。スクリプトやクライアントはカレントディレクトリのソケットを仮定せず、起動出力または状態ディレクトリの `dingo.yaml` にある `socketPath` を使用してください。
+
+Unix で状態ディレクトリのパスが長すぎる場合、Dingo はシステム一時ディレクトリ内のプライベートな `0700` ディレクトリ `dingo-devnet-<hash>` にフォールバックし、その中の `dingo.socket` を使用します。Dingo はこの一時ディレクトリを終了時に削除します。`--data-dir` を使うと、Dingo は同じ状態に同じ socket パスを再利用します。Windows では Unix ソケットの代わりに、状態ディレクトリから生成した名前を持つ `\\.\pipe\dingo-devnet-<hash>` という名前付きパイプを使用します。
+
+### Devnet の faucet
+
+`dingo devnet` は、ローカルテスト専用の faucet を待ち受けます。`--faucet-address <host:port>` で待ち受けアドレスを指定し、既定値は `127.0.0.1:3010` です。`--faucet-address ""` を指定すると無効になります。`dingo devnet` だけがこの faucet を提供し、通常の `dingo` 実行では提供しません。
+
+`POST /fund` に `address` と `lovelace` を含む JSON を送信します。`lovelace` には整数または十進数の文字列を指定できます。
+
+```
+curl -X POST http://127.0.0.1:3010/fund \
+  -d '{"address":"addr_test1...","lovelace":100000000}'
+# {"tx_hash":"..."}
+```
+
+faucet は ledger が支払いを含むブロックを受け入れた後に応答を返します。成功時の `200` 応答形式は下表のとおりです。
+
+| ステータス | 意味 |
+| --- | --- |
+| `200` | ledger が支払いを取り込むと、faucet は `{"tx_hash":"<hex>"}` を返します。 |
+| `400` | リクエスト本文が不正、ネットワークマジック `42` の支払いアドレスでない、または `lovelace` が最小 UTxO 値未満です。 |
+| `405` | `POST` 以外のメソッドです。 |
+| `422` | faucet が支払い額を用意できません。 |
+| `500` | faucet が支払いを構築できません。 |
+| `502` | ノードが支払いを拒否したか、Conway 以外の ledger era など、faucet が利用できない応答をクエリで返しました。 |
+| `503` | ノードがまだ準備できていないか、前のリクエストの完了を待つ間にクライアントがリクエストをキャンセルしました。再試行してください。 |
+| `504` | faucet が支払いを送信したものの ledger が時間内に取り込まなかったか、faucet がノードの応答を受信できませんでした。ledger が後で支払いを取り込む可能性があるため、faucet は入力を予約したままにします。 |
+
 ***
 
 <br>
@@ -125,7 +156,7 @@ Dingo は `cardano/keys/` ディレクトリに `faucet.skey`、`faucet.vkey`、
 
 ## ステップ2 - dingo.yaml構成ファイルを作成する
 
- すべての Dingo v0.97.0 の設定、デフォルト、および環境、またはコマンドラインのオーバーライドについては、[構成リファレンス](/ja/guides/dingo/009-configuration-reference/)を参照してください。 リリースマッチした [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example)をダウンロードし、自分の設定の開始点として使用してください。
+ すべての Dingo v0.101.0 の設定、デフォルト、および環境、またはコマンドラインのオーバーライドについては、[構成リファレンス](/ja/guides/dingo/009-configuration-reference/)を参照してください。 リリースマッチした [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.0/dingo.yaml.example)をダウンロードし、自分の設定の開始点として使用してください。
 
 Dingoは、プレビュー、プリプロド、メインネット、`prime-mainnet`、およびテストネットであるDijkstraNetの組み込みCardanoネットワーク構成（genesisファイル、config.json）を提供します。`dijkstra` を選択するには、`network: "dijkstra"` を設定します。ネットワークに `prime-mainnet` を指定するには、`network: "prime-mainnet"` を設定します。ネットワークマジックには `6` を使用します。これらを別々にダウンロードする必要はありません。
 
