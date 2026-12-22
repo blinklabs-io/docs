@@ -375,7 +375,7 @@ La forma hexadecimal debe contener únicamente los 56 caracteres hexadecimales d
 
 > lista los nombres de host de webhook aprobados por el operador (predeterminado "")
 
-> Los destinos remotos requieren un nombre de host aprobado y HTTPS.
+> Los destinos administrados basados en archivos y los formatos de webhook de proveedores de mensajería requieren un nombre de host aprobado. Los destinos JSON `format=adder` administrados en la nube que cumplan los requisitos para nombres de host públicos, HTTPS y puerto `443` siguen una política independiente y no requieren una entrada en esta lista.
 
 ```text
   --managed-allow-local-targets

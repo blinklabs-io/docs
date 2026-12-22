@@ -79,6 +79,28 @@ cancela el informe activo. Los webhooks y los latidos continúan de forma
 independiente. Establezca `--managed-log-dir` explícitamente para conservar
 también el archivo de respaldo `local-log`.
 
+Los trabajadores anuncian la compatibilidad con límites de informes enviando
+`X-Adder-Local-Tests: 1` en `/worker/v1/register`. La respuesta puede incluir
+`local_tests` como un mapa de cuentas cuyos valores son mapas de filtros; cada
+límite debe estar entre `1` y `3`. Por ejemplo:
+
+```json
+{"alice":{"blocks":2}}
+```
+
+Si la respuesta omite `local_tests`, Adder conserva los informes locales
+heredados. Un objeto vacío `{}` o el valor JSON `null` desactiva los informes
+locales. Cada respuesta correcta consume una unidad del límite correspondiente;
+una respuesta HTTP `410 Gone` también consume la asignación y termina antes la
+prueba limitada.
+
+Adder conserva las asignaciones restantes durante las recargas de configuración,
+las reasignaciones y el reemplazo de un trabajador. Cuando una reasignación
+combina una asignación guardada con una entrante, Adder utiliza el menor de los
+dos límites restantes. Una recarga que mantiene la revisión conserva esos
+recuentos, salvo que `local_tests` se desactive. Cuando aumenta la revisión del
+cliente, Adder reinicia la prueba y aplica de nuevo su límite.
+
 ## Indicadores del operador y requisitos previos
 
 Los indicadores administrados son:
@@ -98,8 +120,10 @@ El servidor de la API administrada solo acepta una dirección de loopback
 literal. El operador debe proporcionar el acceso remoto mediante un túnel seguro
 administrado por separado. El indicador `--managed-allow-local-targets` es una
 excepción explícita para los receptores webhook de loopback que se utilizan en
-pruebas locales. Los demás destinos webhook requieren HTTPS, un nombre de host
-aprobado y una dirección de destino pública.
+pruebas locales. Los destinos webhook basados en archivos y los formatos de
+proveedores requieren HTTPS, un nombre de host aprobado y una dirección de
+destino pública; los destinos JSON `format=adder` administrados en la nube siguen
+la política específica descrita en esta referencia.
 
 Guarde el token en un archivo normal restringido. Mantenga una sola línea con
 al menos 32 caracteres y no incluya el token en las URL. En Unix, los archivos
@@ -318,7 +342,7 @@ para la URL y los valores opcionales de autenticación básica:
     }
   },
   "limit_group": "alerts.example.com",
-  "interval_ms": 1000
+  "interval_ms": 2000
 }
 ```
 
@@ -332,6 +356,34 @@ versión de credencial y el valor:
   "value": "https://alerts.example.com/incoming/SECRET"
 }
 ```
+
+#### Receptores JSON públicos en la nube
+
+En los trabajadores administrados en la nube, un destino `webhook` con
+`format: adder` puede usar un receptor JSON público sin incluir el nombre de
+host del cliente en `--managed-allow-hosts`. Los receptores JSON públicos de
+nube que no sean de loopback deben usar un nombre de host DNS público, HTTPS y
+el puerto `443`. La excepción explícita de
+`--managed-allow-local-targets` sigue rigiendo los destinos de prueba de
+loopback. Cuando `webhook`
+omite el formato, Adder utiliza `adder`; esta excepción solo aplica a los
+destinos JSON de nube con `format: adder`. Las rutas basadas en archivos siguen
+necesitando hosts aprobados y los formatos de proveedores conservan su política
+específica de formato.
+
+Adder valida el nombre de host y todas las direcciones resueltas antes de
+conectar. Rechaza direcciones de loopback, privadas, reservadas, internas u
+otras direcciones denegadas, y tampoco sigue las redirecciones. Los destinos
+JSON de la nube que no sean de loopback requieren un `interval_ms` de al menos
+`2000`.
+
+Adder realiza un único intento de entrega JSON por evento. Tras cinco
+respuestas no exitosas sin una respuesta exitosa, Adder pausa ese destino
+durante cinco minutos. Una respuesta HTTP `410` también pausa ese destino
+durante cinco minutos. HTTP `429` no incrementa el recuento de fallos, y la
+pausa del origen JSON compartido no supera un minuto.
+El siguiente evento elegible prueba la recuperación; Adder no vuelve a enviar
+los eventos perdidos.
 
 Configure la credencial de un destino `webhook` con `format` igual a
 `telegram` exactamente con la forma
@@ -351,13 +403,33 @@ aumente la revisión del cliente. Publique una versión nueva para rotar una
 credencial. El operador debe restringir los archivos de credenciales del mismo
 modo que el archivo de token del operador.
 
-Adder valida destinos webhook, vinculaciones de credenciales, formatos, hosts
-aprobados, excepciones de destinos locales, redirecciones y grupos de cuota del
-proveedor. Rechaza redirecciones, proxies del entorno, direcciones de destino
+Adder valida los destinos webhook, las vinculaciones de credenciales, los
+formatos, las excepciones de destinos locales, las redirecciones y los grupos
+de cuota del proveedor. Aplica la lista de nombres de host aprobados cuando
+corresponde. Rechaza redirecciones, proxies del entorno, direcciones de destino
 privadas o reservadas, cambios DNS hacia direcciones denegadas, `state-path`,
 la omisión de la verificación TLS y opciones no declaradas. `format=discord`
 requiere un intervalo de al menos dos segundos. `webhook` admite los formatos
 `adder`, `discord`, `slack` y `telegram`.
+
+#### Destinos JSON públicos administrados en la nube
+
+Los destinos webhook administrados en la nube con `format=adder` pueden usar
+un nombre de host HTTPS público en el puerto `443` sin añadirlo a
+`--managed-allow-hosts`. Adder valida el nombre de host y todas las direcciones
+que resuelve antes de conectarse; rechaza destinos de loopback, privados,
+reservados o internos. Los destinos basados en archivos y los formatos de
+proveedores de mensajería aún requieren un nombre de host aprobado. Para las pruebas con
+destinos de loopback, habilite la excepción explícita
+`--managed-allow-local-targets`.
+
+Los destinos JSON administrados en la nube que no usan loopback requieren un `interval_ms` mínimo
+de `2000`. Adder realiza un solo intento por evento. Cada destino entra en un
+período de enfriamiento de cinco minutos después de cinco fallos o de una
+respuesta HTTP `410`; las respuestas HTTP `429` no consumen el presupuesto de
+fallos. Adder limita a un minuto las pausas compartidas causadas por
+`Retry-After`, sondea la recuperación con el siguiente evento elegible y no
+reproduce los eventos perdidos durante la pausa.
 
 ## API de configuración autenticada
 
@@ -493,19 +565,21 @@ proveedor haya aceptado, almacenado o entregado el evento.
 
 Los resultados externos siguen siendo desconocidos, incluido un fallo de
 aceptación seguido de desconexión que puede causar un reintento y un envío
-duplicado. Los errores de escritura HTTP y de registro siguen siendo
-diagnósticos independientes. Un destino que falla o agota su presupuesto de
+duplicado en los destinos que admiten reintentos. Los errores de escritura HTTP
+y de registro siguen siendo diagnósticos independientes. Un destino que falla o agota su presupuesto de
 trabajo activo permanece degradado, mientras el destino de otro cliente sigue
 funcionando de forma independiente.
 
 Los intentos HTTP tienen un plazo de cinco segundos. El procesamiento de
 destinos administrados tiene un presupuesto de trabajo activo de 15 segundos,
-sin incluir el tiempo de espera de su cuota compartida. Los reintentos de
-webhook siguen acotados. Una respuesta `429` de un proveedor y su valor
+sin incluir el tiempo de espera de su cuota compartida. Los destinos webhook que
+admiten reintentos mantienen esos reintentos acotados. Los destinos JSON
+`format=adder` administrados en la nube siguen la política de un solo intento y
+enfriamiento descrita arriba. Una respuesta `429` de un proveedor y su valor
 `Retry-After` retrasan cada destino del grupo de límite compartido de la
 autoridad de destino canónica; otro origen avanza de forma independiente. El
-`interval_ms` configurado establece el espacio mínimo entre intentos, incluidos
-los reintentos. Todos los destinos de un grupo de autoridades deben usar el
+`interval_ms` configurado establece el espacio mínimo entre intentos para los
+destinos que admiten reintentos. Todos los destinos de un grupo de autoridades deben usar el
 mismo intervalo. Los retrasos pendientes del proveedor sobreviven a la
 eliminación de rutas y a los cambios de intervalo en el cambio de configuración.
 El piloto admite cuotas con alcance de autoridad; una salida que necesite cuotas

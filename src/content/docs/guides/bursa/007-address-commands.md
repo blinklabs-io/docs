@@ -21,7 +21,7 @@ Bursa can be used to generate Cardano wallet addresses from a payment verificati
 Bursa accepts `mainnet`, `preprod`, `preview`, `musashi`, and `dijkstra` as network values. The affected API requests (`POST /api/script/create`, `POST /api/script/address`, and `POST /api/address/build`) accept `musashi` and `dijkstra` but reject `testnet` with an HTTP 400 validation failure.
 - Base addresses (payment + stake credentials)
 ```
-./bursa address build --payment-key addr_vk1... --stake-key stake_vk1... --network mainnet
+./bursa address build --payment-key payment.vkey --stake-key stake.vkey --network mainnet
 ```
 
 - Enterprise addresses (payment only)
@@ -29,13 +29,15 @@ Enterprise addresses contain only a payment credential and no stake credential.
 They are useful for simple payments without staking delegation. 
 
 ```
-./bursa address build --payment-key addr_vk1... --network mainnet --type enterprise
+./bursa address build --payment-key payment.vkey --network mainnet --type enterprise
 ```
 
 - Reward addresses (stake only)
 ```
-./bursa address build --stake-key stake_vk1... --network mainnet --type reward
+./bursa address build --stake-key stake.vkey --network mainnet --type reward
 ```
+
+> **Verification key input:** Use a payment verification key envelope file with `--payment-key` and a stake verification key envelope file with `--stake-key`. The affected address commands reject bare bech32 or hex key values and envelopes for another role.
 
 #### Address Info
 We can use the `address info` command to display information about a Cardano address. 
