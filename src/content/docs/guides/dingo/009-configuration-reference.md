@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.100.0 Configuration Reference
-description: Complete, release-specific Dingo v0.100.0 configuration reference and example.
+title: Dingo v0.101.0 Configuration Reference
+description: Complete, release-specific Dingo v0.101.0 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.100.0. The complete
+This page covers the configuration shipped with Dingo v0.101.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.100.0/dingo.yaml.example).
-The same file is available in the [Dingo v0.100.0 source](https://github.com/blinklabs-io/dingo/blob/v0.100.0/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.0/dingo.yaml.example).
+The same file is available in the [Dingo v0.101.0 source](https://github.com/blinklabs-io/dingo/blob/v0.101.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -33,7 +33,7 @@ for the main runtime choices.
 | Storage and APIs | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Choose stored history, storage providers, transaction ordering, and application APIs. |
 | Consensus and plugin selection | `plugins.consensus` | Select the consensus provider used by the node. |
 | Bootstrap and synchronization | `mithril`, `mithril.downloadMaxBytes`, `mithril.signer`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.chainSyncJumping`, `genesisBootstrap.controlGroups`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configure snapshot or genesis bootstrap, synchronization, and historical validation. |
-| Peer management | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | Set peer targets, source quotas, and inbound peer policy. |
+| Peer management | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | Set peer targets, source quotas, inbound peer policy, and transaction submission limits. |
 | Block production and ledger rules | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configure forging keys, multiple pool identities, safety thresholds, and optional ledger behaviors. |
 | Archives and database lifecycle | `bark*`, `historyExpiry`, `databaseLifecycle` | Serve or consume archive data, expire local history, and manage snapshots. |
 | Optional indexes and diagnostics | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configure optional indexing, authenticated registry refresh, parity diagnostics, caching, and startup validation. |
@@ -51,6 +51,12 @@ configured relay port for inbound relay connections and as the outbound source
 port for connection attempts. Outbound connections therefore originate
 from the configured port, allowing remote peers to reuse them as duplex
 connections and reducing duplicate outbound connections.
+
+### Dingo native transaction submission
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Per peer transaction submission rate | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | `100` when unset. Limits inbound TxSubmission offers accepted from each peer per second. Set `0` to disable the limiter. Dingo rejects negative values during configuration validation. |
 
 ### Cardano node transaction submission
 

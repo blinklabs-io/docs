@@ -33,7 +33,7 @@ Download the latest release from the <a href="https://github.com/blinklabs-io/di
 ```
 mkdir -p ~/dingo
 cd ~/dingo
-  wget https://github.com/blinklabs-io/dingo/releases/download/v0.100.0/dingo-v0.100.0-linux-amd64.tar.gz -O - | tar -xz
+  wget https://github.com/blinklabs-io/dingo/releases/download/v0.101.0/dingo-v0.101.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 You can verify the binary works by running:
@@ -170,9 +170,9 @@ The request must contain `address` and `lovelace`. The `lovelace` value can be a
 
 ## Step 2 - Create dingo.yaml Configuration File
 
-For all Dingo v0.99.0 settings, defaults, and environment or command-line
+For all Dingo v0.101.0 settings, defaults, and environment or command-line
 overrides, see the [configuration reference](/guides/dingo/009-configuration-reference/).
-Download the release-matched [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.99.0/dingo.yaml.example)
+Download the release-matched [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.0/dingo.yaml.example)
 to use as a starting point for your own settings.
 
 Dingo ships with embedded Cardano network configurations for `preview`, `preprod`, `mainnet`, DijkstraNet (`dijkstra`), and `prime-mainnet`. You do not need to download them separately. Set `network: "dijkstra"` to select DijkstraNet; its network magic is `6`.

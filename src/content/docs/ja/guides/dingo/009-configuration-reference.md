@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.100.0 設定リファレンス
-description: Dingo v0.100.0 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.101.0 設定リファレンス
+description: Dingo v0.101.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.100.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.100.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.100.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.100.0/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.101.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.101.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.101.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -60,6 +60,14 @@ Dingo は各セクションの設定を既存の Cardano ノード設定フィ�
 
 Version 2 のエンベロープには、整数値の `Version: 2` とオブジェクトの `Configuration` が必要です。`Protocol`、`Testing`、`Consensus`、`Network` を指定する場合、それぞれをオブジェクトにします。Dingo は `Version` または `Configuration` の欠落や形式不正、未対応のバージョン、対応セクションのオブジェクト以外の値を拒否します。Dingo はルート、`Configuration`、セクション内の重複キーを拒否し、別のキーで同じ設定フィールドを指定する衝突も拒否します。従来のフラット形式は引き続き使用できます。Version 2 エンベロープでは、表に示す `TxSubmissionLogicVersion` の検証を適用し、`TxSubmissionLogicV2` を指定できます。
 
+<a id="dingo-native-networking"></a>
+
+### Dingo 固有の TxSubmission 設定
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値、検証、動作 |
+| --- | --- | --- | --- | --- |
+| ピアごとの TxSubmission オファー受信上限 | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | 各ピアから受信する TxSubmission オファーの受け入れ数を毎秒制限します。値を省略すると既定値の `100` を使用します。`0` を設定すると制限を無効にします。負の値は設定検証で拒否します。 |
+
 <a id="configuration-areas"></a>
 
 ## 設定分野
@@ -72,7 +80,7 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 | ストレージと API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | 保存する履歴、ストレージプロバイダー、トランザクションの順序、アプリケーション API を選択します。 |
 | コンセンサスとプラグインの選択 | `plugins.consensus` | ノードで使用するコンセンサスプロバイダーを選択します。 |
 | ブートストラップと同期 | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証、Mithril 署名者を設定します。 |
-| ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシーを設定します。 |
+| ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシー、ピアごとの TxSubmission オファー受信上限を設定します。 |
 | ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled`, `ledgerUtxoBlockCacheSize`, `ledgerUtxoMemTableSize` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作、ライブ UTxO セットの Badger ストレージを設定します。 |
 | アーカイブとデータベースのライフサイクル | `bark*`, `historyExpiry`, `databaseLifecycle` | アーカイブデータの配信や取得、ローカル履歴の期限切れ、スナップショットの管理を設定します。 |
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
