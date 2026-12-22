@@ -76,7 +76,7 @@ remaining counts with accepted reports so reloads and worker replacement retain
 them; reassignment applies the lower saved or incoming count. Advance the
 customer revision to start a test again.
 
-## Operator flags and prerequisites
+## Operator flags and prerequisites 
 
 The managed flags are:
 
