@@ -52,7 +52,7 @@ port for connection attempts. Outbound connections therefore originate
 from the configured port, allowing remote peers to reuse them as duplex
 connections and reducing duplicate outbound connections.
 
-### Dingo transaction submission
+### Dingo native transaction submission
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
