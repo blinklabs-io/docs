@@ -63,6 +63,18 @@ restart the supervisor and enroll the worker again after correcting the
 configuration. Registrations without a request body remain available only when
 both network fields are omitted.
 
+Workers advertise `X-Adder-Local-Tests: 1` at registration. A configuration can
+include `local_tests` to request one to three Local reports per customer and
+filter, for example `"local_tests":{"alice":{"blocks":2}}`. An empty map or
+explicit `null` disables all Local tests. An omitted field preserves legacy
+reporting; after a lease receives explicit limits, omitted customer or filter
+entries remain disabled.
+
+Successful responses consume the configured allowance. An HTTP `410` response
+consumes the allowance and ends the limited test early. Reloads and worker
+replacement preserve remaining counts; reassignment applies the lower saved or
+incoming count. Advance the customer revision to start a test again.
+
 When the registration response contains `X-Adder-Local-Matches: 1`, Adder
 posts the newest match for each account and rule to
 `/worker/v1/{id}/matches` every two seconds. Adder retains up to `256` pending
@@ -72,6 +84,13 @@ event. Capacity or memory limits can prevent retention; Adder increments
 `local_dropped` for each such match. Removing or replacing an assignment
 retires its pending reports and cancels an active report. Local reporting does
 not block webhooks or heartbeats.
+
+An oversized Local transaction summary retains transaction context and the fee.
+When resolved inputs identify one sender and the amounts balance, the summary
+includes the amount sent and either possible change or the amount returned to
+the sender. Otherwise, it lists bounded output address and amount rows without
+inferring direction. `omittedAddresses` counts details that do not fit, while
+totals include all outputs.
 
 ## Operator flags and prerequisites
 
@@ -300,6 +319,17 @@ bypass, and undeclared options. The `format` option accepts `adder`, `discord`,
 `slack`, or `telegram`. `format=discord` requires an interval of at least two
 seconds, and managed Slack destinations require at least `1000` ms between
 requests.
+
+In cloud mode, public `format=adder` JSON receivers must use HTTPS on port
+`443`; their hostnames do not need entries in `--managed-allow-hosts`. Adder
+validates the hostname and rejects a destination when any resolved address is
+loopback or otherwise not public. Cloud JSON destinations require
+`interval_ms` of at least `2000`, except for permitted loopback local tests.
+Each destination makes one delivery attempt per event. Five failures or one
+HTTP `410` response starts a five-minute destination cooldown. HTTP `429` does
+not count toward the cooldown and its shared retry delay is capped at one
+minute. The next eligible event probes the destination; Adder does not replay
+events missed during the cooldown.
 
 Managed Telegram destinations require a credential URL in this exact form:
 `https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>`. The URL
