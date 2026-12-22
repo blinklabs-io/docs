@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.100.0"
-description: Referencia y ejemplo completo de configuración de Dingo v0.100.0.
+title: "Referencia de configuración de Dingo v0.101.0"
+description: Referencia y ejemplo completo de configuración de Dingo v0.101.0.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.100.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.100.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.100.0](https://github.com/blinklabs-io/dingo/blob/v0.100.0/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.101.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.101.0](https://github.com/blinklabs-io/dingo/blob/v0.101.0/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -52,7 +52,7 @@ Dingo rechaza los datos del formato envolvente si falta `Version` o `Configurati
 | Almacenamiento y API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Elige el historial almacenado, proveedores de almacenamiento, orden de transacciones y API de aplicaciones. |
 | Consenso y selección de plugins | `plugins.consensus` | Seleccione el proveedor de consenso utilizado por el nodo. |
 | Arranque y sincronización | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configura el arranque desde instantáneas o génesis, la sincronización y la validación histórica. |
-| Gestión de los pares | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | Establece objetivos de pares, cuotas de origen y políticas de pares entrantes. |
+| Gestión de los pares | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | Establece objetivos de pares, cuotas de origen y políticas de pares entrantes. |
 | Producción de bloques y reglas del ledger | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configura claves de forjado, umbrales de seguridad y comportamientos opcionales del ledger. |
 | Archivo y ciclo de vida de bases de datos | `bark*`, `historyExpiry`, `databaseLifecycle` | Sirve o consume datos de archivo, hace caducar el historial local y gestiona instantáneas. |
 | Índices opcionales y diagnósticos | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configura índices opcionales, actualizaciones autenticadas del registro, diagnósticos de paridad, caché y validación de inicio. |
@@ -64,6 +64,7 @@ El objetivo de `targetNumberOfKnownPeers` cuenta conjuntamente los pares `cold`,
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Comportamiento |
 | --- | --- | --- | --- | --- |
 | Puerto relay | `relayPort` | — | — | Dingo utiliza el puerto configurado para las conexiones relay entrantes y lo reutiliza como puerto de origen para las conexiones salientes del gestor de conexiones. Los pares pueden reutilizar esas conexiones como conexiones dúplex, lo que reduce las conexiones salientes duplicadas. |
+| Ofertas de envío de transacciones por par | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | `100` cuando se omite. Limita por par las ofertas entrantes de `TxSubmission` aceptadas por segundo. `0` desactiva el limitador. Dingo rechaza los valores negativos durante la validación de la configuración. |
 
 ### Proveedor de consenso
 
