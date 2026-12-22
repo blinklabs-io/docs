@@ -86,7 +86,8 @@ event. Capacity or memory limits can prevent retention; Adder increments
 retires its pending reports and cancels an active report. Local reporting does
 not block webhooks or heartbeats.
 
-An oversized Local transaction summary retains transaction context and the fee.
+An oversized Local transaction summary retains transaction context and the fee
+in lovelace.
 When resolved inputs identify one sender and the amounts balance, the summary
 includes the amount sent and either possible change or the amount returned to
 the sender. Otherwise, it lists bounded output address and amount rows without
@@ -323,8 +324,8 @@ requests.
 
 In cloud mode, public `format=adder` JSON receivers must use HTTPS on port
 `443`; their hostnames do not need entries in `--managed-allow-hosts`. Adder
-validates the hostname and rejects a destination when any resolved address is
-loopback or otherwise not public. Cloud JSON destinations require
+validates the hostname and rejects a destination when DNS resolves it to a
+loopback or other non-public address. Cloud JSON destinations require
 `interval_ms` of at least `2000`, except for permitted loopback local tests.
 Each destination makes one delivery attempt per event. Five failures or one
 HTTP `410` response starts a five-minute destination cooldown. HTTP `429` does
