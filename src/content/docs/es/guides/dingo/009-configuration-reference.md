@@ -64,7 +64,7 @@ El objetivo de `targetNumberOfKnownPeers` cuenta conjuntamente los pares `cold`,
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Comportamiento |
 | --- | --- | --- | --- | --- |
 | Puerto relay | `relayPort` | — | — | Dingo utiliza el puerto configurado para las conexiones relay entrantes y lo reutiliza como puerto de origen para las conexiones salientes del gestor de conexiones. Los pares pueden reutilizar esas conexiones como conexiones dúplex, lo que reduce las conexiones salientes duplicadas. |
-| Ofertas de envío de transacciones por par | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | `100` cuando se omite. Limita por par las ofertas entrantes de `TxSubmission` aceptadas por segundo. `0` desactiva el limitador. Dingo rechaza los valores negativos durante la validación de la configuración. |
+| Límite de ofertas de envío de transacciones por par | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | `100` cuando se omite. Limita las ofertas entrantes de `TxSubmission` aceptadas por segundo para cada par. `0` desactiva el limitador. Dingo rechaza los valores negativos durante la validación de la configuración. |
 
 ### Proveedor de consenso
 
