@@ -66,7 +66,7 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値、検証、動作 |
 | --- | --- | --- | --- | --- |
-| ピアごとの TxSubmission オファーの毎秒上限 | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | 各ピアから受信する TxSubmission オファーの受け入れ数を毎秒制限します。省略時の既定値は `100` です。`0` を設定すると制限を無効にします。負の値は設定検証で拒否します。 |
+| ピアごとの TxSubmission オファー受信レート | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | 各ピアから受信する TxSubmission オファーの受け入れ数を毎秒制限します。値を省略すると既定値の `100` を使用します。`0` を設定すると制限を無効にします。負の値は設定検証で拒否します。 |
 
 <a id="configuration-areas"></a>
 
