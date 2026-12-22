@@ -342,7 +342,7 @@ para la URL y los valores opcionales de autenticación básica:
     }
   },
   "limit_group": "alerts.example.com",
-  "interval_ms": 1000
+  "interval_ms": 2000
 }
 ```
 
@@ -356,6 +356,34 @@ versión de credencial y el valor:
   "value": "https://alerts.example.com/incoming/SECRET"
 }
 ```
+
+#### Receptores JSON públicos en la nube
+
+En los trabajadores administrados en la nube, un destino `webhook` con
+`format: adder` puede usar un receptor JSON público sin incluir el nombre de
+host del cliente en `--managed-allow-hosts`. Los receptores JSON públicos de
+nube que no sean de loopback deben usar un nombre de host DNS público, HTTPS y
+el puerto `443`. La excepción explícita de
+`--managed-allow-local-targets` sigue rigiendo los destinos de prueba de
+loopback. Cuando `webhook`
+omite el formato, Adder utiliza `adder`; esta excepción solo aplica a los
+destinos JSON de nube con `format: adder`. Las rutas basadas en archivos siguen
+necesitando hosts aprobados y los formatos de proveedores conservan su política
+específica de formato.
+
+Adder valida el nombre de host y todas las direcciones resueltas antes de
+conectar. Rechaza direcciones de loopback, privadas, reservadas, internas u
+otras direcciones denegadas, y tampoco sigue las redirecciones. Los destinos
+JSON de la nube que no sean de loopback requieren un `interval_ms` de al menos
+`2000`.
+
+Adder realiza un único intento de entrega JSON por evento. Tras cinco
+respuestas no exitosas sin una respuesta exitosa, Adder pausa ese destino
+durante cinco minutos. Una respuesta HTTP `410` también pausa ese destino
+durante cinco minutos. HTTP `429` no incrementa el recuento de fallos, y la
+pausa del origen JSON compartido no supera un minuto.
+El siguiente evento elegible prueba la recuperación; Adder no vuelve a enviar
+los eventos perdidos.
 
 Configure la credencial de un destino `webhook` con `format` igual a
 `telegram` exactamente con la forma
