@@ -21,7 +21,7 @@ Bursa se puede usar para generar direcciones de billetera de Cardano a partir de
 Bursa acepta `mainnet`, `preprod`, `preview`, `musashi` y `dijkstra` como valores de red. Las solicitudes de API afectadas (`POST /api/script/create`, `POST /api/script/address` y `POST /api/address/build`) también aceptan esos valores y, cuando reciben `testnet`, lo rechazan con un error de validación HTTP 400.
 - Direcciones base (credenciales de pago + stake)
 ```bash
-./bursa address build --payment-key addr_vk1... --stake-key stake_vk1... --network mainnet
+./bursa address build --payment-key payment.vkey --stake-key stake.vkey --network mainnet
 ```
 
 - Direcciones enterprise (solo pago)
@@ -29,13 +29,15 @@ Las direcciones enterprise contienen solo una credencial de pago y ninguna crede
 Son útiles para pagos simples sin delegación de staking.
 
 ```bash
-./bursa address build --payment-key addr_vk1... --network mainnet --type enterprise
+./bursa address build --payment-key payment.vkey --network mainnet --type enterprise
 ```
 
 - Direcciones de recompensa (solo stake)
 ```bash
-./bursa address build --stake-key stake_vk1... --network mainnet --type reward
+./bursa address build --stake-key stake.vkey --network mainnet --type reward
 ```
+
+> **Entrada de clave de verificación:** `--payment-key` y `--stake-key` requieren archivos de envoltorio de clave de verificación de `cardano-cli` del rol correspondiente: pago para `--payment-key` y stake para `--stake-key`. Los comandos de dirección afectados rechazan claves en formato bech32 o hex sin envoltorio y envoltorios de otro rol.
 
 #### Información de dirección
 Podemos usar el comando `address info` para mostrar información sobre una dirección de Cardano.

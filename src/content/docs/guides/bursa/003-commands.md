@@ -22,6 +22,8 @@ There are currently 11 categories of commands that Bursa can run which makes it 
 > 10. [sign](#sign) - CIP-8/CIP-30 message signing and verification
 > 11. [signer](#signer) - Remote signing service
 
+Certificate and address commands that require a verification key now require a `cardano-cli` key envelope with the role expected by the command. Bursa rejects an envelope for another role, a signing-key envelope, or bare hex or Bech32 input where an envelope is required. The `--kes-vkey` input remains an exception and accepts its documented Bech32, hex, or KES envelope forms.
+
 ***
 
 <a name="wallet"></a>
@@ -79,7 +81,7 @@ http://localhost:8080/swagger/index.html
 
 ![bursa-swagger](/bursa-swagger.png)
 
-For non-loopback listeners, use the [configuration reference](../009-configuration-reference) to configure TLS and exactly one bearer authentication trust source.
+For non-loopback listeners, use the [configuration reference](../009-configuration-reference) to configure TLS 1.3 or later and exactly one bearer authentication trust source. The configuration reference contains the complete TLS requirements.
 
 ***
 
@@ -120,11 +122,11 @@ The control command provides these subcommands:
 - `info` prints the agent state. It does not require additional flags.
 - `gen-staged-key [--out FILE] [--attestation-out FILE]` generates a staged key. The optional `--out` flag writes the KES verification key as a `cardano-cli` envelope, prints the JSON reply before attempting the write, and refuses to overwrite an existing file. The optional `--attestation-out` flag writes the agent's signed staged-key attestation as JSON for use as the signer's opcert request `attestation` field. The `--out` KES-vkey envelope remains separate from the attestation file. The agent returns an attestation only in `sign` mode with an attested TLS listener; `serve-key` and non-attested configurations do not return one. If the agent returns no attestation when the command requests `--attestation-out`, the CLI exits with an error and does not create an empty file.
 - `install-key --opcert FILE` installs a staged key from a `NodeOperationalCertificate` `cardano-cli` envelope. The command requires the `--opcert` flag.
-- `drop-key --target VALUE` drops key material. The `--target` flag is required and accepts only `staged`, `active`, or `all`.
+- `drop-key --target VALUE` drops key material. The `--target` flag is required and accepts only `staged`, `active`, or `all`. The local command removes the selected installed or staged records from the configured shared store, reconciles replicas so they stop serving deleted keys, removes stale staged key reporting, and drains queued key pushes. If deletion from the shared store fails, the command returns an error for retry even though it has wiped the local key material.
 
-The command prints agent replies as JSON and represents byte fields as hexadecimal. When a reply includes an attestation, the printed JSON also includes `attestation_spki_sha256`, the SHA-256 SPKI fingerprint for the key that signed the attestation. This value matches the agent's logged `server_spki_sha256` and the corresponding signer `opcerts[].kes_agents[].spki_sha256` configuration value. Replies without an attestation omit this field. An agent refusal causes a non-zero CLI exit. Each control request has a 30-second limit, and cancellation ends blocked socket I/O promptly.
+The command prints agent replies as JSON and represents byte fields as hexadecimal. When a reply includes an attestation, the printed JSON also includes `attestation_spki_sha256`, the SHA-256 SPKI fingerprint for the key that signed the attestation. When the configuration sets `kes_agent.staged_key_attestation_key_file`, this value identifies the optional ML-DSA-65 staged key attestation identity and can differ from the TLS `server_spki_sha256` pin; use the attestation pin for the corresponding signer grant. Replies without an attestation omit this field. When the signer requires ML-DSA-65 staged key attestations, the signer refuses an opcert request with an attestation signed by another key type. See the [configuration reference](../009-configuration-reference) for the related settings. An agent refusal causes a non-zero CLI exit. Each control request has a 30-second limit, and cancellation ends blocked socket I/O promptly.
 
-The local control socket accepts all four commands. The attested listener admits remote control only over TLS with verified client certificates and a client certificate SPKI fingerprint that matches the configured `control_client_spki_sha256` for the selected profile. Admitted remote control provides `info`, `gen-staged-key`, and `install-key`; `drop-key` remains local-only. A control pin does not authorize remote signing, which requires the separate `sign_client_spki_sha256` authorization.
+The local control socket accepts all four commands. The attested listener admits remote control only over TLS with verified client certificates and a client certificate SPKI fingerprint that matches the configured `control_client_spki_sha256` for the selected profile. Admitted remote control provides `info`, `gen-staged-key`, and `install-key`; `drop-key` remains local only. A control pin does not authorize remote signing, which requires the separate `sign_client_spki_sha256` authorization. Remote control never admits `drop-key`.
 
 Rotate a KES key in three steps:
 
@@ -254,6 +256,7 @@ Start a Confidential Space workload with repeatable profile options:
   --wif-credentials /etc/bursa/wif.json \
   --tls-cert-file /etc/bursa/workload.crt \
   --tls-key-file /etc/bursa/workload.key \
+  --require-hybrid-tls \
   --client-ca-file /etc/bursa/signer-ca.crt \
   --profile pool@mainnet \
   --profile pool@preview \
@@ -261,7 +264,7 @@ Start a Confidential Space workload with repeatable profile options:
   --create-profile-counter pool@preview
 ```
 
-Repeat `--profile` for each explicitly configured profile and repeat `--create-profile-counter <profile>` for each profile that needs a counter. Bursa isolates each profile in its own Cloud Storage counter object. During active-key startup, Bursa does not silently recreate a missing profile counter; specify that profile with `--create-profile-counter` when adding it.
+Repeat `--profile` for each explicitly configured profile and repeat `--create-profile-counter <profile>` for each profile that needs a counter. Bursa isolates each profile in its own Cloud Storage counter object. During active-key startup, Bursa does not silently recreate a missing profile counter; specify that profile with `--create-profile-counter` when adding it. `--require-hybrid-tls` is disabled by default. When enabled, the workload requires TLS 1.3 and negotiates only `X25519MLKEM768`; it refuses peers that support only classical key exchange and configurations that omit the required TLS material. The HTTPS path must remain end to end because a proxy that terminates TLS prevents the workload from enforcing the requirement.
 
 A Confidential Space VM has no persistent storage. To run the workload without local state, keep the wrapped pool key and every profile counter in Secret Manager with `--state-secret`, and the workload HTTPS certificate in a separate Secret Manager secret with `--tls-secret`:
 
@@ -272,6 +275,7 @@ A Confidential Space VM has no persistent storage. To run the workload without l
   --kms-key "$KMS_KEY_RESOURCE" \
   --state-secret "projects/$PROJECT/secrets/$STATE_SECRET" \
   --tls-secret "projects/$PROJECT/secrets/$TLS_SECRET" \
+  --require-hybrid-tls \
   --wif-credentials /etc/bursa/wif.json \
   --client-ca-file /etc/bursa/signer-ca.crt \
   --profile pool@mainnet \
@@ -289,6 +293,7 @@ Start the workload once in import mode against an empty state secret:
   --listen :8080 \
   --import \
   --import-authority-file /etc/bursa/import-authority.pub \
+  --require-hybrid-tls \
   --audience "$WORKLOAD_AUDIENCE" \
   --kms-key "$KMS_KEY_RESOURCE" \
   --state-secret "projects/$PROJECT/secrets/$STATE_SECRET" \
@@ -297,7 +302,7 @@ Start the workload once in import mode against an empty state secret:
   --client-ca-file /etc/bursa/signer-ca.crt
 ```
 
-`--import` requires `--state-secret` and `--import-authority-file`, and it excludes `--profile` and `--create-profile-counter` because the profiles come from the import request. `--import-authority-file` holds the hex Ed25519 public key of the provisioning authority, which must be a different key from the signer client's TLS identity. In import mode the workload serves only the import routes, never signs, and exits after one successful import.
+`--import` requires `--state-secret` and `--import-authority-file`, and it excludes `--profile` and `--create-profile-counter` because the profiles come from the import request. `--import-authority-file` supplies the provisioning authority public key to the workload and accepts Ed25519 or ML-DSA-65 authority input. The provisioning authority must differ from the signer client's TLS identity. In import mode the workload serves only the import routes, never signs, and exits after one successful import.
 
 Run the import client on the machine that holds the cold key:
 
@@ -313,11 +318,12 @@ Run the import client on the machine that holds the cold key:
   --signing-key-file pool-cold.skey \
   --vkey-file pool-cold.vkey \
   --authority-key-file import-authority.key \
+  --require-hybrid-tls \
   --profile pool@mainnet=8 \
   --profile pool@preview=0
 ```
 
-The client verifies the workload's attestation token, including the audience and the image digest, before it seals the key to the workload and sends it. `--signing-key-file` must be the non-extended `StakePoolSigningKey_ed25519` file, and it must derive the key in `--vkey-file`. `--authority-key-file` holds the provisioning authority's hex Ed25519 seed. Each `--profile` is `NAME=NEXT`, where `NEXT` is the next operational certificate issue number that profile may sign: one above the highest issue number signed under that profile, whether or not that certificate is on chain, and never below the pool's on-chain counter on that profile's network plus one. Use `0` for a profile that has never issued. Stop issuing certificates with the previous signer first; the workload cannot correct `NEXT` after the import.
+The client verifies the workload's attestation token, including the audience and the image digest, before it seals the key to the workload and sends it. `--signing-key-file` must be the non-extended `StakePoolSigningKey_ed25519` file, and it must derive the key in `--vkey-file`. `--authority-key-file` supplies the provisioning authority signing key and accepts Ed25519 or ML-DSA-65 authority input. This signing authority file is separate from the public authority file supplied to the workload with `--import-authority-file`. Each `--profile` is `NAME=NEXT`, where `NEXT` is the next operational certificate issue number that profile may sign: one above the highest issue number signed under that profile, whether or not that certificate is on chain, and never below the pool's on-chain counter on that profile's network plus one. Use `0` for a profile that has never issued. Stop issuing certificates with the previous signer first; the workload cannot correct `NEXT` after the import. The import client requires TLS 1.3 and HTTPS when `--require-hybrid-tls` is enabled, negotiates only `X25519MLKEM768`, and refuses peers that support only classical key exchange or a path through a proxy that terminates TLS.
 
 For distinct keys, use `NAME=FILE` for every value in both repeatable key flags:
 
@@ -342,10 +348,13 @@ Start the Nitro enclave with separate provisioning and signer authority files:
   --server-key-file /etc/bursa/nitro/server-key.pem \
   --client-ca-file /etc/bursa/nitro/proxy-ca.pem \
   --provision-authority-file /etc/bursa/nitro/provision-authority.hex \
-  --signer-authority-file /etc/bursa/nitro/signer-authority.hex
+  --signer-authority-file /etc/bursa/nitro/signer-authority.hex \
+  --profile pool-mainnet \
+  --profile pool-preview \
+  --require-hybrid-tls
 ```
 
-The provisioning and signer authorities must not be the same.
+The provisioning and signer authorities must not be the same. Each authority flag accepts Ed25519 or ML-DSA-65 authority input. Repeat `--profile` up to eight times with validated profile names. When profiles are configured, every signing or inventory request must name one of them; Bursa keeps the operational-certificate counter scope separate for each profile. Without `--profile`, the enclave remains unprofiled, accepts requests without a profile, and does not accept profiled requests. Keep the profile configuration and sealed counter state compatible across restarts.
 
 ### Nitro proxy
 
@@ -360,10 +369,11 @@ Set `--socket-mode` when the proxy socket requires group access:
   --client-cert-file /etc/bursa/nitro/proxy.pem \
   --client-key-file /etc/bursa/nitro/proxy-key.pem \
   --enclave-server-name "$ENCLAVE_SERVER_NAME" \
-  --socket /run/bursa/nitro.sock --socket-mode 0660
+  --socket /run/bursa/nitro.sock --socket-mode 0660 \
+  --require-hybrid-tls
 ```
 
-Mode `0660` supports owner and group access. Bursa rejects world-writable socket modes.
+Mode `0660` supports owner and group access. Bursa rejects world-writable socket modes. `--require-hybrid-tls` is disabled by default. When enabled, the Nitro enclave and proxy require TLS 1.3 and negotiate only `X25519MLKEM768`; they refuse peers that support only classical key exchange and a path through a proxy that terminates TLS before the enclave connection.
 
 ***
 

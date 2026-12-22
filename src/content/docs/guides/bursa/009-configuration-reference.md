@@ -5,7 +5,7 @@ description: YAML and environment-variable reference for Bursa `kes-agent` and l
 
 ## Overview
 
-This guide describes Bursa signer and KES-agent configuration. The `signer.backends` settings support the `pkcs11`, `nitro`, `confidential-space`, and `sops` signer backends.
+This guide describes Bursa signer and KES-agent configuration. The `signer.backends` settings support the `pkcs11`, `nitro`, `confidential-space`, `sops`, and `armory` signer backends.
 
 ## Load a configuration file
 
@@ -60,7 +60,7 @@ Add a backend entry under `signer.backends`, set its `type` to the selected back
 
 | Configuration path | Purpose | Validation |
 | --- | --- | --- |
-| `signer.backends[].type` | Selects the signer backend. | Set to `pkcs11`, `nitro`, `confidential-space`, or `sops`. |
+| `signer.backends[].type` | Selects the signer backend. | Set to `pkcs11`, `nitro`, `confidential-space`, `sops`, or `armory`. |
 | `signer.backends[].address` | Specifies the endpoint for an attested signer backend. | Set to an `http://`, `https://`, or `unix:///` endpoint. |
 | `signer.backends[].module` | Specifies the path to the `PKCS#11` module, including the `.so` file. | Set this field. Bursa rejects an empty value. |
 | `signer.backends[].token_label` | Selects the token or slot by its label. | Set this field or `slot`. Bursa requires at least one selection field. |
@@ -69,19 +69,20 @@ Add a backend entry under `signer.backends`, set its `type` to the selected back
 | `signer.backends[].keys[]` | Defines an optional allowlist of token objects. | When present, give every entry a `name` and `type`. |
 | `signer.backends[].keys[].name` | Matches the token object's `CKA_LABEL`. | Set this field for each `keys` entry. |
 | `signer.backends[].keys[].type` | Assigns a Cardano key type to the matching token object. | Set this field for each `keys` entry. Use `payment`, `stake`, `drep`, `cc-hot`, `cc-cold`, `pool`, or `policy`. |
-| `signer.backends[].profile` | Binds a Confidential Space or SOPS backend to a profile. | Optional. Use 1 to 32 letters, digits, `.`, `_`, `@`, or `-`. Leave unset for Nitro because its enclave protocol does not implement profile binding. |
+| `signer.backends[].profile` | Binds a backend to a profile. | Optional. Use 1 to 32 letters, digits, `.`, `_`, `@`, or `-`. For Confidential Space and SOPS, the profile binds the backend. For Nitro, select a profile served by the enclave. |
 | `signer.backends[].root_ca_file` | Specifies the AWS Nitro Enclaves root certificate. | Required for `nitro`; use the pinned AWS Nitro root certificate. |
 | `signer.backends[].pcrs` | Specifies expected Nitro PCR index and hexadecimal value pairs. | Required for `nitro`; PCR0 must be present and nonzero. |
-| `signer.backends[].host_key_file` | Supplies the signer authority key for Nitro challenge-bound signing. | Required for `nitro`; use an owner-only key file. The signer authority must differ from the provisioning authority. |
+| `signer.backends[].host_key_file` | Supplies the signer authority key for Nitro challenge-bound signing. | Required for `nitro`; use Ed25519 or ML-DSA-65 authority key material in an owner-only key file. The signer authority must differ from the provisioning authority. |
+| `signer.backends[].require_hybrid_tls` | Restricts a supported network signer backend to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Use `armory` or another supported backend with a configured address; Bursa rejects unsupported backend types, missing addresses, plaintext endpoints, and Unix endpoints where HTTPS is required. Classical-only peers fail the TLS handshake. |
 | `signer.backends[].audience` | Specifies the audience that a Confidential Space attestation token must contain. | Required for `confidential-space`. |
 | `signer.backends[].image_digest` | Specifies the required Confidential Space container image digest. | Required for `confidential-space`; use a `sha256:` digest. |
 | `signer.backends[].jwks_url` | Specifies the token-signing key set for Confidential Space attestation tokens. | Optional for `confidential-space`; defaults to Google's published token-signing set. |
 
-Profile routing applies to Confidential Space and SOPS backends. A request must select the matching profile. A request without a profile is usable only when one backend unambiguously holds the key. Each profile keeps independent counter and record scope. Nitro does not support `profile`; leave it unset.
+Profile routing applies to Confidential Space, SOPS, and Nitro backends. A request must select the matching profile, and a Nitro request must name a profile served by the enclave. A request without a profile is usable only when one backend unambiguously holds the key. Each profile keeps independent counter and record scope.
 
 ### Profile-bound inventory compatibility
 
-Armory and Confidential Space inventory evidence binds to a non-empty requested profile. The producer and verifier must use versions that support profile-bound inventory together; otherwise, inventory verification fails. Legacy unprofiled behavior remains available when the requested profile is empty. Nitro inventory remains unprofiled, so leave `profile` empty for Nitro; Bursa rejects a configured Nitro profile for inventory.
+Armory, Confidential Space, and Nitro inventory evidence binds to a non-empty requested profile. The producer and verifier must use versions that support profile-bound inventory together; otherwise, inventory verification fails. Legacy unprofiled behavior remains available when the requested profile is empty. A configured Nitro profile must match a profile served by the enclave.
 
 ### Nitro custody persistence
 
@@ -115,11 +116,14 @@ Configure wallet persistence and SOPS encryption with the following fields:
 | `google.project` | `GOOGLE_PROJECT` | Selects the Google Cloud project that contains the wallet secrets. | Set this field when using the `gcp` storage backend. |
 | `google.secret_prefix` | `GCP_SECRET_PREFIX` | Sets the namespace prefix for wallet secrets in Google Cloud Secret Manager. | Required and non-empty when `storage.backend` is `gcp`; use only letters, numbers, hyphens, or underscores, and leave room for a wallet name within the combined 255-character Secret Manager ID limit. |
 | `age.recipients` | `AGE_RECIPIENTS` | Lists age recipients for SOPS encryption. | Provide recipients as a comma-separated value. |
+| `age.require_post_quantum` | `AGE_REQUIRE_POST_QUANTUM` | Requires post-quantum hybrid Age recipients. | Defaults to `false`. When `true`, Bursa rejects non-hybrid recipients for wallet storage and SOPS encryption, and for KES staged-key storage. |
 | `storage.allow_unencrypted_wallet_storage` | `STORAGE_ALLOW_UNENCRYPTED_WALLET_STORAGE` | Allows wallet persistence without encryption. | Explicitly enable this opt-in for file storage without a SOPS master key or for SQLite storage. |
 
 The `gcp` backend refuses to start when `google.secret_prefix` is empty or contains characters other than letters, numbers, hyphens, or underscores. Wallet names must use the same characters, and the prefix plus wallet name must fit within the 255-character Secret Manager ID limit. Bursa scopes list, load, save, and delete operations to the configured prefix namespace.
 
 SOPS encryption requires at least one configured master-key resource. Bursa rejects malformed key resources before encryption starts. The unencrypted-storage opt-in permits unencrypted wallet persistence.
+
+Use `age1pq1...` as the post-quantum hybrid recipient format for `age.recipients` and `kes_agent.store.age_recipients`. When `age.require_post_quantum` is `false`, Bursa accepts classical recipients but logs a warning for each one. When it is `true`, Bursa rejects classical recipients during wallet storage initialization, SOPS encryption, or KES staged-key store setup.
 
 ## Build requirements
 
@@ -145,8 +149,27 @@ The `software`/`file` signer backend loads plaintext private key material into p
 | --- | --- | --- | --- |
 | `signer.allow_insecure_file_backend` | `SIGNER_ALLOW_INSECURE_FILE_BACKEND` | `false` | Explicitly permits a `software`/`file` backend on a non-loopback signer listener. |
 | `signer.listen_address` | `SIGNER_LISTEN_ADDRESS` | `""` | Determines whether the signer listener uses a loopback address. |
+| `signer.tls_cert_file` | `SIGNER_TLS_CERT_FILE` | `""` | Provides the signer TLS certificate when the listener uses TLS. |
+| `signer.tls_key_file` | `SIGNER_TLS_KEY_FILE` | `""` | Provides the signer TLS private key when the listener uses TLS. |
+| `signer.require_hybrid_tls` | `SIGNER_REQUIRE_HYBRID_TLS` | `false` | Restricts the listener to the `X25519MLKEM768` TLS key exchange. Requires both TLS files and refuses classical-only peers. |
 
 For a configured `software`/`file` backend, Bursa refuses startup when `signer.listen_address` is non-loopback unless `signer.allow_insecure_file_backend` is `true`. The empty `signer.listen_address` value means all interfaces and counts as non-loopback for this check. A loopback listener or an explicit `true` opt-in permits startup, but Bursa emits a warning whenever the backend is in use. Use a custody backend such as `Vault` or `SOPS` instead of plaintext key material in production.
+
+The signer TLS listener requires TLS 1.3 or later. When `signer.require_hybrid_tls` is `true`, Bursa requires both TLS files, refuses plaintext or incomplete TLS configuration, and rejects classical-only peers during the TLS handshake.
+
+### Signer request authentication
+
+Configure `signer.authorized_keys` to authenticate signed signer API requests:
+
+| Configuration path | Purpose | Default or requirement |
+| --- | --- | --- |
+| `signer.authorized_keys` | Lists callers that can authenticate signed signer API requests. | Optional. Configure one entry for each authorized caller. |
+| `signer.authorized_keys[].caller` | Identifies the caller named by `X-Bursa-Key`. | Set a caller identifier. |
+| `signer.authorized_keys[].algorithm` | Selects the request-signing algorithm. | Defaults to `ed25519`. Set `ed25519` or `mldsa65`. |
+| `signer.authorized_keys[].public_key_hex` | Provides the caller's public key in hexadecimal form. | Set exactly one of this field or `ed25519_pubkey_hex`. Use it with either supported algorithm. |
+| `signer.authorized_keys[].ed25519_pubkey_hex` | Provides a legacy Ed25519 caller public key in hexadecimal form. | Set exactly one of this field or `public_key_hex`. Use it only with `algorithm: ed25519`. |
+
+Each authorized key must set exactly one public-key field. Bursa rejects an unknown algorithm, an algorithm and key field that do not match, or both key fields during startup. Ed25519 requests require a 64-byte raw signature, and ML-DSA-65 requests require a 3309-byte raw signature. The `X-Bursa-Signature` header carries the exact hexadecimal representation of the raw signature, so the header must contain 128 hexadecimal characters for Ed25519 or 6618 hexadecimal characters for ML-DSA-65.
 
 ## Signer JWT authentication
 
@@ -229,11 +252,11 @@ signer:
 | `signer.callers[].keys[]` | Include the cold key that the caller may use for operational certificates. | Bursa denies the caller's operational-certificate request. |
 | `signer.callers[].opcerts[].key` | Match a cold key in the same caller's `keys` list. | Bursa rejects the caller grant or denies the request. |
 | `signer.callers[].opcerts[].kes_vkeys[]` | Optionally list each exact staged KES verification key that the caller may certify without an attestation. | Bursa denies an unlisted KES verification key when the request has no attestation. |
-| `signer.callers[].opcerts[].kes_agents[]` | Optionally trust an agent for this cold key. Each entry requires `spki_sha256`, the agent's attestation/TLS server SPKI SHA-256, the same identity exposed as `server_spki_sha256` by the attested KES listener, and may include `profile`. | Bursa requires the pin to decode to exactly 64 hexadecimal characters (32 bytes) and rejects duplicate SPKI pins for one cold-key grant, even when their `profile` values differ. |
+| `signer.callers[].opcerts[].kes_agents[]` | Optionally trust an agent for this cold key. Each entry requires `spki_sha256`, which normally matches the attested KES listener's `server_spki_sha256`; when `staged_key_attestation_key_file` is set, use the `attestation_spki_sha256` value instead. Entries may include `profile`. | Bursa requires the pin to decode to exactly 64 hexadecimal characters (32 bytes) and rejects duplicate SPKI pins for one cold-key grant, even when their `profile` values differ. |
 
 Every opcert grant must contain `kes_vkeys`, `kes_agents`, or both. The signer rejects a grant with neither list during startup.
 
-An opcert `POST /v1/sign` request may include the optional `attestation` object returned by `bursa kes-agent control gen-staged-key --attestation-out`. When present, the signer verifies the attestation signature and requires the attestation to match the requested `kes_vkey`, the cold-key hash, and a configured `kes_agents[]` SPKI pin. When a pin includes `profile`, the attestation profile must match it. The signer refuses a present but invalid attestation, even when the requested vkey also appears in `kes_vkeys`; requests without an attestation continue through the explicit `kes_vkeys` path.
+An opcert `POST /v1/sign` request may include the optional `attestation` object returned by `bursa kes-agent control gen-staged-key --attestation-out`. When present, the signer verifies the attestation signature and requires the attestation to match the requested `kes_vkey`, the cold-key hash, and a configured `kes_agents[]` SPKI pin. When a pin includes `profile`, the attestation profile must match it. Set `signer.require_mldsa65_staged_key_attestation` to require an ML-DSA-65 staged-key attestation; it defaults to `false`, and the signer returns HTTP `403` with `opcert attestation refused: attestation is not signed by an ML-DSA-65 key` for a classical attestation. The signer refuses a present but invalid attestation, even when the requested vkey also appears in `kes_vkeys`; requests without an attestation continue through the explicit `kes_vkeys` path.
 
 ## Signer health endpoints
 
@@ -312,10 +335,13 @@ Set `kes_agent.attested_listen_address` to serve `sign` mode to a block producer
 | `kes_agent.control_client_spki_sha256` | `KESAGENT_CONTROL_CLIENT_SPKI_SHA256` | Allow pinned client certificates to open remote control sessions for the implicit `default` profile. | Optional. Each value is a SHA-256 SPKI digest written as exactly 64 hexadecimal characters. When `kes_agent.profiles` is set, configure `kes_agent.profiles[].control_client_spki_sha256` in YAML for each profile instead; Bursa rejects the top-level value. Bursa requires verified client certificates on the attested TLS listener. |
 | `kes_agent.sign_client_spki_sha256` | `KESAGENT_SIGN_CLIENT_SPKI_SHA256` | Allow pinned client certificates to open remote signing sessions for the implicit `default` profile. | Optional. Each value is a SHA-256 SPKI digest written as exactly 64 hexadecimal characters. When `kes_agent.profiles` is set, configure `kes_agent.profiles[].sign_client_spki_sha256` in YAML for each profile instead; Bursa rejects the top-level value. Bursa requires verified client certificates on the attested TLS listener. |
 | `kes_agent.attested_plaintext` | `KESAGENT_ATTESTED_PLAINTEXT` | Serve the remote listener on plain TCP instead of TLS. | Defaults to `false`. When `true`, leave `attested_tls_cert_file`, `attested_tls_key_file`, and `attested_client_ca_file` unset. |
+| `kes_agent.attested_require_hybrid_tls` | `KESAGENT_ATTESTED_REQUIRE_HYBRID_TLS` | Restricts the attested listener to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Requires `attested_listen_address` with TLS and refuses `attested_plaintext`; classical-only peers fail the TLS handshake. |
 | `kes_agent.attestation_provider` | `KESAGENT_ATTESTATION_PROVIDER` | Name the attestation verifier that the producer must use. | Required when `attested_listen_address` is set. The `none` provider sends no attestation evidence. |
 | `kes_agent.attester_address` | `KESAGENT_ATTESTER_ADDRESS` | Reach the attestation adapter inside the protected workload that produces nonce-bound evidence. | Required for every provider except `none`, which rejects it. Use an `https://` URL, a loopback `http://` URL, or a `unix://` socket URL. |
+| `kes_agent.staged_key_attestation_key_file` | `KESAGENT_STAGED_KEY_ATTESTATION_KEY_FILE` | Loads the ML-DSA-65 identity seed for staged-key attestations. | Optional and usable only in `sign` mode. Provide a file containing exactly 64 hexadecimal characters. |
+| `kes_agent.require_staged_key_attestation_key` | `KESAGENT_REQUIRE_STAGED_KEY_ATTESTATION_KEY` | Requires the ML-DSA-65 staged-key attestation identity. | Defaults to `false`. In `sign` mode, Bursa refuses startup without `staged_key_attestation_key_file`; in `serve-key` mode, Bursa refuses this setting. |
 
-With TLS, the listener requires TLS 1.3 and a certificate and key. At startup the agent logs the SHA-256 fingerprint of the served certificate's public key as `server_spki_sha256`; a producer can pin that value. With `attested_plaintext`, the agent does not authenticate the remote peer. Bursa exits at startup when a remote listener setting is invalid.
+With TLS, the listener requires TLS 1.3 and a certificate and key. When `attested_require_hybrid_tls` is `true`, the listener permits only `X25519MLKEM768` and refuses classical-only peers. At startup the agent logs the SHA-256 fingerprint of the served certificate's public key as `server_spki_sha256`; a producer can pin that value for the TLS listener. When `staged_key_attestation_key_file` is set, staged-key generation instead prints `attestation_spki_sha256` for the ML-DSA-65 attestation identity, and signer grants must pin that value. With `attested_plaintext`, the agent does not authenticate the remote peer. Bursa exits at startup when a remote listener setting is invalid.
 
 The control and signing pin lists grant separate authorities. A control pin does not grant signing authority, and a signing pin does not grant control authority. Remote attested control supports only `info`, `gen-staged-key`, and `install-key`; `drop-key` remains available only through the local control socket. Bursa cannot admit a pinned remote session over plaintext or TLS without verified client certificates through `attested_client_ca_file`.
 
@@ -405,7 +431,7 @@ kes_agent:
     type: postgres
     dsn_env: BURSA_KES_AGENT_STORE_DSN
     age_recipients:
-      - age1examplerecipient
+       - age1pq1... # post-quantum hybrid recipient
     age_identity_file: /etc/bursa/kes-agent/age-identity.txt
     key_poll_interval: 10s
 ```
@@ -420,11 +446,11 @@ kes_agent:
     type: sqlite
     path: /var/lib/bursa/kes-agent/agent.db
     age_recipients:
-      - age1examplerecipient
+       - age1pq1... # post-quantum hybrid recipient
     age_identity_file: /etc/bursa/kes-agent/age-identity.txt
 ```
 
-Concurrent installs for the same SQLite file are serialized. One install succeeds; another fails unless it installs the same operational certificate. `drop-key` remains local: it removes the agent's in-memory copy without removing the stored key, so a restart can load the stored installed key again.
+Concurrent installs for the same SQLite file are serialized. One install succeeds; another fails unless it installs the same operational certificate. `drop-key` wipes the local installed and staged key records, removes the matching installed and staged records from the shared store, and removes queued key pushes. Store synchronization clears the key from replicas and prevents stale staged-key reporting; a restart does not reload the dropped key. Bursa wipes the local key even when shared-store deletion fails, returns an error, and allows `drop-key` to be retried after the store becomes reachable.
 
 ### Migrate socket permissions
 
@@ -438,13 +464,14 @@ Configure the legacy API under the `api` YAML key.
 | --- | --- | --- | --- |
 | `api.tls_cert_file` | `API_TLS_CERT_FILE` | Present the server TLS certificate from this file. | Set for a non-loopback listener. |
 | `api.tls_key_file` | `API_TLS_KEY_FILE` | Present the server TLS private key from this file. | Set for a non-loopback listener. |
+| `api.require_hybrid_tls` | `API_REQUIRE_HYBRID_TLS` | Restricts the API listener to the `X25519MLKEM768` TLS key exchange. | Defaults to `false`. Requires an API listen address and both TLS files; Bursa rejects missing listener material or address, plaintext, and classical-only clients. |
 | `api.jwt_secret` | `API_JWT_SECRET` | Authenticate bearer tokens with an HS256 secret. | Use instead of `api.jwks_url`; provide at least 32 bytes. |
 | `api.jwks_url` | `API_JWKS_URL` | Authenticate bearer tokens through a JWKS endpoint. | Use instead of `api.jwt_secret`; Bursa requires HTTPS except for loopback development. |
 | `api.jwt_issuer` | `API_JWT_ISSUER` | Constrain the issuer that bearer tokens can contain. | Set to constrain the accepted issuer. |
 | `api.jwt_audience` | `API_JWT_AUDIENCE` | Matches the required `aud` claim in bearer tokens. | Required when `api.jwt_secret` or `api.jwks_url` is configured. |
 | `api.jwt_admin_subjects` | `API_JWT_ADMIN_SUBJECTS` | Defines the non-empty JWT subject allowlist for persisted wallet administration. | Whenever any wallet-storage backend is configured, include at least one non-empty subject. Bursa refuses startup when the list is empty or missing. |
 
-A non-loopback legacy API listener must provide both readable TLS files and exactly one bearer trust source: `api.jwt_secret` or `api.jwks_url`. Bursa rejects startup unless it receives exactly one source. When an operator configures either trust source, `api.jwt_audience` is mandatory and every bearer token must carry the same value in its `aud` claim; Bursa rejects a missing or mismatched audience. An HS256 secret must contain at least 32 bytes. A JWKS URL must use HTTPS, while loopback development can use HTTP.
+A non-loopback legacy API listener must provide both readable TLS files and exactly one bearer trust source: `api.jwt_secret` or `api.jwks_url`. Bursa rejects startup unless it receives exactly one source. When an operator configures either trust source, `api.jwt_audience` is mandatory and every bearer token must carry the same value in its `aud` claim; Bursa rejects a missing or mismatched audience. An HS256 secret must contain at least 32 bytes. A JWKS URL must use HTTPS, while loopback development can use HTTP. API TLS requires TLS 1.3 or later. When `api.require_hybrid_tls` is `true`, Bursa requires both API TLS files and rejects classical-only clients during the TLS handshake.
 
 The default API listener uses loopback. Bursa can keep loopback development in plaintext when operators omit TLS files, but Bursa requires TLS and bearer authentication for a non-loopback listener.
 
