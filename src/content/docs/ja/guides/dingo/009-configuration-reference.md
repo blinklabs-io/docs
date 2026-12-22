@@ -62,11 +62,11 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 
 <a id="dingo-native-networking"></a>
 
-### Dingo 固有のネットワーク設定
+### Dingo 固有の TxSubmission 設定
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値、検証、動作 |
 | --- | --- | --- | --- | --- |
-| ピアごとの TxSubmission オファー受信レート | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | 各ピアから受信する TxSubmission オファーの受け入れ数を毎秒制限します。値を省略すると既定値の `100` を使用します。`0` を設定すると制限を無効にします。負の値は設定検証で拒否します。 |
+| ピアごとの TxSubmission オファー受信上限 | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | 各ピアから受信する TxSubmission オファーの受け入れ数を毎秒制限します。値を省略すると既定値の `100` を使用します。`0` を設定すると制限を無効にします。負の値は設定検証で拒否します。 |
 
 <a id="configuration-areas"></a>
 
@@ -80,7 +80,7 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 | ストレージと API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | 保存する履歴、ストレージプロバイダー、トランザクションの順序、アプリケーション API を選択します。 |
 | コンセンサスとプラグインの選択 | `plugins.consensus` | ノードで使用するコンセンサスプロバイダーを選択します。 |
 | ブートストラップと同期 | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証、Mithril 署名者を設定します。 |
-| ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシー、ピアごとの TxSubmission オファー受信レートを設定します。 |
+| ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシー、ピアごとの TxSubmission オファー受信上限を設定します。 |
 | ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled`, `ledgerUtxoBlockCacheSize`, `ledgerUtxoMemTableSize` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作、ライブ UTxO セットの Badger ストレージを設定します。 |
 | アーカイブとデータベースのライフサイクル | `bark*`, `historyExpiry`, `databaseLifecycle` | アーカイブデータの配信や取得、ローカル履歴の期限切れ、スナップショットの管理を設定します。 |
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
