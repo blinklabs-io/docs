@@ -348,7 +348,7 @@ Dingo mantiene desactivada la recolección del registro de valores tanto en `loa
 | Configuración | Clave YAML | Validación y comportamiento |
 | --- | --- | --- |
 | Destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestination` | Destino opcional de las copias de instantáneas en la nube. |
-| Prefijo del destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestinationPrefix` | Prefijo opcional de los objetos de las copias de instantáneas en la nube. Cuando no está vacío, debe terminar en `/` para los objetos de S3 y GCS. Si existen objetos heredados escritos con un prefijo sin `/`, renómbralos de `foo<clave-hexadecimal>` a `foo/<clave-hexadecimal>` antes de migrar o como parte de la migración. |
+| Prefijo del destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestinationPrefix` | Prefijo opcional de los objetos de las copias de instantáneas en la nube. Cuando no está vacío, debe terminar en `/` para los objetos de S3 y GCS. Los operadores deben renombrar los objetos heredados escritos con un prefijo sin `/` de `foo<clave-hexadecimal>` a `foo/<clave-hexadecimal>` antes de migrar o como parte de la migración. |
 
 En una implementación con varias cadenas, Dingo rechaza la configuración cuando dos cadenas usan el mismo bucket y uno de los prefijos de objeto es igual al otro o contiene al otro respetando un límite de segmento de ruta. Los prefijos que solo comparten el texto inicial, como `snapshots/a` y `snapshots/ab`, no se consideran solapados.
 
