@@ -60,6 +60,26 @@ Block Fetch aplica tres límites acumulativos a cada rango inclusivo. Configura 
 
 `NewConfig` aplica estos valores predeterminados. Un campo con valor cero o un argumento cero de una opción selecciona el valor predeterminado correspondiente; el valor cero no desactiva la salvaguarda.
 
+### Límites de los bloques Dijkstra y Leios
+
+Los límites del protocolo para los bloques Dijkstra y Leios son los siguientes:
+
+- Los cuerpos de bloque Dijkstra admiten hasta `65,535` transacciones durante la decodificación y la codificación. Una cantidad superior a `65,535` se rechaza.
+- Los bloques endorser de Leios deben contener entre `1` y `65,535` referencias de transacciones, ambos valores incluidos. Su representación codificada tampoco puede superar `600,000` bytes.
+- Para un bloque endorser recibido, la validación aplica el límite de `600,000` bytes al CBOR recibido. Para un bloque endorser construido localmente sin bytes recibidos, la validación y la codificación aplican el límite al tamaño de su representación canónica.
+
+### Rechazos por límites de decodificación
+
+Cuando la decodificación lee por completo la estructura del bloque y detecta que un valor supera un límite CDDL, el error pertenece a la categoría `common.ErrDecodeBoundExceeded`. Comprueba esta categoría con `errors.Is`:
+
+```go
+if errors.Is(err, common.ErrDecodeBoundExceeded) {
+	// Gestiona el rechazo por límite CDDL.
+}
+```
+
+Block Fetch conserva este rechazo como un resultado de validación y no dirige al fallback de datos sin procesar un bloque cuyo único problema sea superar un límite CDDL.
+
 ### Callback de predecodificación de bloques
 
 `Config.BlockPreDecodeFunc` configura un callback opcional del cliente. La firma del callback es `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`, y `WithBlockPreDecodeFunc` lo asigna a la configuración de Block Fetch:
