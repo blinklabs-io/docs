@@ -15,7 +15,7 @@ This page describes the externally visible decoding behavior for `cbor.Rat`, `cb
 tag 30([numerator, denominator])
 ```
 
-The array can use either definite or indefinite length. Each component must be a CBOR integer or a bignum: positive and negative integers use the normal integer forms, and bignums use tag 2 or tag 3. The denominator must not be zero.
+The array can use either definite or indefinite-length encoding. Each component must be a CBOR integer or a bignum: positive and negative integers use the normal integer forms, and bignums use tag 2 or tag 3. The denominator must not be zero.
 
 The decoder rejects an untagged array, a tag other than 30, more than one tag, an array with any number of items other than two, or a component with a different CBOR type.
 
@@ -34,7 +34,7 @@ fields, bytesRead, err := cbor.DecodeRawMapViewChecked[uint64](
 )
 ```
 
-The callback receives the decoded key and the original encoded value for each field. The value bytes include leading CBOR tags, including self described tags, at callback time. After the callback succeeds, the returned borrowed view removes leading self described tags in the same way as `cbor.DecodeRawMapView`; other tags remain in the returned `RawMessage`.
+The callback receives the decoded key and the original encoded value for each field. The value bytes include leading CBOR tags, including self-described tags, at callback time. After the callback succeeds, the returned borrowed view removes leading self-described tags in the same way as `cbor.DecodeRawMapView`; other tags remain in the returned `RawMessage`.
 
 Callback errors stop decoding and return the error. Malformed maps and duplicate keys also return errors. The returned values reference `data` directly, so the caller must keep the input bytes available and immutable for as long as the borrowed map remains in use.
 
@@ -48,7 +48,7 @@ Conway transaction body decoding rejects retired field `6`. It also rejects a ta
 | `7`, `11` | Byte string |
 | `16` | Array or map |
 
-These checks reject tagged encodings for the listed optional fields instead of allowing a tag to disguise a different wire type. The decoder also continues to reject malformed transaction body maps and duplicate field keys.
+These checks reject tagged encodings for the listed optional fields instead of allowing a tag to disguise a different wire type.
 
 ## Plutus constructors and AST JSON
 
@@ -62,7 +62,7 @@ These checks reject tagged encodings for the listed optional fields instead of a
 
 Every constructor fields value must be a CBOR list. A general constructor with tag `102` must contain exactly two items: the alternative number followed by the fields list. The decoder rejects a tag 102 content value that is not an array, that omits either item, that contains extra items, or whose fields item is not a list.
 
-`Value` renders nested constructors as Cardano style AST JSON. Each constructor uses the following shape:
+`Value` renders nested constructors as Cardano-style AST JSON. Each constructor uses the following shape:
 
 ```json
 {"constructor":N,"fields":[...]}
