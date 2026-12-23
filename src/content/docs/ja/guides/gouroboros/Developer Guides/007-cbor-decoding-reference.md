@@ -44,13 +44,13 @@ func DecodeRawMapViewChecked[K RawMapKey](
 
 Conway の `ConwayTransactionBody` は、トランザクションボディーの CBOR マップをデコードするときに、次の条件を検証します。
 
-- フィールド `6` は廃止されているため、存在すると拒否します。
+- Conway はフィールド `6` を廃止しているため、そのフィールドが存在するとデコーダーは拒否します。
 - フィールド `3`、`8`、`15`、`17`、`21` の値は、CBOR の unsigned integer でなければなりません。
 - フィールド `7`、`11` の値は、CBOR の byte string でなければなりません。
 - フィールド `16` の値は、CBOR の array または map でなければなりません。
 - フィールド `21` の値に負の整数は指定できません。
 
-デコーダーは、上記のフィールドに CBOR tag が付いている場合も拒否します。検証コールバックは値の元のエンコードを受け取るため、`DecodeRawMapViewChecked` が保存用の値から self-described tag（自己記述 tag）を取り除く前に、CBOR の wire format 上の tag を検出できます。
+デコーダーは、上記のフィールドの値が CBOR tag で始まる場合も拒否します。検証コールバックは値の元のエンコードを受け取るため、`DecodeRawMapViewChecked` が保存用の値から self-described tag（自己記述 tag）を取り除く前に、CBOR wire format（CBOR のエンコード形式）上の tag を検出できます。
 
 ## コンストラクターの形式と JSON
 
@@ -72,7 +72,7 @@ func (cd ConstructorDecoder) DecodeFields(dest any) error
 
 `DecodeFields` の宛先は、フィールドの CBOR 構造に対応させます。たとえば、list には slice を使用し、固定長配列には `StructAsArray` を使用します。
 
-`ConstructorDecoder.MarshalJSON` は、Cardano の AST 形式で次の JSON を生成します。
+`ConstructorDecoder.MarshalJSON` は、Cardano の抽象構文木（AST）形式で次の JSON を生成します。
 
 ```json
 {"constructor":N,"fields":[...]}
