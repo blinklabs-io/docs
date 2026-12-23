@@ -26,13 +26,13 @@ The caller supplies the execution `budget` and `evalContext` for every version. 
 
 `EvaluatePlutusScriptsWithLogs` continues building and translating each later redeemer context after a script execution fails. It holds the first `PlutusScriptFailedError` while it processes later redeemers. If later context construction or translation fails, that later error takes precedence over the earlier script failure. After the first script failure, the evaluator stops executing later scripts and returns only results from scripts executed before the failure.
 
-The Dijkstra `EvaluatePlutusScripts` evaluator applies the same ordering across transaction levels and through the guarding and V4 stages. After the first script failure, it continues building later contexts without an execution budget and discards results from later scripts. A zero cost model can still let a later script run, but the evaluator discards that result. If no later context error occurs, it returns the first script failure together with results from scripts completed before it.
+The Dijkstra `EvaluatePlutusScripts` evaluator applies the same ordering across transaction levels and through the guarding and V4 stages. It continues building and translating later contexts after the first script failure, so a later context error takes precedence over that failure. It gives those contexts no execution budget and discards their script results. A zero cost model can still let a later script run, but the evaluator discards that result. If no later context error occurs, it returns the first script failure together with results from scripts completed before it.
 
 ## Presence-sensitive Dijkstra contexts
 
 Dijkstra Plutus contexts preserve whether optional transaction fields are present. Script code can distinguish an explicitly present current treasury value of `0` from an absent field. It can likewise distinguish an explicitly present lower or upper validity bound of `0` from an absent bound.
 
-Dijkstra context construction forwards the presence information from `CurrentTreasuryValuePresent`, `ValidityIntervalLowerBound`, and `ValidityIntervalUpperBound` during Plutus execution. The distinction remains available to V3 and V4 contexts, including nested and sub-transaction paths.
+Dijkstra context construction forwards the `CurrentTreasuryValuePresent`, `ValidityIntervalLowerBound`, and `ValidityIntervalUpperBound` presence queries during Plutus execution. The distinction remains available to V3 and V4 contexts, including nested and sub-transaction paths.
 
 ## Large data from ledger contexts
 
