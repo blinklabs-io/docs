@@ -21,7 +21,6 @@ description: gOuroboros の EvaluateContext のデータ引数、大きな台帳
 Plutus V1 と V2 は、`datum`、`redeemer`、`scriptContext` の順で引数を適用します。Plutus V3 と V4 は `scriptContext` を受け取り、そのコンテキストに各バージョンが必要とするデータを含めます。
 
 すべてのバージョンで、呼び出し元は実行の `budget` と `evalContext` を指定します。評価器は、予算が 0 の場合も含め、指定された予算を強制します。
- ## 台帳コンテキストの大きなデータ
 ## 台帳コンテキストの大きなデータ
 
 `EvaluateContext` は、台帳状態の datum、redeemer、スクリプトコンテキストを実行引数として渡します。評価器はこれらを UPLC プログラム項とは別に保持するため、データに含まれる Plutus データノードは UPLC プログラムの構造ノード数を増やしません。
