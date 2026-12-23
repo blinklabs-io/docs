@@ -34,13 +34,13 @@ El evaluador trata como argumentos de confianza únicamente los valores de datos
 
 En la evaluación común, el evaluador registra un fallo de ejecución de script y retrasa su devolución. Mientras tanto, resuelve el propósito de cada redeemer y traduce los contextos posteriores. Si la construcción o traducción de uno de esos contextos produce un error, ese error posterior prevalece sobre el fallo de ejecución anterior. Después del primer fallo, el evaluador no ejecuta los scripts siguientes y omite sus resultados. Solo devuelve los resultados de los scripts ejecutados antes del primer fallo.
 
-Dijkstra aplica el mismo orden entre los niveles de la transacción y en las etapas de guard y V4. Después del primer fallo, continúa construyendo y traduciendo los contextos posteriores sin presupuesto de ejecución, y descarta los resultados posteriores. Por ello, un error posterior de construcción o traducción de contexto prevalece sobre el fallo de script anterior.
+Dijkstra extiende este orden a todos los niveles de la transacción y a las etapas de guard y V4. Después del primer fallo, el evaluador sigue construyendo y traduciendo los contextos posteriores sin presupuesto de ejecución. Descarta cualquier resultado posterior y da prioridad a un error posterior de construcción o traducción de contexto sobre el fallo de script que ya había registrado.
 
 ## Presencia de valores opcionales en contextos Dijkstra
 
-Los contextos Plutus de Dijkstra conservan la presencia de los campos opcionales incluso cuando su valor es cero. `CurrentTreasuryValuePresent` informa si la transacción incluye el valor actual de tesorería, aunque ese valor sea cero. El contexto visible para el script puede distinguir el cero presente del valor ausente.
+Los contextos Plutus de Dijkstra conservan la presencia de los campos opcionales incluso cuando su valor es cero. `CurrentTreasuryValuePresent` informa si la transacción incluye el valor actual de tesorería, aunque ese valor sea cero. Así, el contexto visible para el script distingue el cero presente del valor ausente.
 
-`ValidityIntervalLowerBound` y `ValidityIntervalUpperBound` conservan de forma independiente la presencia de los límites inferior y superior del intervalo de validez. Cuando la transacción codifica explícitamente cualquiera de esos límites como cero, el contexto lo marca como presente; cuando la transacción omite el campo, el contexto lo marca como ausente.
+`ValidityIntervalLowerBound` y `ValidityIntervalUpperBound` conservan por separado la presencia de los límites inferior y superior del intervalo de validez. Si la transacción codifica explícitamente cualquiera de esos límites como cero, el contexto lo conserva como presente; si la transacción omite el campo, el contexto lo conserva como ausente.
 
 ## Integración del evaluador
 
