@@ -424,7 +424,7 @@ Badger プロバイダーで `plugins.storage.blob.config.gc` を `true` に設�
 | スナップショットのクラウド保存先 | `databaseLifecycle.snapshotCloudDestination` | — | — | クラウドスナップショットの保存先を指定します。 |
 | スナップショットのクラウド保存先プレフィックス | `databaseLifecycle.snapshotCloudDestinationPrefix` | — | — | その保存先で使用するオブジェクトプレフィックスを指定します。空でないプレフィックスは `/` で終わる必要があります。 |
 
-S3 または GCS で以前の空のないプレフィックスを使用して保存したオブジェクトがある場合は、移行前または移行時に `foo<16進キー>` から `foo/<16進キー>` へ名前を変更します。
+S3 または GCS で末尾に `/` がないプレフィックスを使用して保存したオブジェクトがある場合は、移行前または移行時に `foo<16進キー>` から `foo/<16進キー>` へ名前を変更します。
 
 複数チェーン構成では、異なるチェーンの保存先が同じバケットにあり、一方のオブジェクトプレフィックスが他方と等しいか、パスセグメント境界に沿って他方を含む場合、Dingo は設定を拒否します。単なる文字列の接頭辞が一致するだけの兄弟名は、パスセグメント境界がなければ重複とはみなしません。
 
@@ -543,7 +543,9 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 | --- | --- | --- | --- | --- |
 | 複数プールのブロック生成 | `blockProducerPools` | — | — | YAML 専用です。省略または空リストの場合、Dingo は既存のトップレベルの単一プール設定を使用します。1 つ以上のエントリを指定すると、Dingo は関連するトップレベルの `shelley*` 鍵と KES 設定を各エントリの設定で置き換えます。 |
 
-| Leios エンダーブロックのトランザクション参照数上限 | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | v0.102.0 の既定値は `0` です。`0` はオペレーターが設定する参照数上限だけを無効にします。プロトコル上限とエンコードサイズ上限は引き続き適用されます。正の値を設定すると、その値がより低い場合に選択上限を下げます。 |
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| Leios エンダーブロックのトランザクション参照数上限 | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | v0.102.0 の既定値は `0` です。`0` はオペレーターが設定する参照数上限だけを無効にします。プロトコル上限とエンコードサイズ上限は引き続き適用されます。正の値を設定すると、その値がプロトコルまたはエンコードサイズから決まる上限より低い場合、その値を選択上限として適用します。 |
 
 各エントリには `shelleyVrfKey`、`shelleyOperationalCertificate`、および KES ソースを 1 つ指定します。KES ソースには、`shelleyKesKey`、`shelleyKesAgentSocket`、`shelleyKesAgentAddress`、`shelleyKesAgentAddresses` のいずれかを使用します。Dingo は `shelleyKesAgentAddress` と `shelleyKesAgentAddresses` の同時指定を拒否します。KES エージェントの追加設定には、`shelleyKesAgentMode`、`shelleyKesAgentClientCertFile`、`shelleyKesAgentClientKeyFile`、`shelleyKesAgentServerSpkiSha256`、`shelleyKesAgentPlaintext`、`shelleyKesAgentProfile` を使用できます。これらのネストしたキーには個別の CLI フラグや環境変数のバインディングがありません。
 
