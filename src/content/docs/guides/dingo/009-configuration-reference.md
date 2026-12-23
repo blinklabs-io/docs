@@ -498,8 +498,8 @@ destinations across chains when they target the same bucket and one object
 prefix equals or contains the other on a path-segment boundary. Prefixes that
 merely share leading text without a path-segment boundary do not overlap.
 
-Before or during migration, rename existing objects written under a bare prefix,
-such as `foo<hex-key>`, to the slash-terminated form `foo/<hex-key>`.
+Before or during migration, rename existing objects that operators wrote under a
+bare prefix, such as `foo<hex-key>`, to the slash-terminated form `foo/<hex-key>`.
 
 ### Database lifecycle snapshot trust key
 
