@@ -537,15 +537,15 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 
 任意の `forgeAppliedTipStalenessSlots` は、YAML、CLI フラグ `--forge-applied-tip-staleness-slots`、環境変数 `DINGO_FORGE_APPLIED_TIP_STALENESS_SLOTS` で設定します。既定値の `0` は上限を無効にします。裏付け確認済みの上流ターゲットがある場合のみ評価し、ターゲットが不明な場合は無視します。
 
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| Leios エンダーブロックのトランザクション参照数上限 | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | v0.102.0 の既定値は `0` です。`0` はオペレーターが設定する参照数上限だけを無効にします。プロトコル上限とエンコードサイズ上限は引き続き適用されます。正の値を設定すると、その値がプロトコルまたはエンコードサイズから決まる上限より低い場合、その値を選択上限として適用します。 |
+
 #### 複数プールのブロック生成
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | 複数プールのブロック生成 | `blockProducerPools` | — | — | YAML 専用です。省略または空リストの場合、Dingo は既存のトップレベルの単一プール設定を使用します。1 つ以上のエントリを指定すると、Dingo は関連するトップレベルの `shelley*` 鍵と KES 設定を各エントリの設定で置き換えます。 |
-
-| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
-| --- | --- | --- | --- | --- |
-| Leios エンダーブロックのトランザクション参照数上限 | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | v0.102.0 の既定値は `0` です。`0` はオペレーターが設定する参照数上限だけを無効にします。プロトコル上限とエンコードサイズ上限は引き続き適用されます。正の値を設定すると、その値がプロトコルまたはエンコードサイズから決まる上限より低い場合、その値を選択上限として適用します。 |
 
 各エントリには `shelleyVrfKey`、`shelleyOperationalCertificate`、および KES ソースを 1 つ指定します。KES ソースには、`shelleyKesKey`、`shelleyKesAgentSocket`、`shelleyKesAgentAddress`、`shelleyKesAgentAddresses` のいずれかを使用します。Dingo は `shelleyKesAgentAddress` と `shelleyKesAgentAddresses` の同時指定を拒否します。KES エージェントの追加設定には、`shelleyKesAgentMode`、`shelleyKesAgentClientCertFile`、`shelleyKesAgentClientKeyFile`、`shelleyKesAgentServerSpkiSha256`、`shelleyKesAgentPlaintext`、`shelleyKesAgentProfile` を使用できます。これらのネストしたキーには個別の CLI フラグや環境変数のバインディングがありません。
 
