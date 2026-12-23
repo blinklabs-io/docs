@@ -79,23 +79,23 @@ functions:
 `NewConfig` applies these defaults. A zero field or zero option argument selects
 the corresponding default; the zero value does not disable the safeguard.
 
-### Decoded block limits
+### Block decoding limits
 
-Dijkstra block bodies accept at most `65,535` transactions. Decoding rejects a
-transaction array above that limit, and encoding rejects a locally constructed
-block body with more than `65,535` transactions.
+Dijkstra block bodies accept no more than `65,535` transactions. Decoding rejects
+a transaction array with more than that number, and encoding rejects a locally
+constructed block body containing more than `65,535` transactions.
 
-Leios endorser blocks must contain between `1` and `65,535` transaction
-references. The encoded endorser block must also remain within the `600,000`
-byte ceiling. The byte ceiling still applies when the reference count is within
-the count limit; received CBOR and locally constructed canonical encodings use
-their respective validation paths to enforce these limits.
+Leios endorser blocks carry from `1` through `65,535` transaction references.
+The encoded endorser block must also remain within the `600,000` byte ceiling.
+A reference count within the count limit does not override the byte ceiling.
+Validation checks received CBOR against its encoded size and locally constructed
+blocks against their canonical encoding.
 
 When decoding rejects a value because it exceeds a CDDL bound, callers can use
-`errors.Is(err, common.ErrDecodeBoundExceeded)` to identify that validation
-result. The decoder has understood the block layout in this case, so Block
-Fetch retains the bound rejection as the validation verdict instead of treating
-the block as an unreadable layout for raw fallback.
+`errors.Is(err, common.ErrDecodeBoundExceeded)` to identify the validation
+result. The decoder has understood the block layout in this case, so Block Fetch
+retains the bound rejection as the validation verdict and does not use raw
+fallback for an unreadable layout.
 
 ### Configure pre decode inspection
 
