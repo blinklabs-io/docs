@@ -1,6 +1,6 @@
 ---
 title: Referencia de decodificación CBOR y API
-description: Contratos públicos para racionales, mapas CBOR sin copia, validación de campos Conway y constructores Plutus.
+description: Contratos públicos para racionales, vistas prestadas de mapas CBOR, validación de campos Conway y constructores Plutus.
 ---
 
 ## Descripción general
@@ -34,13 +34,13 @@ fields, bytesRead, err := cbor.DecodeRawMapViewChecked[uint64](
 )
 ```
 
-El callback recibe la clave y los bytes de la codificación original del valor antes de que la biblioteca almacene el campo en el mapa. `value` conserva las etiquetas iniciales, incluidas las etiquetas CBOR de autodescripción. El callback puede rechazar el campo antes de que la decodificación lea el siguiente par del mapa.
+El callback recibe la clave y los bytes de la codificación original del valor antes de que la biblioteca almacene el campo en el mapa. `value` conserva las etiquetas iniciales, incluidas las etiquetas CBOR de autodescripción. El callback puede rechazar el campo antes de que el decodificador lea el siguiente par del mapa.
 
-Los `RawMessage` devueltos son valores prestados que apuntan directamente a `data`. La vista elimina las etiquetas CBOR de autodescripción iniciales para que coincida con `DecodeRawMapView`. La aplicación debe conservar `data` y no modificarlo mientras utilice `fields`.
+Los `RawMessage` devueltos apuntan directamente a `data` y forman una vista prestada. La vista elimina las etiquetas CBOR de autodescripción iniciales para coincidir con `DecodeRawMapView`. La aplicación debe conservar `data` y no modificarlo mientras utilice `fields`.
 
 ## Validación de campos de transacciones Conway
 
-La decodificación del cuerpo de transacción Conway valida los bytes originales de cada valor. Rechaza las siguientes formas:
+El decodificador del cuerpo de transacción Conway valida los bytes originales de cada valor y rechaza las siguientes formas:
 
 | Campo | Forma requerida |
 | --- | --- |
@@ -49,7 +49,7 @@ La decodificación del cuerpo de transacción Conway valida los bytes originales
 | `7`, `11` | Cadena de bytes CBOR. |
 | `16` | Matriz o mapa CBOR. |
 
-Los campos opcionales no tienen que aparecer. Cuando aparecen, deben usar la forma indicada; una etiqueta delante de un valor no convierte una forma de cable no permitida en válida. El campo `21` también se rechaza cuando contiene un entero negativo.
+El decodificador no exige los campos opcionales. Cuando aparecen, deben usar la forma indicada; una etiqueta delante de un valor no convierte una representación codificada no permitida en válida. El decodificador también rechaza el campo `21` cuando contiene un entero negativo.
 
 ## Validez y JSON de los constructores
 
@@ -59,7 +59,7 @@ Los campos opcionales no tienen que aparecer. Cuando aparecen, deben usar la for
 - Las etiquetas `1280` a `1400` representan las alternativas `7` a `127`.
 - La etiqueta `102` representa las alternativas `128` y superiores mediante el contenido `[alternative_number, fields]`.
 
-Los campos de cualquier constructor deben ser una lista CBOR. Para la etiqueta `102`, el contenido debe tener exactamente dos elementos: el número de alternativa y la lista de campos. El decodificador rechaza el contenido con elementos faltantes o adicionales.
+El decodificador exige una lista CBOR para los campos de cualquier constructor. Para la etiqueta `102`, exige exactamente dos elementos: el número de alternativa y la lista de campos. También rechaza el contenido con elementos faltantes o adicionales.
 
 ```go
 var constructor cbor.ConstructorDecoder
@@ -79,7 +79,7 @@ if err := constructor.DecodeFields(&fields); err != nil {
 {"constructor":0,"fields":[{"int":42}]}
 ```
 
-Los constructores anidados aparecen de forma recursiva dentro de `fields`. Cuando un `Value` contiene un constructor, su representación AST aparece en la propiedad JSON `json` junto con la representación CBOR conservada.
+El serializador incluye los constructores anidados de forma recursiva dentro de `fields`. Cuando un `Value` contiene un constructor, su representación AST aparece en la propiedad JSON `json` junto con la representación CBOR conservada.
 
 ---
 
