@@ -40,7 +40,7 @@ func (t *ByronTransaction) ValidateAgainstUtxo(
 
 El argumento `limits` no puede ser `nil`. Cuando la validación recibe un puntero `nil`, devuelve un error de configuración antes de validar la transacción. La transacción serializada completa, incluidos sus testigos, no puede superar `limits.MaxTxSize`.
 
-La conservación del valor suma el valor de cada salida del cuerpo de la transacción. `Produced()` puede exponer solo el prefijo de salidas que la implementación convierte en UTxO, pero la validación también incluye las salidas posteriores. Por tanto, una salida que no aparece en el resultado de `Produced()` todavía cuenta para el valor total de la transacción y puede hacer que la validación rechace la transacción si el valor de las salidas supera el valor de las entradas.
+La conservación del valor suma el valor de cada salida del cuerpo de la transacción. `Produced()` devuelve UTxO solo para un prefijo de las salidas, pero la validación también incluye las salidas posteriores. Por tanto, una salida que no aparece en el resultado de `Produced()` todavía cuenta para el valor total de la transacción y puede hacer que la validación rechace la transacción si el valor de las salidas supera el valor de las entradas.
 
 ## Validación de bloques Byron
 
@@ -61,7 +61,7 @@ if errors.Is(err, common.ErrBlockSizeTooBig) {
 
 ## Omisión explícita de comprobaciones
 
-La validación falla cerrada cuando falta `ByronSizeLimits` y la comprobación correspondiente permanece activa:
+La validación rechaza la operación cuando falta `ByronSizeLimits` y la comprobación correspondiente permanece activa:
 
 - `SkipTransactionValidation` debe ser `false` para validar transacciones Byron. En ese caso, la validación requiere `VerifyConfig.ByronSizeLimits` y también usa `MaxTxSize`.
 - `SkipBlockLimitsValidation` debe ser `false` para validar los límites del bloque. En ese caso, `VerifyBlockState` requiere `VerifyConfig.ByronSizeLimits` para comprobar `MaxBlockSize` y `MaxHeaderSize` en un `ByronMainBlock`.
