@@ -1,9 +1,9 @@
 ---
 title: Selección de red
-description: Selecciona las redes Vector por nombre y consulta sus peers de arranque.
+description: Referencia para seleccionar las redes Vector por nombre y consultar sus peers de arranque.
 ---
 
-gOuroboros proporciona las redes Vector `vector-mainnet` y `vector-testnet`. Selecciona estas redes por nombre para obtener sus peers de arranque.
+gOuroboros incluye las redes Vector `vector-mainnet` y `vector-testnet`. Selecciona cada red por nombre para obtener sus peers de arranque.
 
 ## Redes Vector
 
@@ -14,7 +14,7 @@ gOuroboros proporciona las redes Vector `vector-mainnet` y `vector-testnet`. Sel
 
 ## Selección por nombre
 
-Usa `NetworkByName` con `vector-mainnet` o `vector-testnet` para seleccionar la entrada Vector correspondiente:
+Usa `NetworkByName` con `vector-mainnet` o `vector-testnet` para seleccionar la red Vector correspondiente:
 
 ```go
 package main
