@@ -30,6 +30,18 @@ Este comportamiento permite que el evaluador procese contextos con datums inline
 
 El evaluador trata como argumentos de confianza únicamente los valores de datos finitos que recibe mediante los argumentos de `EvaluateContext`. El evaluador aún decodifica y valida el programa UPLC, y los límites estructurales siguen aplicándose a ese programa. Este comportamiento no hace ilimitados los datos del ledger ni elimina la aplicación del presupuesto de ejecución.
 
+## Orden de evaluación y errores
+
+En la evaluación común, el evaluador registra un fallo de ejecución de script sin devolverlo de inmediato. Sigue resolviendo el propósito de cada redeemer y traduciendo los contextos posteriores. Si la construcción o traducción de uno de esos contextos produce un error, ese error posterior prevalece sobre el fallo de ejecución anterior. Después del primer fallo, el evaluador no ejecuta los scripts siguientes y omite sus resultados. Solo devuelve los resultados de los scripts ejecutados antes del primer fallo.
+
+Dijkstra aplica el mismo orden entre los niveles de la transacción y en las etapas de guard y V4. Después del primer fallo, continúa construyendo y traduciendo los contextos posteriores sin presupuesto de ejecución, y descarta los resultados posteriores. Por ello, un error posterior de construcción o traducción de contexto prevalece sobre el fallo de script anterior.
+
+## Presencia de valores opcionales en contextos Dijkstra
+
+Los contextos Plutus de Dijkstra conservan la presencia de los campos opcionales incluso cuando su valor es cero. `CurrentTreasuryValuePresent` distingue un valor actual de tesorería codificado explícitamente como cero de un campo ausente. El contexto visible para el script puede distinguir el cero presente del valor ausente.
+
+`ValidityIntervalLowerBound` y `ValidityIntervalUpperBound` conservan de forma independiente la presencia de los límites inferior y superior del intervalo de validez. Cuando la transacción codifica explícitamente cualquiera de esos límites como cero, el contexto lo marca como presente; cuando omite el campo, lo marca como ausente.
+
 ## Integración del evaluador
 
 Las integraciones deben usar `RunScriptContext` cuando solo necesiten clasificar el resultado del script como `unit` o no `unit`. Esta ruta evalúa el script y comprueba el estado `unit` sin expandir ni descargar el resultado final. `RunContextWithTrustedDataArguments` sigue siendo apropiado cuando una integración necesita descargar el resultado completo, pero puede devolver `ErrCodeResultTooLarge` si la evaluación termina correctamente y el resultado supera los límites de descarga.
