@@ -76,7 +76,7 @@ func isOversizedByronBlock(err error) bool {
 
 Byron value conservation sums every output in the transaction body. It does not stop at the prefix that `Produced()` converts into UTxOs. An output beyond that prefix still contributes to the value that validation compares with the transaction inputs and fee calculation.
 
-Those additional outputs remain part of the transaction body and affect validation, but they do not become spendable UTxOs through `Produced()`.
+Those additional outputs do not become spendable UTxOs through `Produced()`.
 
 ---
 
