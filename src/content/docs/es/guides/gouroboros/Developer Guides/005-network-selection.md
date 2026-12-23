@@ -14,7 +14,7 @@ gOuroboros incluye las redes Vector `vector-mainnet` y `vector-testnet`. Selecci
 
 ## Selección por nombre
 
-Usa `NetworkByName` con `vector-mainnet` o `vector-testnet` para seleccionar la red Vector correspondiente:
+La función `NetworkByName` selecciona la red Vector correspondiente cuando recibe `vector-mainnet` o `vector-testnet`:
 
 ```go
 package main
@@ -35,4 +35,4 @@ func main() {
 }
 ```
 
-> **Advertencia:** `NetworkById(1)` y `NetworkByNetworkMagic(764824073)` devuelven Cardano mainnet, no una red Vector. Usa `NetworkByName` para seleccionar `vector-mainnet` o `vector-testnet`.
+> **Advertencia:** `NetworkById(1)` y `NetworkByNetworkMagic(764824073)` devuelven Cardano mainnet, no una red Vector. La selección de `vector-mainnet` o `vector-testnet` requiere `NetworkByName`.
