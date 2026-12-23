@@ -666,7 +666,7 @@ host, Dingo removes the configured credentials before following it.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
-| Leios endorser-block reference cap | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | `0` by default, which disables only the operator reference-count cap. Protocol and encoded-size bounds still limit reference selection. Set a positive value to impose a lower operator cap. |
+| Leios endorser-block reference cap | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | The v0.102.0 default is `0`, which disables only the operator reference-count cap. Protocol and encoded-size bounds still limit reference selection. Set a positive value to impose a lower operator cap. |
 
 Dingo v0.94.0 does not support `ForgePrimaryChainTipToleranceSlots` or
 `forgePrimaryChainTipToleranceSlots` in YAML, the CLI, or environment
