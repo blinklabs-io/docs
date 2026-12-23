@@ -15,7 +15,7 @@ description: gOuroboros の tag 30 有理数、借用マップビュー、Conway
 const CborTagRational = 30
 ```
 
-分子と分母には、CBOR の整数、または正負の bignum（tag `2` または tag `3`）を指定できます。次の入力は拒否されます。
+分子と分母には、CBOR の整数、または正負の bignum（tag `2` または tag `3`）を指定できます。デコーダーは次の入力を拒否します。
 
 - tag `30` がない入力、別の tag、または tag が 2 つ以上続く入力
 - 要素数が 2 ではないリスト
@@ -36,9 +36,9 @@ func DecodeRawMapViewChecked[K RawMapKey](
 ) (map[K]RawMessage, int, error)
 ```
 
-`checkField` は、マップキーと、そのフィールドの元のエンコード済み値を受け取ります。コールバックは値をマップに保存する前に呼び出されるため、エラーを返すとデコードを停止します。値のバイト列には、返却されるビューが取り除く先頭の self-described CBOR tag も含まれます。
+`checkField` は、マップキーと、そのフィールドの元のエンコード済み値を受け取ります。デコーダーは値をマップに保存する前にコールバックを呼び出し、コールバックがエラーを返すとデコードを停止します。コールバックが受け取る値のバイト列には、保存時にビューから取り除く先頭の self-described CBOR tag（自己記述 CBOR tag）も含まれます。
 
-返却される `RawMessage` は、`data` の内容を直接参照する借用値です。返却されたマップを使用している間、呼び出し元は `data` を変更せず、その記憶領域を有効な状態に保つ必要があります。戻り値の `int` は読み取ったバイト数です。
+`RawMessage` は `data` の内容を直接参照する借用値です。呼び出し元は、マップを使用している間 `data` を変更せず、その記憶領域を有効な状態に保ちます。戻り値の `int` は読み取ったバイト数です。
 
 ## Conway トランザクションボディーのフィールド検証
 
@@ -50,7 +50,7 @@ Conway の `ConwayTransactionBody` は、トランザクションボディーの
 - フィールド `16` の値は、CBOR の array または map でなければなりません。
 - フィールド `21` の値に負の整数は指定できません。
 
-上記のフィールドに CBOR tag が付いている場合も拒否します。検証コールバックは値の元のエンコードを受け取るため、`DecodeRawMapViewChecked` が保存用の値から self-described tag を取り除く前に、wire 上の tag を検出できます。
+デコーダーは、上記のフィールドに CBOR tag が付いている場合も拒否します。検証コールバックは値の元のエンコードを受け取るため、`DecodeRawMapViewChecked` が保存用の値から self-described tag（自己記述 tag）を取り除く前に、CBOR の wire format 上の tag を検出できます。
 
 ## コンストラクターの形式と JSON
 
