@@ -88,14 +88,14 @@ constructed block body containing more than `65,535` transactions.
 Leios endorser blocks carry from `1` through `65,535` transaction references.
 The encoded endorser block must also remain within the `600,000` byte ceiling.
 A reference count within the count limit does not override the byte ceiling.
-Validation checks received CBOR against its encoded size and locally constructed
-blocks against their canonical encoding.
+For received CBOR, validation checks the received encoding; for locally
+constructed blocks, validation checks the canonical encoding.
 
 When decoding rejects a value because it exceeds a CDDL bound, callers can use
 `errors.Is(err, common.ErrDecodeBoundExceeded)` to identify the validation
 result. The decoder has understood the block layout in this case, so Block Fetch
-retains the bound rejection as the validation verdict and does not use raw
-fallback for an unreadable layout.
+retains the bound rejection as the validation verdict instead of routing the
+block to raw fallback as if its layout were unreadable.
 
 ### Configure pre decode inspection
 
