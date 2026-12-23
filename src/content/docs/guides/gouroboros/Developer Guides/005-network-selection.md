@@ -50,7 +50,7 @@ Replace `vector-mainnet` with `vector-testnet` to select the testnet entry and i
 
 ## Numeric lookup behavior
 
-`NetworkById` and `NetworkByNetworkMagic` return the first matching entry in the predefined network list. Because Cardano mainnet appears before the Vector entries:
+`NetworkById` and `NetworkByNetworkMagic` return the first matching entry in the predefined network list. The list places Cardano mainnet before the Vector entries:
 
 - `NetworkById(1)` returns `NetworkCardanoMainnet`.
 - `NetworkByNetworkMagic(764824073)` returns `NetworkCardanoMainnet`.
