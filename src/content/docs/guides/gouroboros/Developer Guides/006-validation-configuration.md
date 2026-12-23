@@ -10,11 +10,7 @@ This reference describes the Byron validation contract for size limits, required
 Create a `common.ByronSizeLimits` value from the active Byron protocol parameters and assign it to `common.VerifyConfig.ByronSizeLimits`. Each field counts bytes:
 
 ```go
-import (
-	"errors"
-
-	"github.com/blinklabs-io/gouroboros/ledger/common"
-)
+import "github.com/blinklabs-io/gouroboros/ledger/common"
 
 func newByronVerifyConfig(
 	txMaxBytes uint64,
@@ -51,7 +47,7 @@ err := tx.ValidateAgainstUtxo(
 
 The `limits` argument must not be `nil`. Byron transaction validation returns an error when it receives a nil pointer, before it validates the transaction. The serialized transaction, including its witnesses, must not exceed `MaxTxSize`.
 
-When `VerifyBlock` performs Byron transaction validation, `VerifyConfig.ByronSizeLimits` must be set unless `VerifyConfig.SkipTransactionValidation` is `true`. A nil `ByronSizeLimits` value therefore fails closed for this validation path. `SkipTransactionValidation` skips transaction validation only; it does not disable block wide size validation.
+Whenever `VerifyBlock` performs Byron transaction validation, set `VerifyConfig.ByronSizeLimits` unless `VerifyConfig.SkipTransactionValidation` is `true`. A nil `ByronSizeLimits` value therefore fails closed for this validation path. `SkipTransactionValidation` skips transaction validation only; it does not disable block wide size validation.
 
 ## Validate Byron main block sizes
 
@@ -65,8 +61,14 @@ Set `VerifyConfig.ByronSizeLimits` for these checks unless `VerifyConfig.SkipBlo
 An oversized Byron transaction, main block, or main block header fails the applicable check. When the validator wraps the returned error, classify an oversized block with the exported error value and `errors.Is`:
 
 ```go
-if errors.Is(err, common.ErrBlockSizeTooBig) {
-	// The serialized Byron block exceeds MaxBlockSize.
+import (
+	"errors"
+
+	"github.com/blinklabs-io/gouroboros/ledger/common"
+)
+
+func isOversizedByronBlock(err error) bool {
+	return errors.Is(err, common.ErrBlockSizeTooBig)
 }
 ```
 
