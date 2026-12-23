@@ -270,11 +270,11 @@ network: preprod
 # Prime メインネット
 network: prime-mainnet
 
-   # Vector メインネット
-   network: vector-mainnet
+ # Vector メインネット
+ network: vector-mainnet
 
-   # Vector テストネット
-   network: vector-testnet
+ # Vector テストネット
+ network: vector-testnet
 
 # Mainnet - NOT CURRENTLY RECOMMENDED
 network: mainnet
