@@ -46,7 +46,7 @@ config := common.VerifyConfig{
 
 ## サイズ超過エラーを分類する
 
-呼び出し元は `errors.Is(err, common.ErrBlockSizeTooBig)` を使用して、サイズ超過の Byron ブロックを分類できます。
+呼び出し元は `errors.Is(err, common.ErrBlockSizeTooBig)` を使用して、Byron ブロックのサイズ超過エラーを分類できます。
 
 ```go
 import "errors"
