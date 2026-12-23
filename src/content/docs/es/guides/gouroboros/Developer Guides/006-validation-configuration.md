@@ -54,6 +54,8 @@ La validación rechaza un bloque o un encabezado que supere su límite correspon
 Cuando el bloque supera `MaxBlockSize`, el error permite comprobar `common.ErrBlockSizeTooBig` sin comparar el texto del error:
 
 ```go
+import "errors"
+
 if errors.Is(err, common.ErrBlockSizeTooBig) {
 	// Gestionar un bloque Byron demasiado grande.
 }
