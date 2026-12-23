@@ -23,7 +23,7 @@ The decoder reduces the numerator and denominator before applying the width limi
 
 ## Checked borrowed raw map views
 
-`cbor.DecodeRawMapViewChecked` decodes a CBOR map into a borrowed `map[K]cbor.RawMessage` and lets the caller validate each field while the map is decoded:
+`cbor.DecodeRawMapViewChecked` decodes a CBOR map into a borrowed `map[K]cbor.RawMessage` and invokes a `checkField` callback for each field while the map is decoded:
 
 ```go
 fields, bytesRead, err := cbor.DecodeRawMapViewChecked[uint64](
@@ -34,7 +34,7 @@ fields, bytesRead, err := cbor.DecodeRawMapViewChecked[uint64](
 )
 ```
 
-The callback receives the decoded key and the original encoded value for each field. The value bytes include leading CBOR tags, including self-described tags, at callback time. After the callback succeeds, the returned borrowed view removes leading self-described tags in the same way as `cbor.DecodeRawMapView`; other tags remain in the returned `RawMessage`.
+The decoder invokes the callback with the decoded key and the original encoded value before it stores the field in the borrowed view. The callback sees the complete value bytes, including any leading tags. After the callback succeeds, the returned borrowed view removes leading self-described tags in the same way as `cbor.DecodeRawMapView`; other tags remain in the returned `RawMessage`.
 
 Callback errors stop decoding and return the error. Malformed maps and duplicate keys also return errors. The returned values reference `data` directly, so the caller must keep the input bytes available and immutable for as long as the borrowed map remains in use.
 
