@@ -21,7 +21,6 @@ Each `EvaluateContext` method receives the script's ledger data together with th
 Plutus V1 and V2 apply the `datum`, `redeemer`, and `scriptContext` arguments in that order. Plutus V3 and V4 receive the `scriptContext`; the context carries the data that those script versions require.
 
 The caller supplies the execution `budget` and `evalContext` for every version. The evaluator enforces the supplied budget, including a zero budget.
- ## Large data from ledger contexts
 ## Large data from ledger contexts
 
 `EvaluateContext` passes datum, redeemer, and script context values from ledger state as execution arguments. The evaluator keeps those values separate from the UPLC program term, so their Plutus data nodes do not increase the structural node count of the UPLC program.
