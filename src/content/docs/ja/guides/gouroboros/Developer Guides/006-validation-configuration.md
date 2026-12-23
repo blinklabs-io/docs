@@ -44,6 +44,18 @@ config := common.VerifyConfig{
 | `SkipTransactionValidation` | Byron トランザクション検証と `MaxTxSize` | ブロックとヘッダーのサイズ確認 |
 | `SkipBlockLimitsValidation` | Byron メインブロックの `MaxBlockSize` と `MaxHeaderSize` | `MaxTxSize` とその他のトランザクション検証 |
 
+## サイズ超過エラーを分類する
+
+呼び出し元は `errors.Is(err, common.ErrBlockSizeTooBig)` を使用して、サイズ超過の Byron ブロックを分類できます。
+
+```go
+import "errors"
+
+if errors.Is(err, common.ErrBlockSizeTooBig) {
+	// サイズ超過の Byron ブロックを処理する
+}
+```
+
 ## すべての出力を対象にした値の保存
 
 Byron の値の保存では、トランザクション本文のすべての出力を合計します。`Produced()` が返す接頭辞を超える出力も入力値との比較に含めます。本文の全出力の合計が入力値を超えるトランザクションは拒否されます。
