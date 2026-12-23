@@ -9,9 +9,9 @@ Esta página describe los contratos visibles para las integraciones que decodifi
 
 ## Racionales `cbor.Rat` con etiqueta 30
 
-`cbor.Rat` representa un racional CBOR con la etiqueta `30`. La entrada debe contener exactamente una etiqueta `30` seguida de una lista con dos elementos: numerador y denominador. Cada elemento debe ser un entero CBOR o un entero grande con etiqueta `2` o `3`. El denominador no puede ser cero.
+`cbor.Rat` representa un racional CBOR con la etiqueta `30`. El decodificador acepta exactamente una etiqueta `30` seguida de una lista con dos elementos: numerador y denominador. Cada elemento debe ser un entero CBOR o un entero grande con etiqueta `2` o `3`. El denominador no puede ser cero.
 
-La decodificación reduce primero la fracción. Después de la reducción, rechaza el racional si el numerador o el denominador ocupa más de `4,096` bits. Por tanto, el límite se aplica a la forma reducida, no a la anchura de los componentes antes de reducirlos.
+El decodificador reduce primero la fracción. Después de la reducción, rechaza el racional si el numerador o el denominador ocupa más de `4,096` bits. Por tanto, el límite se aplica a la forma reducida, no a la anchura de los componentes antes de reducirlos.
 
 ```go
 var ratio cbor.Rat
@@ -23,7 +23,7 @@ if _, err := cbor.Decode(data, &ratio); err != nil {
 
 ## `DecodeRawMapViewChecked`
 
-`DecodeRawMapViewChecked` decodifica un mapa en `map[K]RawMessage` y recibe un callback por cada campo:
+`DecodeRawMapViewChecked` entrega un mapa en `map[K]RawMessage` y ejecuta un callback por cada campo:
 
 ```go
 fields, bytesRead, err := cbor.DecodeRawMapViewChecked[uint64](
