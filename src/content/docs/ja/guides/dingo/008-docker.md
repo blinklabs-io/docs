@@ -66,7 +66,7 @@ docker run --detach --name dingo-custom \
 docker run --detach --name dingo-preview \
   --env DINGO_LOG_FILE=/data/db/dingo.log \
   --env DINGO_LOG_FILE_APPEND=true \
-     ghcr.io/blinklabs-io/dingo:0.101.1
+     ghcr.io/blinklabs-io/dingo:0.102.0
 ```
 
 追記モードでは、既存の通常ファイルに追記し、存在しないファイルを作成します。既存ファイルのアクセス権を保持し、ファイルの末尾が改行で終わっていない場合は、追記前に改行を挿入します。シンボリックリンクや通常ファイル以外のパスは拒否します。`DINGO_LOG_FILE_APPEND` が未設定または `true` 以外の場合は、既定の動作（新しいファイル名が必要）を維持します。
