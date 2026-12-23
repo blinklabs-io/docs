@@ -175,7 +175,7 @@ overrides, see the [configuration reference](/guides/dingo/009-configuration-ref
 Download the release-matched [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example)
 to use as a starting point for your own settings.
 
-Dingo ships with embedded Cardano network configurations for `preview`, `preprod`, `mainnet`, DijkstraNet (`dijkstra`), `prime-mainnet`, `vector-mainnet`, and `vector-testnet`. Select `vector-mainnet` or `vector-testnet` by network name; Dingo provides their configuration and genesis files, so operators need no external Vector files. Set `network: "dijkstra"` to select DijkstraNet; its network magic is `6`.
+Dingo ships with embedded Cardano network configurations for `preview`, `preprod`, `mainnet`, DijkstraNet (`dijkstra`), `prime-mainnet`, `vector-mainnet`, and `vector-testnet`. Select `vector-mainnet` or `vector-testnet` by network name. Dingo supplies each profile's configuration and genesis files, so operators do not need external Vector files. Set `network: "dijkstra"` to select DijkstraNet; its network magic is `6`.
 
 Set the network value as follows to select Prime Mainnet:
 
