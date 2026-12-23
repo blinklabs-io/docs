@@ -178,8 +178,8 @@ databaseLifecycle:
   # Optional cloud mirror for snapshots.
   # snapshotCloudDestination: ""
   # snapshotCloudDestinationPrefix: ""
-  # Any non-empty S3 or GCS object prefix must end with "/".
-  # Migrate existing objects stored under a bare prefix to the slash form before starting the service.
+  # A non-empty S3 or GCS object prefix must end with "/".
+  # Rename bare-prefix objects to the slash form before starting the service.
   # Warning: Across chains, same-bucket snapshot destinations cannot be equal or nested if one object prefix equals or contains the other on a path-segment boundary.
   # Capture an automatic snapshot every N epoch closes.
   # CLI: --db-snapshot-every-n-epochs
