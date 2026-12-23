@@ -21,19 +21,7 @@ Each `EvaluateContext` method receives the script's ledger data together with th
 Plutus V1 and V2 apply the `datum`, `redeemer`, and `scriptContext` arguments in that order. Plutus V3 and V4 receive the `scriptContext`; the context carries the data that those script versions require.
 
 The caller supplies the execution `budget` and `evalContext` for every version. The evaluator enforces the supplied budget, including a zero budget.
-
-## High-level evaluation ordering
-
-`EvaluatePlutusScriptsWithLogs` continues building and translating each later redeemer context after a script execution fails. It holds the first `PlutusScriptFailedError` while it processes later redeemers. If later context construction or translation fails, that later error takes precedence over the earlier script failure. After the first script failure, the evaluator stops executing later scripts and returns only results from scripts executed before the failure.
-
-The Dijkstra `EvaluatePlutusScripts` evaluator applies the same ordering across transaction levels and through the guarding and V4 stages. It continues building and translating later contexts after the first script failure, so a later context error takes precedence over that failure. It gives those contexts no execution budget and discards their script results. A zero cost model can still let a later script run, but the evaluator discards that result. If no later context error occurs, it returns the first script failure together with results from scripts completed before it.
-
-## Presence-sensitive Dijkstra contexts
-
-Dijkstra Plutus contexts preserve whether optional transaction fields are present. Script code can distinguish an explicitly present current treasury value of `0` from an absent field. It can likewise distinguish an explicitly present lower or upper validity bound of `0` from an absent bound.
-
-Dijkstra context construction forwards the `CurrentTreasuryValuePresent`, `ValidityIntervalLowerBound`, and `ValidityIntervalUpperBound` presence queries during Plutus execution. The distinction remains available to V3 and V4 contexts, including nested and sub-transaction paths.
-
+ ## Large data from ledger contexts
 ## Large data from ledger contexts
 
 `EvaluateContext` passes datum, redeemer, and script context values from ledger state as execution arguments. The evaluator keeps those values separate from the UPLC program term, so their Plutus data nodes do not increase the structural node count of the UPLC program.
