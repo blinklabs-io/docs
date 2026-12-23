@@ -31,13 +31,18 @@ config := common.VerifyConfig{
 
 `ByronTransaction.ValidateAgainstUtxo(..., limits)` は、`limits` に nil を指定するとエラーを返します。メソッドは他のトランザクション検証を実行する前に、シリアライズ済みトランザクションのサイズを `limits.MaxTxSize` と比較します。サイズが上限を超えると、トランザクションを拒否します。
 
-`VerifyConfig.SkipTransactionValidation` が `false` の場合、`VerifyBlockState` による Byron トランザクション検証には `VerifyConfig.ByronSizeLimits` が必要です。`ByronSizeLimits` が nil の場合、検証は設定エラーで失敗します。`SkipTransactionValidation` を有効にすると、このトランザクション検証と `MaxTxSize` の確認をスキップします。
+`VerifyConfig.SkipTransactionValidation` が `false` の場合、`VerifyBlockState` による Byron トランザクション検証には `VerifyConfig.ByronSizeLimits` が必要です。`ByronSizeLimits` が nil の場合、検証は設定エラーで失敗します。
 
 ## Byron ブロックとヘッダーの検証
 
 `VerifyBlock` による完全な検証では、`VerifyBlockState` が Byron メインブロックのシリアライズ済みブロック全体を `MaxBlockSize` と比較し、シリアライズ済みヘッダーを `MaxHeaderSize` と比較します。どちらかのサイズが上限を超えると、検証はブロックを拒否します。これらのサイズ確認には、`VerifyConfig.ByronSizeLimits` が必要です。サイズ確認の対象データがある状態でこの設定が nil の場合、検証は設定エラーで失敗します。
 
-`VerifyConfig.SkipBlockLimitsValidation` は、Byron メインブロックの `MaxBlockSize` と `MaxHeaderSize` の確認だけをスキップします。このフラグは `MaxTxSize` の確認や、その他のトランザクション検証をスキップしません。`SkipTransactionValidation` は反対にトランザクション検証だけをスキップし、ブロックとヘッダーのサイズ確認には影響しません。
+検証のスキップ範囲は次のとおりです。
+
+| フラグ | スキップする確認 | スキップしない確認 |
+| --- | --- | --- |
+| `SkipTransactionValidation` | Byron トランザクション検証と `MaxTxSize` | ブロックとヘッダーのサイズ確認 |
+| `SkipBlockLimitsValidation` | Byron メインブロックの `MaxBlockSize` と `MaxHeaderSize` | `MaxTxSize` とその他のトランザクション検証 |
 
 ## すべての出力を対象にした値の保存
 
