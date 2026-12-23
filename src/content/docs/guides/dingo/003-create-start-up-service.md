@@ -178,6 +178,7 @@ databaseLifecycle:
   # Optional cloud mirror for snapshots.
   # snapshotCloudDestination: ""
   # snapshotCloudDestinationPrefix: ""
+  # Non-empty S3/GCS object prefixes must end with "/"; migrate existing bare-prefix objects to the slash form.
   # Warning: Across chains, same-bucket snapshot destinations cannot be equal or nested if one object prefix equals or contains the other on a path-segment boundary.
   # Capture an automatic snapshot every N epoch closes.
   # CLI: --db-snapshot-every-n-epochs
@@ -260,6 +261,12 @@ network: preprod
 
 # Prime mainnet
 network: prime-mainnet
+
+# Vector mainnet
+network: vector-mainnet
+
+# Vector testnet
+network: vector-testnet
 
 # Mainnet - NOT CURRENTLY RECOMMENDED
 network: mainnet
