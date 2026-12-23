@@ -22,7 +22,7 @@ Descarga la última versión desde [GitHub](https://github.com/blinklabs-io/ding
 ```
 mkdir -p ~/dingo
 cd ~/dingo
-wget https://github.com/blinklabs-io/dingo/releases/download/v0.101.1/dingo-v0.101.1-linux-amd64.tar.gz -O - | tar -xz
+wget https://github.com/blinklabs-io/dingo/releases/download/v0.102.0/dingo-v0.102.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 Comprueba que el binario funcione:
@@ -121,9 +121,9 @@ curl -X POST http://127.0.0.1:3010/fund \
 
 ## Paso 2 - Crear dingo.yaml
 
-Consulta la [referencia de configuración](/es/guides/dingo/009-configuration-reference/) para conocer todos los ajustes, valores predeterminados y sustituciones mediante entorno o línea de comandos de Dingo v0.101.1. Descarga el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.1/dingo.yaml.example) de esa versión como punto de partida.
+Consulta la [referencia de configuración](/es/guides/dingo/009-configuration-reference/) para conocer todos los ajustes, valores predeterminados y sustituciones mediante entorno o línea de comandos de Dingo v0.102.0. Descarga el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example) de esa versión como punto de partida.
 
-Dingo incorpora las configuraciones de red de Cardano, incluidos los archivos de génesis y config.json, para preview, preprod, mainnet, DijkstraNet y `prime-mainnet`. Selecciona DijkstraNet con la opción de red `dijkstra`; DijkstraNet utiliza la magia de red `6`. Para seleccionar `prime-mainnet`, configura `network: "prime-mainnet"` en `dingo.yaml`. No necesitas descargar las configuraciones por separado.
+Dingo incorpora las configuraciones de red de Cardano, incluidos los archivos de génesis y config.json, para preview, preprod, mainnet, DijkstraNet, `prime-mainnet`, `vector-mainnet` y `vector-testnet`. Selecciona DijkstraNet con la opción de red `dijkstra`; DijkstraNet utiliza la magia de red `6`. Para seleccionar `prime-mainnet`, configura `network: "prime-mainnet"` en `dingo.yaml`. Selecciona `vector-mainnet` o `vector-testnet` por nombre de red sin descargar por separado sus archivos de configuración o génesis de Vector. No necesitas descargar las configuraciones por separado.
 
 Crea `dingo.yaml` en el directorio de Dingo. `$HOME` se expande automáticamente a tu directorio personal:
 
