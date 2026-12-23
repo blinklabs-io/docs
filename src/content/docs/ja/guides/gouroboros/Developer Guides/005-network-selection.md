@@ -18,7 +18,7 @@ description: gOuroboros における Vector ネットワークの名前および
 
 ## 名前によるネットワークの選択
 
-`NetworkByName` にネットワーク名を渡すと、対応する Vector ネットワークを取得できます。
+`NetworkByName` に `vector-mainnet` または `vector-testnet` を渡すと、対応する Vector ネットワークを取得できます。
 
 ```go
 network, ok := ouroboros.NetworkByName("vector-mainnet")
