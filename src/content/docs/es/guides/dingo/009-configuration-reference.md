@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.101.1"
-description: Referencia y ejemplo completo de configuración de Dingo v0.101.1.
+title: "Referencia de configuración de Dingo v0.102.0"
+description: Referencia y ejemplo completo de configuración de Dingo v0.102.0.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.101.1. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.1/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.101.1](https://github.com/blinklabs-io/dingo/blob/v0.101.1/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.102.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.102.0](https://github.com/blinklabs-io/dingo/blob/v0.102.0/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -280,7 +280,7 @@ Los ajustes de `mithril.server` controlan `dingo mithril snapshot create` y `din
 | --- | --- | --- | --- | --- |
 | Puerto del servidor de artefactos | `mithril.server.port` | `--mithril-server-port` | `DINGO_MITHRIL_SERVER_PORT` | `8081`. `dingo mithril serve` escucha en este puerto y en el `bindAddr` raíz. |
 | Origen público de las instantáneas | `mithril.server.publicBaseUrl` | `--mithril-server-public-base-url` | `DINGO_MITHRIL_SERVER_PUBLIC_BASE_URL` | Obligatorio para `dingo mithril serve`. Acepta un origen absoluto HTTP o HTTPS sin credenciales, ruta, consulta ni fragmento. |
-| Almacén de artefactos | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | Vacío. Configura un directorio, `s3://bucket/prefix` o `gcs://bucket/prefix`. Los dos últimos requieren una compilación con `dingo_extra_plugins`. |
+| Almacén de artefactos | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | Vacío. Configura un directorio, `s3://bucket/prefix/` o `gcs://bucket/prefix/`. Los almacenes S3 y GCS requieren que todo prefijo no vacío termine en `/`. Los dos últimos requieren una compilación con `dingo_extra_plugins`. |
 | URL base de redirección | `mithril.server.redirectBaseUrl` | `--mithril-server-redirect-base-url` | `DINGO_MITHRIL_SERVER_REDIRECT_BASE_URL` | Vacía. Si se configura, las solicitudes de archivos se redirigen a esta URL base más la clave del objeto, en lugar de transmitir el objeto. Úsala solo si los objetos remotos son públicos. |
 | Retención de instantáneas | `mithril.server.keepSnapshots` | `--mithril-server-keep-snapshots` | `DINGO_MITHRIL_SERVER_KEEP_SNAPSHOTS` | `0` conserva todas las instantáneas producidas. Un valor positivo conserva esa cantidad de las más recientes. |
 | Clave de firma auxiliar | `mithril.server.ancillarySigningKeyFile` | `--mithril-server-ancillary-signing-key-file` | `DINGO_MITHRIL_SERVER_ANCILLARY_SIGNING_KEY_FILE` | Vacío. Configura la clave Ed25519 de Mithril en formato JSON hexadecimal que firma cada manifiesto auxiliar. |
@@ -348,7 +348,7 @@ Dingo mantiene desactivada la recolección del registro de valores tanto en `loa
 | Configuración | Clave YAML | Validación y comportamiento |
 | --- | --- | --- |
 | Destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestination` | Destino opcional de las copias de instantáneas en la nube. |
-| Prefijo del destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestinationPrefix` | Prefijo opcional de los objetos de las copias de instantáneas en la nube. |
+| Prefijo del destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestinationPrefix` | Prefijo opcional de los objetos de las copias de instantáneas en la nube. Todo prefijo no vacío para objetos de S3 y GCS debe terminar en `/`. Los operadores deben renombrar los objetos heredados escritos con un prefijo sin `/` de `foo<clave-hexadecimal>` a `foo/<clave-hexadecimal>` antes de migrar o como parte de la migración. |
 
 En una implementación con varias cadenas, Dingo rechaza la configuración cuando dos cadenas usan el mismo bucket y uno de los prefijos de objeto es igual al otro o contiene al otro respetando un límite de segmento de ruta. Los prefijos que solo comparten el texto inicial, como `snapshots/a` y `snapshots/ab`, no se consideran solapados.
 
@@ -447,6 +447,10 @@ Dingo oculta los valores de los encabezados en la configuración presentada y en
 Dingo v0.94.0 no admite `ForgePrimaryChainTipToleranceSlots` ni `forgePrimaryChainTipToleranceSlots` en YAML, CLI o variables de entorno. Elimina esos ajustes sin sustituirlos por otro campo.
 
 Configura opcionalmente `forgeAppliedTipStalenessSlots` en YAML, `--forge-applied-tip-staleness-slots` en CLI o `DINGO_FORGE_APPLIED_TIP_STALENESS_SLOTS` en el entorno. El valor predeterminado `0` desactiva el límite. Dingo solo lo evalúa cuando existe un objetivo de origen corroborado y lo ignora si el objetivo es desconocido.
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Límite de referencias de transacciones del bloque endorser | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | `0` en Dingo v0.102.0. `0` desactiva únicamente el límite de referencias impuesto por el operador. Los límites del protocolo y del tamaño codificado del bloque endorser siguen limitando la selección. Un valor positivo configurado puede imponer un límite inferior. |
 
 ### Pools de productores de bloques en YAML
 

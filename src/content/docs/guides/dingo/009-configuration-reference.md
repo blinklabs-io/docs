@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.101.1 Configuration Reference
-description: Complete, release-specific Dingo v0.101.1 configuration reference and example.
+title: Dingo v0.102.0 Configuration Reference
+description: Complete, release-specific Dingo v0.102.0 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.101.1. The complete
+This page covers the configuration shipped with Dingo v0.102.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.1/dingo.yaml.example).
-The same file is available in the [Dingo v0.101.1 source](https://github.com/blinklabs-io/dingo/blob/v0.101.1/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example).
+The same file is available in the [Dingo v0.102.0 source](https://github.com/blinklabs-io/dingo/blob/v0.102.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -395,7 +395,7 @@ download locations.
 | --- | --- | --- | --- | --- |
 | Artifact server port | `mithril.server.port` | `--mithril-server-port` | `DINGO_MITHRIL_SERVER_PORT` | `8081`. `dingo mithril serve` listens on this port and the root `bindAddr`. |
 | Public snapshot origin | `mithril.server.publicBaseUrl` | `--mithril-server-public-base-url` | `DINGO_MITHRIL_SERVER_PUBLIC_BASE_URL` | Dingo requires this setting for `dingo mithril serve`. Set an absolute HTTP or HTTPS origin without credentials, a path, a query, or a fragment. |
-| Artifact store | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | Empty. Set a filesystem directory, `s3://bucket/prefix`, or `gcs://bucket/prefix`. The latter two require a build with `dingo_extra_plugins`. |
+| Artifact store | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | Empty. Set a filesystem directory, `s3://bucket/prefix/`, or `gcs://bucket/prefix/`. A non-empty S3 or GCS object prefix must end with `/`; Dingo rejects a bare prefix. The latter two require a build with `dingo_extra_plugins`. |
 | Redirect base URL | `mithril.server.redirectBaseUrl` | `--mithril-server-redirect-base-url` | `DINGO_MITHRIL_SERVER_REDIRECT_BASE_URL` | Empty. When set, archive requests redirect to this base URL plus the object key instead of streaming the object. Use it only when the remote objects are publicly readable. |
 | Snapshot retention | `mithril.server.keepSnapshots` | `--mithril-server-keep-snapshots` | `DINGO_MITHRIL_SERVER_KEEP_SNAPSHOTS` | `0` keeps every produced snapshot. A positive value retains that many newest snapshots. |
 | Ancillary signing key | `mithril.server.ancillarySigningKeyFile` | `--mithril-server-ancillary-signing-key-file` | `DINGO_MITHRIL_SERVER_ANCILLARY_SIGNING_KEY_FILE` | Empty. Set the Ed25519 Mithril JSON hex key that signs each ancillary manifest. |
@@ -491,12 +491,15 @@ does not satisfy the ownership or writability requirements.
 | Setting | YAML key | Validation and scope |
 | --- | --- | --- |
 | Snapshot cloud destination | `databaseLifecycle.snapshotCloudDestination` | Dingo compares this setting with the corresponding setting for each other chain. |
-| Snapshot cloud destination prefix | `databaseLifecycle.snapshotCloudDestinationPrefix` | Dingo uses this setting when checking destinations across chains. |
+| Snapshot cloud destination prefix | `databaseLifecycle.snapshotCloudDestinationPrefix` | Dingo uses this setting when checking destinations across chains. A non-empty S3 or GCS object prefix must end with `/`; Dingo rejects a bare prefix. |
 
 In a multi-chain deployment, Dingo rejects equal or nested cloud snapshot
 destinations across chains when they target the same bucket and one object
 prefix equals or contains the other on a path-segment boundary. Prefixes that
 merely share leading text without a path-segment boundary do not overlap.
+
+Before or during migration, rename existing objects that operators wrote under a
+bare prefix, such as `foo<hex-key>`, to the slash-terminated form `foo/<hex-key>`.
 
 ### Database lifecycle snapshot trust key
 
@@ -660,6 +663,10 @@ names used by the transport or request. When a redirect changes the scheme or
 host, Dingo removes the configured credentials before following it.
 
 ### Block production
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Leios endorser-block reference cap | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | The v0.102.0 default is `0`, which disables only the operator reference-count cap. Protocol and encoded-size bounds still limit reference selection. Set a positive value to impose a lower operator cap. |
 
 Dingo v0.94.0 does not support `ForgePrimaryChainTipToleranceSlots` or
 `forgePrimaryChainTipToleranceSlots` in YAML, the CLI, or environment

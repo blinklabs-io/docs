@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.101.1 設定リファレンス
-description: Dingo v0.101.1 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.102.0 設定リファレンス
+description: Dingo v0.102.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.101.1 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.101.1/dingo.yaml.example)にあります。同じファイルは [Dingo v0.101.1 のソース](https://github.com/blinklabs-io/dingo/blob/v0.101.1/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.102.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.102.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.102.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -340,7 +340,7 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | --- | --- | --- | --- | --- |
 | アーティファクトサーバーのポート | `mithril.server.port` | `--mithril-server-port` | `DINGO_MITHRIL_SERVER_PORT` | `8081`。`dingo mithril serve` はこのポートとルートの `bindAddr` で待ち受けます。 |
 | スナップショットの公開オリジン | `mithril.server.publicBaseUrl` | `--mithril-server-public-base-url` | `DINGO_MITHRIL_SERVER_PUBLIC_BASE_URL` | `dingo mithril serve` で必須です。認証情報、パス、クエリ、フラグメントを含まない絶対 HTTP または HTTPS オリジンを指定します。パスは空または `/` にできます。 |
-| アーティファクトストア | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | 空です。ファイルシステムのディレクトリ、`s3://bucket/prefix`、`gcs://bucket/prefix` を指定します。後者 2 つには `dingo_extra_plugins` を有効にしたビルドが必要です。 |
+| アーティファクトストア | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | 空です。ファイルシステムのディレクトリ、`s3://bucket/prefix/`、`gcs://bucket/prefix/` を指定します。S3 または GCS の空でないオブジェクトプレフィックスは `/` で終わる必要があります。後者 2 つには `dingo_extra_plugins` を有効にしたビルドが必要です。 |
 | リダイレクト先の基底 URL | `mithril.server.redirectBaseUrl` | `--mithril-server-redirect-base-url` | `DINGO_MITHRIL_SERVER_REDIRECT_BASE_URL` | 空です。設定すると、アーカイブリクエストはオブジェクトをストリーム配信せず、この URL にオブジェクトキーを加えた場所へリダイレクトします。リモートオブジェクトが公開読み取り可能な場合のみ使用します。 |
 | スナップショットの保持数 | `mithril.server.keepSnapshots` | `--mithril-server-keep-snapshots` | `DINGO_MITHRIL_SERVER_KEEP_SNAPSHOTS` | `0` は生成したすべてのスナップショットを保持します。正の値は、最新のスナップショットをその件数だけ保持します。 |
 | 付属データの署名鍵 | `mithril.server.ancillarySigningKeyFile` | `--mithril-server-ancillary-signing-key-file` | `DINGO_MITHRIL_SERVER_ANCILLARY_SIGNING_KEY_FILE` | 空です。各付属マニフェストに署名する Ed25519 Mithril JSON hex 鍵を設定します。 |
@@ -422,7 +422,9 @@ Badger プロバイダーで `plugins.storage.blob.config.gc` を `true` に設�
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | スナップショットのクラウド保存先 | `databaseLifecycle.snapshotCloudDestination` | — | — | クラウドスナップショットの保存先を指定します。 |
-| スナップショットのクラウド保存先プレフィックス | `databaseLifecycle.snapshotCloudDestinationPrefix` | — | — | その保存先で使用するオブジェクトプレフィックスを指定します。 |
+| スナップショットのクラウド保存先プレフィックス | `databaseLifecycle.snapshotCloudDestinationPrefix` | — | — | その保存先で使用するオブジェクトプレフィックスを指定します。空でないプレフィックスは `/` で終わる必要があります。 |
+
+S3 または GCS で末尾に `/` がないプレフィックスを使用して保存したオブジェクトがある場合は、移行前または移行時に `foo<16進キー>` から `foo/<16進キー>` へ名前を変更します。
 
 複数チェーン構成では、異なるチェーンの保存先が同じバケットにあり、一方のオブジェクトプレフィックスが他方と等しいか、パスセグメント境界に沿って他方を含む場合、Dingo は設定を拒否します。単なる文字列の接頭辞が一致するだけの兄弟名は、パスセグメント境界がなければ重複とはみなしません。
 
@@ -534,6 +536,10 @@ Dingo は出力する設定とエラーからヘッダー値を秘匿します�
 Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTipToleranceSlots` を YAML、CLI、環境変数でサポートしていません。別のフィールドに置き換えるのではなく、これらの設定を削除してください。
 
 任意の `forgeAppliedTipStalenessSlots` は、YAML、CLI フラグ `--forge-applied-tip-staleness-slots`、環境変数 `DINGO_FORGE_APPLIED_TIP_STALENESS_SLOTS` で設定します。既定値の `0` は上限を無効にします。裏付け確認済みの上流ターゲットがある場合のみ評価し、ターゲットが不明な場合は無視します。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| Leios エンダーブロックのトランザクション参照数上限 | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | v0.102.0 の既定値は `0` です。`0` はオペレーターが設定する参照数上限だけを無効にします。プロトコル上限とエンコードサイズ上限は引き続き適用されます。正の値を設定すると、その値がプロトコルまたはエンコードサイズから決まる上限より低い場合、その値を選択上限として適用します。 |
 
 #### 複数プールのブロック生成
 
