@@ -10,7 +10,11 @@ This reference describes the Byron validation contract for size limits, required
 Create a `common.ByronSizeLimits` value from the active Byron protocol parameters and assign it to `common.VerifyConfig.ByronSizeLimits`. Each field counts bytes:
 
 ```go
-import "github.com/blinklabs-io/gouroboros/ledger/common"
+import (
+	"errors"
+
+	"github.com/blinklabs-io/gouroboros/ledger/common"
+)
 
 func newByronVerifyConfig(
 	txMaxBytes uint64,
@@ -56,9 +60,9 @@ When block wide validation runs for a Byron main block, the validator checks bot
 - The serialized block must not exceed `MaxBlockSize`.
 - The serialized block header must not exceed `MaxHeaderSize`.
 
-`VerifyConfig.ByronSizeLimits` must be set for these checks unless `VerifyConfig.SkipBlockLimitsValidation` is `true`. A nil value fails closed when the validator has block or header data to check. `SkipBlockLimitsValidation` skips block wide limit validation only; it does not disable Byron transaction validation.
+Set `VerifyConfig.ByronSizeLimits` for these checks unless `VerifyConfig.SkipBlockLimitsValidation` is `true`. If the validator has block or header data to check and receives a nil value, it fails closed. `SkipBlockLimitsValidation` skips block wide limit validation only; it does not disable Byron transaction validation.
 
-An oversized Byron transaction, main block, or main block header fails the applicable check. To classify an oversized block when the returned error may be wrapped, use the exported sentinel with `errors.Is`:
+An oversized Byron transaction, main block, or main block header fails the applicable check. When the validator wraps the returned error, classify an oversized block with the exported error value and `errors.Is`:
 
 ```go
 if errors.Is(err, common.ErrBlockSizeTooBig) {
