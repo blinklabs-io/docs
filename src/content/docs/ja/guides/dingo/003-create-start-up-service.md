@@ -180,6 +180,8 @@ databaseLifecycle:
   snapshotRetention: 0
   # Optional cloud mirror for snapshots.
   # 同じバケットを使うチェーン間では、スナップショットの宛先を同一にしたり、入れ子にしたりできません。オブジェクトプレフィックスの一方がパスセグメントの境界で他方を含む場合、検証は宛先を重複として扱います。
+   # S3/GCS のオブジェクトプレフィックスは、空でない場合、末尾を `/` にする必要があります。
+   # スラッシュなしのプレフィックスで保存した既存のオブジェクトは、スラッシュ付きの形式に移行してください。
   # snapshotCloudDestination: ""
   # snapshotCloudDestinationPrefix: ""
   # Capture an automatic snapshot every N epoch closes.
@@ -267,6 +269,12 @@ network: preprod
 
 # Prime メインネット
 network: prime-mainnet
+
+   # Vector メインネット
+   network: vector-mainnet
+
+   # Vector テストネット
+   network: vector-testnet
 
 # Mainnet - NOT CURRENTLY RECOMMENDED
 network: mainnet
