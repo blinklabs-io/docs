@@ -64,9 +64,9 @@ Block Fetch aplica tres límites acumulativos a cada rango inclusivo. Configura 
 
 Los límites del protocolo para los bloques Dijkstra y Leios son los siguientes:
 
-- Los cuerpos de bloque Dijkstra admiten hasta `65,535` transacciones durante la decodificación y la codificación. Una cantidad superior a `65,535` se rechaza.
+- El decodificador y el codificador aceptan hasta `65,535` transacciones en los cuerpos de bloque Dijkstra; ambos rechazan cualquier cantidad superior.
 - Los bloques endorser de Leios deben contener entre `1` y `65,535` referencias de transacciones, ambos valores incluidos. Su representación codificada tampoco puede superar `600,000` bytes.
-- Para un bloque endorser recibido, la validación aplica el límite de `600,000` bytes al CBOR recibido. Para un bloque endorser construido localmente sin bytes recibidos, la validación y la codificación aplican el límite al tamaño de su representación canónica.
+- Para un bloque endorser que el cliente recibe, la validación comprueba el límite de `600,000` bytes en el CBOR recibido. Para un bloque endorser que la aplicación construye localmente sin bytes recibidos, la validación y la codificación comprueban el límite en el tamaño de su representación canónica.
 
 ### Rechazos por límites de decodificación
 
@@ -78,7 +78,7 @@ if errors.Is(err, common.ErrDecodeBoundExceeded) {
 }
 ```
 
-Block Fetch conserva este rechazo como un resultado de validación y no dirige al fallback de datos sin procesar un bloque cuyo único problema sea superar un límite CDDL.
+Block Fetch conserva este rechazo como un resultado de validación y no envía a la ruta alternativa de datos sin procesar un bloque cuyo único problema sea superar un límite CDDL.
 
 ### Callback de predecodificación de bloques
 
