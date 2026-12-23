@@ -7,14 +7,14 @@ This reference describes the network fields and lookup behavior for the `vector-
 
 ## Network fields
 
-Each predefined network exposes the following fields:
+Each predefined network provides these selection fields:
 
 - `Name` identifies the network for `NetworkByName` lookup.
-- `Id` provides the address network ID.
-- `NetworkMagic` provides the network magic used by numeric lookup.
+- `Id` provides the network ID used for addresses.
+- `NetworkMagic` provides the value matched by `NetworkByNetworkMagic`.
 - `BootstrapPeers` lists the peer addresses and ports for the network.
 
-Both Vector networks use the same `Id` and `NetworkMagic` values as Cardano mainnet. Their names and bootstrap peers distinguish them:
+Both Vector entries use the same `Id` and `NetworkMagic` values as Cardano mainnet. Their names and bootstrap peers distinguish them:
 
 | Network | `Id` | `NetworkMagic` | `BootstrapPeers` |
 | --- | ---: | ---: | --- |
@@ -56,5 +56,5 @@ Replace `vector-mainnet` with `vector-testnet` to select the testnet entry and i
 - `NetworkByNetworkMagic(764824073)` returns `NetworkCardanoMainnet`.
 
 :::caution
-Numeric lookups cannot distinguish `vector-mainnet` or `vector-testnet` from Cardano mainnet. Applications selecting a Vector network must use `NetworkByName` and the returned named network's `BootstrapPeers`.
+**Warning:** Numeric lookups cannot distinguish `vector-mainnet` or `vector-testnet` from Cardano mainnet. Applications selecting a Vector network must use `NetworkByName` and the returned named network's `BootstrapPeers`.
 :::
