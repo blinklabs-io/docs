@@ -160,6 +160,8 @@ databaseLifecycle:
   # Entre distintas cadenas, los destinos de instantáneas que usan el mismo bucket no pueden ser iguales ni anidarse:
   # un prefijo de objetos no puede contener al otro en un límite de segmento de ruta.
   # snapshotCloudDestination: ""
+  # Los prefijos de objetos S3/GCS no vacíos deben terminar en `/`.
+  # Migra los objetos existentes de un prefijo sin `/` a la forma con `/`; de lo contrario, el almacén puede abrirse vacío.
   # snapshotCloudDestinationPrefix: ""
   # Capture an automatic snapshot every N epoch closes.
   # CLI: --db-snapshot-every-n-epochs
@@ -242,6 +244,12 @@ network: dijkstra
 
 # Red principal de Prime
 network: prime-mainnet
+
+# Red principal de Vector
+network: vector-mainnet
+
+# Red de pruebas de Vector
+network: vector-testnet
 
 # Mainnet - NOT CURRENTLY RECOMMENDED
 network: mainnet
