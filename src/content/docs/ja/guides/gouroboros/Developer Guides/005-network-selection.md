@@ -5,7 +5,7 @@ description: gOuroboros で Vector ネットワークを名前で選択する方
 
 ## 概要
 
-このページでは、gOuroboros で `vector-mainnet` と `vector-testnet` を選択する方法を説明します。Vector ネットワークは名前で検索でき、各ネットワークのブートストラップピアを使用して接続できます。
+このページでは、gOuroboros で Vector ネットワークを選択する方法と、名前および数値識別子による検索結果を説明します。
 
 ## Vector ネットワーク
 
@@ -30,11 +30,11 @@ fmt.Println(network.Name)
 
 ## 数値識別子による検索
 
-Vector ネットワークは、Cardano mainnet と `ID` `1` およびネットワークマジック `764824073` を共有します。`NetworkById(1)` と `NetworkByNetworkMagic(764824073)` は、ネットワーク一覧の先頭にある `NetworkCardanoMainnet` を返します。
+Vector ネットワークは、Cardano mainnet と `ID` `1` およびネットワークマジック `764824073` を共有します。数値識別子による検索はネットワーク名を区別しないため、Vector ネットワークの選択には使用できません。
 
 Vector ネットワークを選択する場合は、数値識別子ではなく `NetworkByName` に `vector-mainnet` または `vector-testnet` を渡してください。
 
-> **警告:** `NetworkById` または `NetworkByNetworkMagic` による検索では、Vector ネットワークは選択されません。共有された数値識別子では `NetworkCardanoMainnet` が返されます。
+> **警告:** `NetworkById(1)` と `NetworkByNetworkMagic(764824073)` は `NetworkCardanoMainnet` を返します。Vector ネットワークを選択する場合は、`NetworkByName` を使用してください。
 
 ---
 <!-- doc-holiday-watermark -->
