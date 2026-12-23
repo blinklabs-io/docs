@@ -79,6 +79,24 @@ functions:
 `NewConfig` applies these defaults. A zero field or zero option argument selects
 the corresponding default; the zero value does not disable the safeguard.
 
+### Block decoding limits
+
+Dijkstra block bodies accept no more than `65,535` transactions. Decoding rejects
+a transaction array with more than that number, and encoding rejects a locally
+constructed block body containing more than `65,535` transactions.
+
+Leios endorser blocks carry from `1` through `65,535` transaction references.
+The encoded endorser block must also remain within the `600,000` byte ceiling.
+A reference count within the count limit does not override the byte ceiling.
+For received CBOR, validation checks the received encoding; for locally
+constructed blocks, validation checks the canonical encoding.
+
+When decoding rejects a value because it exceeds a CDDL bound, callers can use
+`errors.Is(err, common.ErrDecodeBoundExceeded)` to identify the validation
+result. The decoder has understood the block layout in this case, so Block Fetch
+retains the bound rejection as the validation verdict instead of routing the
+block to raw fallback as if its layout were unreadable.
+
 ### Configure pre decode inspection
 
 Set `BlockPreDecodeFunc` to a callback with the type
