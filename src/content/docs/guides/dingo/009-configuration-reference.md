@@ -120,12 +120,21 @@ an object in `Configuration`. Each supported section must also contain an
 object. Dingo rejects an envelope that omits either required key or gives a
 required value a different shape. Dingo also rejects duplicate keys in the
 envelope root,
-`Configuration`, or supported sections, including duplicates that resolve to
-the same flat field, such as `TargetNumberOfRootPeers` and
-`DeadlineTargetNumberOfRootPeers`. The envelope uses the same
-`TxSubmissionLogicVersion` setting as the flat format, including
-`TxSubmissionLogicV2` for the embedded Musashi configuration. This format does
-not add support for unrelated or unknown cardano-node settings.
+`Configuration`, or supported sections, including duplicates that resolve to the
+same flat field, such as `TargetNumberOfRootPeers` and
+`DeadlineTargetNumberOfRootPeers`. Dingo treats
+`Configuration.Network.TxSubmissionLogic` and the legacy
+`TxSubmissionLogicVersion` key as duplicate settings when both target the same
+effective transaction submission setting and rejects the combination. The
+envelope does not add support for unrelated or unknown Cardano node settings.
+
+For envelope Version `5`, `Configuration.Protocol.DijkstraGenesisFile` and
+`Configuration.Protocol.DijkstraGenesisHash` are both required and must be
+non-empty string scalars. When neither Protocol key is present, Dingo reads both
+values from `Configuration.Testing` and still requires both. The fallback applies
+only when neither Protocol key is present. Versions `2` through `4` retain the
+existing optional Dijkstra genesis behavior and read the values from
+`Configuration.Testing` when present.
 
 ### Consensus provider
 
