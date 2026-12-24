@@ -7,7 +7,7 @@ Esta referencia describe los límites de tamaño que `protocol/txsubmission` uti
 
 ## Límites de tamaño
 
-`MaxTxSizeBytes` representa el tamaño máximo de una transacción que establece el ledger. `TxSizeDiscrepancyBytes` establece una tolerancia pública de `32` bytes para la diferencia entre el tamaño anunciado y el tamaño de la representación de la transacción en el cable.
+El ledger establece `MaxTxSizeBytes` como el tamaño máximo de una transacción. `TxSizeDiscrepancyBytes` establece una tolerancia pública de `32` bytes para la diferencia entre el tamaño anunciado y el tamaño de la representación de la transacción en el cable.
 
 `MaxTxWireSizeBytes` representa el límite de tamaño que `protocol/txsubmission` acepta en el cable:
 
@@ -44,7 +44,7 @@ Transaction Submission aplica `MaxTxWireSizeBytes` a todas las medidas de tamañ
 - La validación de los bytes de transacción decodificados utiliza el límite derivado de `MaxTxWireSizeBytes`.
 - La comprobación entre el tamaño anunciado y el cuerpo decodificado permite una diferencia de hasta `TxSizeDiscrepancyBytes`, es decir, `32` bytes.
 
-Estas comprobaciones permiten que una transacción cuyo tamaño de ledger alcanza `MaxTxSizeBytes` incluya la discrepancia de representación del cable sin superar el límite aceptado.
+Estas comprobaciones permiten que una transacción cuyo tamaño máximo del ledger alcanza `MaxTxSizeBytes` incluya la discrepancia de representación del cable sin superar el límite aceptado.
 
 ## Contabilidad de mensajes pendientes
 
