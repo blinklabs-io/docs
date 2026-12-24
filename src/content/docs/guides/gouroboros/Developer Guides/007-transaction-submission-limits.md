@@ -23,7 +23,7 @@ decoded transaction body.
 
 `Config.MaxTxSize` controls the effective transaction size used by transaction submission. The
 configuration uses `MaxTxWireSizeBytes` when `MaxTxSize` is zero, negative, or greater than the
-wire-size ceiling. A positive value at or below `MaxTxWireSizeBytes` remains configured.
+wire-size ceiling. Transaction submission keeps a positive value at or below `MaxTxWireSizeBytes`.
 
 ```go
 config := txsubmission.Config{
