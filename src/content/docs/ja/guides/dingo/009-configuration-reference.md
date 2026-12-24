@@ -20,7 +20,7 @@ Cardano ノード設定ファイル（YAML または JSON）に記載する項�
 
 | 設定 | Cardano ノード設定キー | CLI フラグ | 環境変数 | 既定値、検証、動作 |
 | --- | --- | --- | --- | --- |
-| トランザクション送信ロジックのバージョン | `TxSubmissionLogicVersion`（従来） / `Configuration.Network.TxSubmissionLogic`（エンベロープ） | — | — | 省略すると `TxSubmissionLogicV1` を使用します。Dingo は従来の `TxSubmissionLogicVersion` を受け付けます。エンベロープの `Configuration.Network.TxSubmissionLogic` には、文字列の `V1` または `V2` オブジェクトを含むマッピングを指定します。組み込みの Musashi 設定は `TxSubmissionLogicV2` を使用します。不明な値は設定の読み込み時に拒否します。 |
+| トランザクション送信ロジックのバージョン | `TxSubmissionLogicVersion`（従来） / `Configuration.Network.TxSubmissionLogic`（エンベロープ） | — | — | 省略すると `TxSubmissionLogicV1` を使用します。従来の `TxSubmissionLogicVersion` には `TxSubmissionLogicV1` または `TxSubmissionLogicV2` を指定できます。エンベロープの `Configuration.Network.TxSubmissionLogic` には、文字列の `V1` または `V2` オブジェクトを値に持つマッピングを指定します。組み込みの Musashi 設定は `TxSubmissionLogicV2` を使用します。不明な値は設定の読み込み時に拒否します。 |
 
 Dingo は、Cardano ノード設定に従来のフラット形式と cardano-node の Version 2〜5 エンベロープ形式の両方を受け付けます。エンベロープ形式では、トップレベルに整数の `Version`（`2`〜`5`）を置き、`Configuration` の下に設定を配置します。
 
