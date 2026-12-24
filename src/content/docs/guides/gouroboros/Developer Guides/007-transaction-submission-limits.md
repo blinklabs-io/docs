@@ -39,7 +39,7 @@ decoded-byte validation aligned with the maximum accepted transaction wire size.
 The transaction submission server and client apply `MaxTxWireSizeBytes` to these values:
 
 - Advertised sizes in `ReplyTxIds`.
-- The server validates received body lengths in `ReplyTxs` against the effective `Config.MaxTxSize`, which defaults to and is capped at `MaxTxWireSizeBytes` but may be configured lower.
+- The server validates received `ReplyTxs` body lengths against the effective `Config.MaxTxSize`. The effective value defaults to and is capped at `MaxTxWireSizeBytes` but may be configured lower.
 - Decoded transaction bytes.
 - Reply bodies that the client produces.
 
