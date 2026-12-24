@@ -32,7 +32,7 @@ cfg := txsubmission.Config{
 }
 ```
 
-未設定の `Config` も、サイズ上限をワイヤーサイズの上限にします。
+`MaxTxSize` を指定しない `Config` では、サイズ上限に `MaxTxWireSizeBytes` を使用します。
 
 ## `txsubmission` のサイズ検証
 
@@ -49,7 +49,7 @@ cfg := txsubmission.Config{
 
 ワイヤーサイズの検証は、保留メッセージと受信ウィンドウの計上方法を変更しません。`MaxPendingMessageBytes` は引き続き台帳の `MaxTxSizeBytes` を基準にします。保留中のメッセージ全体と ingress window の計上も、`MaxTxSizeBytes` に基づきます。
 
-台帳の `max_TX_SIZE` から受け入れ可能なトランザクションのワイヤーサイズを算出するアプリケーションは、`TxSizeDiscrepancyBytes` の 32 バイトを加算してください。ワイヤーサイズの上限にはこの差分を加算しますが、保留メッセージと受信ウィンドウの計上には台帳サイズを使用します。
+台帳の `max_TX_SIZE` から受け入れ可能なワイヤーサイズを算出するアプリケーションは、`max_TX_SIZE + TxSizeDiscrepancyBytes` として 32 バイトを加算してください。保留メッセージと受信ウィンドウの計上には、引き続き台帳サイズを使用します。
 
 
 ---
