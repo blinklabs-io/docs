@@ -101,9 +101,9 @@ Configuration:
     TxSubmissionLogic: V1
 ```
 
-Cardano node `11.3.0` ships mainnet configurations with Version `4`, and
-Cardano node `12.0.0` ships mainnet configurations with Version `5`; Dingo
-accepts both configurations.
+Cardano node `11.3.0` ships a mainnet configuration with Version `4`, and
+Cardano node `12.0.0` ships a mainnet configuration with Version `5`; Dingo
+accepts both shipped mainnet configurations.
 
 The four `Configuration.Network.DeadlineTargetNumberOf*Peers` fields map to the
 existing `TargetNumberOf*Peers` settings:
