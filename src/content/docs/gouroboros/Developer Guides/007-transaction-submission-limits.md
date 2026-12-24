@@ -46,7 +46,7 @@ Applications must use the resulting wire size for transaction submission validat
 The wire-size ceiling applies at each transaction submission boundary:
 
 - The server accepts a `ReplyTxIds` advertised transaction size only when it does not exceed `MaxTxWireSizeBytes`.
-- The server validates each received `ReplyTxs` body length against effective `Config.MaxTxSize`, which defaults to `MaxTxWireSizeBytes`; the server caps that value at `MaxTxWireSizeBytes`, but applications may configure it lower.
+- The server validates each received `ReplyTxs` body length against effective `Config.MaxTxSize`. `Config.MaxTxSize` defaults to `MaxTxWireSizeBytes`; the server caps it at that value, and applications may configure a lower value.
 - Decoded transaction bytes must remain within `MaxTxWireSizeBytes`.
 - A client validates transaction bodies that it produces for `ReplyTxs` against `MaxTxWireSizeBytes`.
 - The difference between an advertised transaction size and its transaction body may be no more than `TxSizeDiscrepancyBytes`, which is `32` bytes.
