@@ -31,7 +31,7 @@ config := txsubmission.Config{
 }
 ```
 
-The configuration derives decoded transaction limits from `MaxTxWireSizeBytes`. This keeps
+Transaction submission derives its decoded transaction limit from `MaxTxWireSizeBytes`. This keeps
 decoded-byte validation aligned with the maximum accepted transaction wire size.
 
 ## Transaction reply validation
