@@ -136,9 +136,9 @@ if errors.Is(err, blockfetch.ErrRangeTimeout) {
 
 Para `Client.RequestRange`, el método devuelve directamente los fallos de admisión y `RangeDoneFunc` recibe cada fallo terminal del rango en su argumento `error`. Las API síncronas y las demás rutas de solicitud basadas en callbacks exponen el error correspondiente mediante su retorno normal o su callback de finalización. Un fallo de límite de rango envía un error de protocolo y cierra el protocolo de Block Fetch afectado, por lo que los consumidores también deben gestionar los errores terminales de las demás solicitudes de ese protocolo.
 
-### Cierre y callbacks de plazo
+### Finalización durante el cierre
 
-Cuando un rango expira, `Connection.Close` espera a que termine el `RangeDoneFunc` asociado antes de devolver el control. Las operaciones `Stop` y `Start` aplicables al ciclo de vida de Block Fetch también esperan a que finalice ese callback. Por tanto, el callback del rango expirado no puede seguir ejecutándose después de que termine `Close`.
+`Connection.Close` espera a que finalice el `RangeDoneFunc` de un rango cuyo plazo ha expirado antes de devolver el control. Las operaciones `Stop` y `Start` aplicables al ciclo de vida de Block Fetch también esperan a que termine ese callback. Así, el callback de ese rango no continúa después de que `Close` finaliza.
 
 ### Límites de rango y admisión en curso
 
