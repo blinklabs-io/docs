@@ -121,7 +121,7 @@ if errors.Is(err, blockfetch.ErrRangeTimeout) {
 
 ### 範囲終了コールバックと接続終了
 
-期限切れの範囲に対する `RangeDoneFunc` は、接続終了時に実行中のまま残りません。`Connection.Close` と、Block Fetch の停止および再開に対応する `Stop` / `Start` 操作は、期限切れ範囲のコールバックが完了するまで待機します。そのため、接続のクローズが完了した後に、このコールバックが実行され続けることはありません。
+期限切れの範囲に対して、Block Fetch は `RangeDoneFunc` コールバックの完了を待機します。`Connection.Close` と、Block Fetch の停止および再開に対応する `Stop` / `Start` 操作は、期限切れ範囲のコールバックが完了するまで戻りません。そのため、接続のクローズが完了した後に、このコールバックは実行を続けません。
 
 ### 範囲制限と処理中リクエストの受け入れ
 
