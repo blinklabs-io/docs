@@ -45,8 +45,8 @@ The transaction submission server and client apply `MaxTxWireSizeBytes` to these
 
 The server checks advertised `ReplyTxIds` sizes against the global `MaxTxWireSizeBytes` ceiling and checks
 received `ReplyTxs` bodies against effective `Config.MaxTxSize`. `Config.MaxTxSize` defaults to
-`MaxTxWireSizeBytes`; the server caps it at that value, while a lower positive configuration may
-reject smaller bodies. The advertised size and decoded body may differ by no more than
+`MaxTxWireSizeBytes`, and the server caps the effective value at that ceiling. A lower positive
+configuration may reject smaller bodies. The advertised size and decoded body may differ by no more than
 `TxSizeDiscrepancyBytes`, or `32` bytes. An advertised size or received body above its applicable
 limit, or a difference above the `32`-byte allowance, fails validation.
 
