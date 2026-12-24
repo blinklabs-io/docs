@@ -162,7 +162,7 @@ that protocol.
 ### Range callback completion during shutdown
 
 `Connection.Close` and the applicable Block Fetch `Stop`/`Start` lifecycle
-operations wait for the `RangeDoneFunc` callback associated with an expired
+operations wait for the `RangeDoneFunc` callback for an expired
 range to finish. Consequently, that callback does not continue after `Close`
 returns. The shutdown contract does not alter terminal range errors or request
 admission.
