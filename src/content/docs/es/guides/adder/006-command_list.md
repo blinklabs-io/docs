@@ -102,6 +102,7 @@ El proveedor seleccionado debe usar la misma red Cardano que Adder y devolver to
 > | --- | --- | --- |
 > | `--filter-address` | `FILTER_CARDANO_ADDRESS` | `plugins.filter.cardano.address` |
 > | `--filter-asset` | `FILTER_CARDANO_ASSET` | `plugins.filter.cardano.asset` |
+> | `--filter-metadata-label` | `FILTER_CARDANO_METADATA_LABEL` | `plugins.filter.cardano.metadata-label` |
 > | `--filter-policy` | `FILTER_CARDANO_POLICY` | `plugins.filter.cardano.policy` |
 > | `--filter-pool` | `FILTER_CARDANO_POOL` | `plugins.filter.cardano.pool` |
 > | `--filter-drep` | `FILTER_CARDANO_DREP` | `plugins.filter.cardano.drep` |
