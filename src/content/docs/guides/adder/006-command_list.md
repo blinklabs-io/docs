@@ -169,9 +169,9 @@ Managed routing starts when `--managed-config-dir` is set. See the [managed rout
   --filter-metadata-label string
 ```
   
-> specifies comma-separated unsigned 64-bit metadata label keys to filter on
+> specifies comma-separated base-10 unsigned 64-bit metadata label keys to filter on
 >
-> Adder rejects invalid labels, including empty entries caused by stray separators, and fails filter creation at startup.
+> Adder rejects invalid labels, including empty entries caused by stray separators, and fails to create the filter plugin at startup.
 <br />
 
 
@@ -235,9 +235,9 @@ Adder applies each filter only to its supported event types. For example,
 removes a block event. A filter does not remove an event type to which it does
 not apply.
 
-When configured, `--filter-metadata-label` matches an `input.transaction` event
-only when decoded transaction metadata contains at least one configured label
-key. Nil, non-map, or otherwise nonmatching metadata does not satisfy the
+A configured `--filter-metadata-label` option matches an `input.transaction`
+event only when decoded transaction metadata contains at least one configured
+label key. Nil, non-map, or otherwise nonmatching metadata does not satisfy the
 filter. The metadata-label filter combines with other configured transaction
 filters using **AND**.
 
