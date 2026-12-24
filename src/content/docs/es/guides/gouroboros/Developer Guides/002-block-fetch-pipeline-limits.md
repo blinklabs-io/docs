@@ -138,7 +138,7 @@ Para `Client.RequestRange`, el método devuelve directamente los fallos de admis
 
 ### Finalización durante el cierre
 
-`Connection.Close` espera a que finalice el `RangeDoneFunc` de un rango cuyo plazo ha expirado antes de devolver el control. Las operaciones `Stop` y `Start` aplicables al ciclo de vida de Block Fetch también esperan a que termine ese callback. Así, el callback de ese rango no continúa después de que `Close` finaliza.
+`Connection.Close` espera a que termine el `RangeDoneFunc` de un rango que ha alcanzado su plazo antes de devolver el control. Las operaciones `Stop` y `Start` aplicables al ciclo de vida de Block Fetch también esperan a que termine ese callback. Por tanto, el callback del rango vencido no sigue ejecutándose cuando `Close` ya ha finalizado.
 
 ### Límites de rango y admisión en curso
 
