@@ -39,7 +39,7 @@ cfg := txsubmission.Config{
 }
 ```
 
-The application must use the resulting wire size for transaction submission validation. It must not add the allowance to the ledger value when applying ledger rules or when sizing the pending-message window.
+Applications must use the resulting wire size for transaction submission validation.
 
 ## Wire-size validation
 
@@ -62,7 +62,7 @@ Applications must therefore apply two separate limits:
 1. Use `MaxTxWireSizeBytes` for transaction submission wire-size checks and decoded transaction bytes.
 2. Use `MaxTxSizeBytes` as the basis for `MaxPendingMessageBytes` and the full pending or ingress window.
 
-A transaction can use the `32` byte wire allowance without changing the pending-message or ingress accounting derived from the ledger transaction size.
+Do not add `TxSizeDiscrepancyBytes` when calculating `MaxPendingMessageBytes` or the full pending or ingress window.
 
 ---
 
