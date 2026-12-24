@@ -57,7 +57,6 @@ Dingo は各セクションの設定を既存の Cardano ノード設定フィ�
 - `DeadlineTargetNumberOfEstablishedPeers` → `TargetNumberOfEstablishedPeers`
 - `DeadlineTargetNumberOfActivePeers` → `TargetNumberOfActivePeers`
 
-
 Version 2〜5 のエンベロープには、`2`〜`5` の整数値を持つ `Version` とオブジェクトの `Configuration` が必要です。`Protocol`、`Testing`、`Consensus`、`Network` を指定する場合、それぞれをオブジェクトにします。Dingo は `Version` または `Configuration` の欠落や形式不正、`2`〜`5` 以外のバージョン、対応セクションのオブジェクト以外の値を拒否します。Dingo はルート、`Configuration`、セクション内の重複キーを拒否し、別のキーで同じ設定フィールドを指定する衝突も拒否します。`TxSubmissionLogicVersion` と `Configuration.Network.TxSubmissionLogic` は同じ設定に対応するため、両方を指定すると重複または競合する設定として拒否します。従来のフラット形式は引き続き使用できます。`Configuration.Network.TxSubmissionLogic` には文字列 `V1`、または `V2` オブジェクトを含むマッピングを指定できます。`V2` オブジェクト内の設定項目は Dingo では解析しません。Version 5 では、`Configuration.Protocol` に空でない文字列の `DijkstraGenesisFile` と `DijkstraGenesisHash` の両方が必要です。`Protocol` にこの 2 つのキーがどちらもない場合に限り、両方を `Configuration.Testing` から読み取りますが、両方の値は引き続き必須です。Version 2〜4 では従来の動作を維持し、Dijkstra ジェネシス設定は任意で、指定する場合は `Testing` に置きます。cardano-node 11.3.0 の Version 4 と 12.0.0 の Version 5 の出荷済み mainnet 設定を読み込めます。
 
 <a id="dingo-native-networking"></a>
