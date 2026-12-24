@@ -159,6 +159,14 @@ limit failure sends a protocol error and shuts down the affected Block Fetch
 protocol, so callers must also handle terminal errors for other requests on
 that protocol.
 
+### Range callback completion during shutdown
+
+`Connection.Close` and the applicable Block Fetch `Stop`/`Start` lifecycle
+operations wait for the `RangeDoneFunc` callback associated with an expired
+range to finish. Consequently, that callback does not continue after `Close`
+returns. This guarantee does not remove terminal range errors or change request
+admission; continue handling terminal errors with `errors.Is`.
+
 ### Range limits and in-flight admission
 
 The range safeguards do not replace `RangeRequest.ExpectedBytes` or
