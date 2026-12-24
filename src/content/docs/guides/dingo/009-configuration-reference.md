@@ -1,6 +1,6 @@
 ---
 title: Dingo v0.102.0 Configuration Reference
-description: Complete, release-specific Dingo v0.102.0 configuration reference and example.
+description: Complete, release-specific Dingo v0.103.0 configuration reference and example.
 ---
 
 This page covers the configuration shipped with Dingo v0.102.0. The complete
