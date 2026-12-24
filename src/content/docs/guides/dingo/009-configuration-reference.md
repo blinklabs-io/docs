@@ -65,14 +65,17 @@ these keys through a native CLI flag or environment variable.
 
 | Setting | Cardano node configuration key | Default and behavior |
 | --- | --- | --- |
-| Transaction submission logic | `TxSubmissionLogicVersion` | The embedded Musashi configuration sets `TxSubmissionLogicVersion` to `TxSubmissionLogicV2`. |
+| Transaction submission logic (legacy key) | `TxSubmissionLogicVersion` | This legacy Cardano node key remains accepted. The embedded Musashi configuration sets it to `TxSubmissionLogicV2`. |
+| Transaction submission logic (envelope key) | `Configuration.Network.TxSubmissionLogic` | Accepts exactly the string `V1` or a mapping containing a `V2` object. Dingo does not parse settings inside the `V2` object. |
 
-### Cardano node Version 2 envelope configuration
+### Cardano node envelope configuration (Versions 2 through 5)
 
-Dingo accepts both the existing flat Cardano node configuration and the Version 2
-envelope format. A document with a top-level `Version` or `Configuration` key
-uses the envelope format and must include both keys. The supported sections map
-their fields to the corresponding Cardano node settings:
+Dingo accepts both the existing flat Cardano node configuration and envelope
+Versions 2 through 5. A document with a top-level `Version` or `Configuration`
+key uses the envelope format and must include both keys. The `Version` value must
+be an integer from `2` through `5`; values outside that range remain unsupported.
+The `Configuration` value and each supported section must be objects. The
+supported sections map their fields to the corresponding Cardano node settings:
 
 - `Configuration.Protocol` supplies protocol settings, including genesis file
   paths and hashes.
@@ -84,18 +87,23 @@ their fields to the corresponding Cardano node settings:
   in this section, including `PeerSharing`.
 
 ```yaml
-Version: 2
+Version: 5
 Configuration:
   Protocol:
     ByronGenesisFile: byron-genesis.json
-  Testing:
     DijkstraGenesisFile: dijkstra-genesis.json
+    DijkstraGenesisHash: dijkstra-genesis.hash
   Consensus:
     ConsensusMode: GenesisMode
   Network:
     PeerSharing: false
     DeadlineTargetNumberOfRootPeers: 7
+    TxSubmissionLogic: V1
 ```
+
+Cardano node `11.3.0` ships mainnet configurations with Version `4`, and
+Cardano node `12.0.0` ships mainnet configurations with Version `5`; Dingo
+accepts both configurations.
 
 The four `Configuration.Network.DeadlineTargetNumberOf*Peers` fields map to the
 existing `TargetNumberOf*Peers` settings:
