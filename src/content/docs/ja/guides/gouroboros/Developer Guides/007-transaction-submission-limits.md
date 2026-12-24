@@ -14,7 +14,7 @@ TxSizeDiscrepancyBytes = 32
 MaxTxWireSizeBytes = MaxTxSizeBytes + TxSizeDiscrepancyBytes
 ```
 
-`MaxTxWireSizeBytes` は、送信時に受け入れるトランザクションの最大ワイヤーサイズです。台帳の最大サイズを超えるように見える広告サイズや本文サイズでも、`MaxTxWireSizeBytes` 以下であれば、`TxSizeDiscrepancyBytes` の範囲内のワイヤー差分として扱います。
+`MaxTxWireSizeBytes` は、送信時に受け入れるトランザクションの最大ワイヤーサイズです。台帳の最大サイズを超えるように見える広告サイズまたは本文サイズでも、`MaxTxWireSizeBytes` 以下であれば、`TxSizeDiscrepancyBytes` の範囲内のワイヤー差分として扱います。
 
 ## `Config.MaxTxSize` の動作
 
@@ -36,14 +36,14 @@ cfg := txsubmission.Config{
 
 ## `txsubmission` のサイズ検証
 
-サーバーとクライアントは、次の値に `MaxTxWireSizeBytes` を適用します。
+サーバーとクライアントは、次の項目に `MaxTxWireSizeBytes` を適用します。
 
 - `ReplyTxIds` で広告するトランザクションサイズ
 - `ReplyTxs` に含めるトランザクション本文のバイト数
 - デコードしたトランザクションのバイト数
 - クライアントが生成する `ReplyTxs` 本文のバイト数
 
-広告サイズとトランザクション本文のサイズには、`TxSizeDiscrepancyBytes` 以下の差を許可します。差が 32 バイトを超える場合、ワイヤー表現の差分として扱わず、サイズ検証で拒否します。
+広告サイズとデコード後のトランザクション本文のサイズには、`TxSizeDiscrepancyBytes` 以下の差を許可します。差が 32 バイトを超える場合、ワイヤー表現の差分として扱わず、サイズ検証で拒否します。
 
 ## 保留メッセージと受信ウィンドウの計上
 
