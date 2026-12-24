@@ -122,10 +122,10 @@ required value a different shape. Dingo also rejects duplicate keys in the
 envelope root,
 `Configuration`, or supported sections, including duplicates that resolve to the
 same flat field, such as `TargetNumberOfRootPeers` and
-`DeadlineTargetNumberOfRootPeers`. Dingo treats
+`DeadlineTargetNumberOfRootPeers`. Dingo treats both
 `Configuration.Network.TxSubmissionLogic` and the legacy
-`TxSubmissionLogicVersion` key as duplicate settings when both target the same
-effective transaction submission setting and rejects the combination. The
+`TxSubmissionLogicVersion` key as duplicate settings because they target the
+same effective transaction submission setting and rejects them together. The
 envelope does not add support for unrelated or unknown Cardano node settings.
 
 For envelope Version `5`, `Configuration.Protocol.DijkstraGenesisFile` and
