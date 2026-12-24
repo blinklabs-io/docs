@@ -37,7 +37,7 @@ Go に書かれている Cardano ブロックチェーンノードは、ミニ�
 ```
 mkdir -p ~/dingo
 cd ~/dingo
-  wget https://github.com/blinklabs-io/dingo/releases/download/v0.102.0/dingo-v0.102.0-linux-amd64.tar.gz -O - | tar -xz
+  wget https://github.com/blinklabs-io/dingo/releases/download/v0.103.0/dingo-v0.103.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 実行中のバイナリの動作を確認することができます。
@@ -156,7 +156,7 @@ faucet は ledger が支払いを含むブロックを受け入れた後に応�
 
 ## ステップ2 - dingo.yaml構成ファイルを作成する
 
- すべての Dingo v0.102.0 の設定、デフォルト、および環境、またはコマンドラインのオーバーライドについては、[構成リファレンス](/ja/guides/dingo/009-configuration-reference/)を参照してください。 リリースマッチした [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example)をダウンロードし、自分の設定の開始点として使用してください。
+ すべての Dingo v0.103.0 の設定、デフォルト、および環境、またはコマンドラインのオーバーライドについては、[構成リファレンス](/ja/guides/dingo/009-configuration-reference/)を参照してください。 リリースマッチした [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.0/dingo.yaml.example)をダウンロードし、自分の設定の開始点として使用してください。
 
 Dingoは、プレビュー、プリプロド、メインネット、`prime-mainnet`、テストネットであるDijkstraNet、`vector-mainnet`、および `vector-testnet` の組み込みCardanoネットワーク構成（genesisファイル、config.json）を提供します。`dijkstra` を選択するには、`network: "dijkstra"` を設定します。ネットワークに `prime-mainnet` を指定するには、`network: "prime-mainnet"` を設定します。ネットワークマジックには `6` を使用します。`vector-mainnet` または `vector-testnet` をネットワーク名に指定すると、Vector の構成ファイルと genesis ファイルを別途ダウンロードせずに起動できます。
 
