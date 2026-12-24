@@ -48,14 +48,12 @@ Estas comprobaciones permiten que una transacción cuyo tamaño de ledger alcanz
 
 ## Contabilidad de mensajes pendientes
 
-La contabilidad de `MaxPendingMessageBytes` no utiliza `MaxTxWireSizeBytes`. La ventana de entrada completa y los mensajes pendientes siguen calculándose con `MaxTxSizeBytes`.
+La contabilidad de `MaxPendingMessageBytes` no utiliza `MaxTxWireSizeBytes`. Transaction Submission sigue calculando la ventana de entrada completa y los mensajes pendientes con `MaxTxSizeBytes`.
 
 Esta separación mantiene dos contratos distintos:
 
 - `MaxTxWireSizeBytes` limita los tamaños anunciados, los cuerpos de `ReplyTxs` y los bytes de transacción decodificados.
 - `MaxTxSizeBytes` determina el presupuesto de mensajes pendientes y de la ventana completa.
-
-Las aplicaciones deben sumar los `32` bytes de `TxSizeDiscrepancyBytes` al derivar un límite de aceptación de Transaction Submission desde `max_TX_SIZE` del ledger, pero deben conservar `MaxTxSizeBytes` para la contabilidad de mensajes pendientes y de la ventana de entrada.
 
 ---
 
