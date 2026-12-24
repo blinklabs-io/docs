@@ -7,7 +7,7 @@ This reference describes the size contract for the `protocol/txsubmission` proto
 
 ## Size limits
 
-`MaxTxSizeBytes` represents the maximum transaction size defined by the ledger. The transaction submission protocol accepts a wire representation that includes a fixed allowance for wire overhead:
+The ledger sets `MaxTxSizeBytes` as the maximum transaction size. The transaction submission protocol accepts a wire representation that includes a fixed allowance for wire overhead:
 
 ```text
 MaxTxWireSizeBytes = MaxTxSizeBytes + TxSizeDiscrepancyBytes
@@ -51,11 +51,11 @@ The wire-size ceiling applies at each transaction submission boundary:
 - A client validates transaction bodies that it produces for `ReplyTxs` against `MaxTxWireSizeBytes`.
 - The difference between an advertised transaction size and its transaction body may be no more than `TxSizeDiscrepancyBytes`, which is `32` bytes.
 
-Malformed replies and replies that exceed these limits fail validation. The wire-size allowance does not provide a workaround for invalid transaction data or oversized reply fields.
+Validation rejects malformed replies and replies that exceed these limits. The wire-size allowance does not provide a workaround for invalid transaction data or oversized reply fields.
 
 ## Pending-message accounting
 
-The wire-size ceiling does not widen pending-message accounting. `MaxPendingMessageBytes` and the full pending or ingress window remain based on the ledger limit, `MaxTxSizeBytes`.
+The wire-size ceiling does not widen pending-message accounting. The ledger limit, `MaxTxSizeBytes`, continues to set `MaxPendingMessageBytes` and the full pending or ingress window.
 
 Applications must therefore apply two separate limits:
 
