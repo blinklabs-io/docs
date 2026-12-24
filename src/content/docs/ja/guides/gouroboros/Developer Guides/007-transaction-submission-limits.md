@@ -39,7 +39,7 @@ cfg := txsubmission.Config{
 サーバーとクライアントは、次の項目に `MaxTxWireSizeBytes` を適用します。
 
 - `ReplyTxIds` で広告するトランザクションサイズ
-- サーバーは、受信した `ReplyTxs` 本文のバイト数を実効 `Config.MaxTxSize` と照合します。実効値はデフォルトで `MaxTxWireSizeBytes` となり、同値を上限としますが、より小さい値に設定できます。
+- サーバーは、受信した `ReplyTxs` 本文のバイト数を実効 `Config.MaxTxSize` と照合します。実効値はデフォルトで `MaxTxWireSizeBytes` となり、これを上限としますが、より小さい値に設定できます。
 - デコードしたトランザクションのバイト数
 - クライアントが生成する `ReplyTxs` 本文のバイト数
 
