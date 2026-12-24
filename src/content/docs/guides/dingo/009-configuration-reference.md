@@ -116,8 +116,8 @@ existing `TargetNumberOf*Peers` settings:
 
 The flat format remains valid and continues to use its existing top-level
 fields. The envelope must contain an integer `Version` from `2` through `5` and
-contain an object in `Configuration`. Each supported section must also contain
-an object. Dingo rejects an envelope that omits either required key or gives a
+an object in `Configuration`. Each supported section must also contain an
+object. Dingo rejects an envelope that omits either required key or gives a
 required value a different shape. Dingo also rejects duplicate keys in the
 envelope root,
 `Configuration`, or supported sections, including duplicates that resolve to
