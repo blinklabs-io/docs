@@ -52,7 +52,7 @@ El proveedor seleccionado debe usar la misma red Cardano que Adder y devolver to
 
 > especifica las claves de etiquetas de metadatos de transacciones que Adder usa para filtrar. Acepta valores decimales sin signo de 64 bits separados por comas. Cada elemento debe ser válido; los valores no válidos, incluidos los elementos vacíos producidos por comas adicionales, provocan un error al crear el plugin y evitan que Adder se inicie.
 >
-> Para `input.transaction`, el filtro coincide solo cuando los metadatos de la transacción contienen al menos una clave configurada. Los metadatos nulos, que no son un mapa o que no contienen ninguna clave configurada no coinciden. Adder combina este filtro con los demás filtros configurados mediante AND.
+> Para `input.transaction`, el filtro coincide solo cuando los metadatos de la transacción contienen al menos una de las claves configuradas. Los metadatos nulos, los metadatos que no son un mapa y los metadatos sin coincidencias no producen una coincidencia. Adder combina este filtro con los demás filtros configurados mediante AND.
 <br />
 
 
