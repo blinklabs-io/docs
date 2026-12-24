@@ -39,7 +39,7 @@ cfg := txsubmission.Config{
 Transaction Submission aplica `MaxTxWireSizeBytes` a todas las medidas de tamaño que determinan si una transacción puede circular:
 
 - El servidor rechaza un tamaño anunciado en `ReplyTxIds` solo cuando supera `MaxTxWireSizeBytes`.
-- El servidor valida la longitud del cuerpo recibido de cada `ReplyTxs` contra el valor efectivo de `Config.MaxTxSize`, que por defecto coincide con `MaxTxWireSizeBytes` y no puede superar ese límite, aunque la configuración puede establecer un valor inferior.
+- El servidor valida la longitud de cada cuerpo de `ReplyTxs` recibido contra el valor efectivo de `Config.MaxTxSize`. Por defecto, ese valor coincide con `MaxTxWireSizeBytes` y no puede superar ese límite, aunque la configuración puede establecer un valor inferior.
 - El cliente valida los cuerpos de `ReplyTxs` que produce contra `MaxTxWireSizeBytes`.
 - La validación de los bytes de transacción decodificados utiliza el límite derivado de `MaxTxWireSizeBytes`.
 - La comprobación entre el tamaño anunciado y el cuerpo decodificado permite una diferencia de hasta `TxSizeDiscrepancyBytes`, es decir, `32` bytes.
