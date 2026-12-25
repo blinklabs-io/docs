@@ -9,6 +9,7 @@ description: Notas de la versión de Dingo
 
 Cada versión enlaza a las notas completas. La versión más reciente aparece primero.
 
+- Versión: v0.103.1 - *[Ver notas de la versión](../v0-103-1)*
 - Versión: v0.103.0 - *[Ver notas de la versión](../v0-103-0)*
 - Versión: v0.101.1 - *[Ver notas de la versión](../v0-101-1)*
 - Versión: v0.101.0 - *[Ver notas de la versión](../v0-101-0)*
