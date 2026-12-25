@@ -166,6 +166,16 @@ Managed routing starts when `--managed-config-dir` is set. See the [managed rout
 
 
 ```
+  --filter-metadata-label string
+```
+  
+> specifies comma-separated base-10 unsigned 64-bit metadata label keys to filter on
+>
+> Adder rejects invalid entries, including empty entries caused by stray separators. These errors cause filter plugin creation to fail at startup.
+<br />
+
+
+```
   --filter-drep string
 ```
   
@@ -225,6 +235,12 @@ Adder applies each filter only to its supported event types. For example,
 removes a block event. A filter does not remove an event type to which it does
 not apply.
 
+A configured `--filter-metadata-label` filter accepts an `input.transaction`
+event only when decoded transaction metadata contains at least one configured
+label key. Nil, non-map, or otherwise nonmatching metadata does not satisfy the
+filter. The metadata-label filter combines with other configured transaction
+filters using **AND**.
+
 ### Filter flags, environment variables, and YAML keys
 
 Filter flags omit the plugin name, but environment variables and YAML keys use
@@ -235,6 +251,7 @@ other two names.
 | --- | --- | --- |
 | `--filter-address` | `FILTER_CARDANO_ADDRESS` | `plugins.filter.cardano.address` |
 | `--filter-asset` | `FILTER_CARDANO_ASSET` | `plugins.filter.cardano.asset` |
+| `--filter-metadata-label` | `FILTER_CARDANO_METADATA_LABEL` | `plugins.filter.cardano.metadata-label` |
 | `--filter-policy` | `FILTER_CARDANO_POLICY` | `plugins.filter.cardano.policy` |
 | `--filter-pool` | `FILTER_CARDANO_POOL` | `plugins.filter.cardano.pool` |
 | `--filter-drep` | `FILTER_CARDANO_DREP` | `plugins.filter.cardano.drep` |

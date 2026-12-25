@@ -53,6 +53,16 @@ ChainSyncとmempoolの入力は、共有設定のトップレベルYAML `kupo_ur
 
 
 ```
+  --filter-metadata-label string
+```
+
+> 10進数で表した符号なし64ビット整数のラベルキーをカンマ区切りで指定します。空要素（余分なカンマで生じる要素を含む）やその他の不正な値を指定すると、プラグインの作成または起動時にエラーになります。
+>
+> このフィルターは、トランザクションメタデータに指定したラベルキーが少なくとも1つ含まれる`input.transaction`だけを一致と判定します。メタデータが`nil`、マップではない、または指定したラベルキーを含まない場合は一致しません。ほかのフィルター条件とはANDで組み合わせます。
+<br />
+
+
+```
   --filter-drep string
 ```
 
@@ -98,6 +108,7 @@ ChainSyncとmempoolの入力は、共有設定のトップレベルYAML `kupo_ur
 > | --- | --- | --- |
 > | `--filter-address` | `FILTER_CARDANO_ADDRESS` | `plugins.filter.cardano.address` |
 > | `--filter-asset` | `FILTER_CARDANO_ASSET` | `plugins.filter.cardano.asset` |
+> | `--filter-metadata-label` | `FILTER_CARDANO_METADATA_LABEL` | `plugins.filter.cardano.metadata-label` |
 > | `--filter-policy` | `FILTER_CARDANO_POLICY` | `plugins.filter.cardano.policy` |
 > | `--filter-pool` | `FILTER_CARDANO_POOL` | `plugins.filter.cardano.pool` |
 > | `--filter-drep` | `FILTER_CARDANO_DREP` | `plugins.filter.cardano.drep` |

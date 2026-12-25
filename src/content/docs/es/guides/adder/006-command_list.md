@@ -47,6 +47,16 @@ El proveedor seleccionado debe usar la misma red Cardano que Adder y devolver to
 
 
 ```text
+  --filter-metadata-label string
+```
+
+> especifica las claves de etiquetas de metadatos de transacciones que Adder usa para filtrar. Acepta valores decimales sin signo de 64 bits separados por comas. Cada elemento debe ser válido; los valores no válidos, incluidos los elementos vacíos producidos por comas adicionales, provocan un error al crear el plugin y evitan que Adder se inicie.
+>
+> Para `input.transaction`, el filtro coincide solo cuando los metadatos de la transacción contienen al menos una de las claves configuradas. Los metadatos nulos, los metadatos que no son un mapa y los metadatos sin coincidencias no producen una coincidencia. Adder combina este filtro con los demás filtros configurados mediante AND.
+<br />
+
+
+```text
   --filter-drep string
 ```
 
@@ -92,6 +102,7 @@ El proveedor seleccionado debe usar la misma red Cardano que Adder y devolver to
 > | --- | --- | --- |
 > | `--filter-address` | `FILTER_CARDANO_ADDRESS` | `plugins.filter.cardano.address` |
 > | `--filter-asset` | `FILTER_CARDANO_ASSET` | `plugins.filter.cardano.asset` |
+> | `--filter-metadata-label` | `FILTER_CARDANO_METADATA_LABEL` | `plugins.filter.cardano.metadata-label` |
 > | `--filter-policy` | `FILTER_CARDANO_POLICY` | `plugins.filter.cardano.policy` |
 > | `--filter-pool` | `FILTER_CARDANO_POOL` | `plugins.filter.cardano.pool` |
 > | `--filter-drep` | `FILTER_CARDANO_DREP` | `plugins.filter.cardano.drep` |
