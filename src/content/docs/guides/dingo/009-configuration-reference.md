@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.102.0 Configuration Reference
-description: Complete, release-specific Dingo v0.102.0 configuration reference and example.
+title: Dingo v0.103.0 Configuration Reference
+description: Complete, release-specific Dingo v0.103.0 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.102.0. The complete
+This page covers the configuration shipped with Dingo v0.103.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example).
-The same file is available in the [Dingo v0.102.0 source](https://github.com/blinklabs-io/dingo/blob/v0.102.0/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.0/dingo.yaml.example).
+The same file is available in the [Dingo v0.103.0 source](https://github.com/blinklabs-io/dingo/blob/v0.103.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -65,14 +65,17 @@ these keys through a native CLI flag or environment variable.
 
 | Setting | Cardano node configuration key | Default and behavior |
 | --- | --- | --- |
-| Transaction submission logic | `TxSubmissionLogicVersion` | The embedded Musashi configuration sets `TxSubmissionLogicVersion` to `TxSubmissionLogicV2`. |
+| Transaction submission logic (legacy key) | `TxSubmissionLogicVersion` | This legacy Cardano node key remains accepted. The embedded Musashi configuration sets it to `TxSubmissionLogicV2`. |
+| Transaction submission logic (envelope key) | `Configuration.Network.TxSubmissionLogic` | Accepts exactly the string `V1` or a mapping containing a `V2` object. Dingo does not parse settings inside the `V2` object. |
 
-### Cardano node Version 2 envelope configuration
+### Cardano node envelope configuration (Versions 2 through 5)
 
-Dingo accepts both the existing flat Cardano node configuration and the Version 2
-envelope format. A document with a top-level `Version` or `Configuration` key
-uses the envelope format and must include both keys. The supported sections map
-their fields to the corresponding Cardano node settings:
+Dingo accepts both the existing flat Cardano node configuration and envelope
+Versions 2 through 5. A document with a top-level `Version` or `Configuration`
+key uses the envelope format and must include both keys. The `Version` value must
+be an integer from `2` through `5`; values outside that range remain unsupported.
+The `Configuration` value and each supported section must be objects. The
+supported sections map their fields to the corresponding Cardano node settings:
 
 - `Configuration.Protocol` supplies protocol settings, including genesis file
   paths and hashes.
@@ -84,18 +87,23 @@ their fields to the corresponding Cardano node settings:
   in this section, including `PeerSharing`.
 
 ```yaml
-Version: 2
+Version: 5
 Configuration:
   Protocol:
     ByronGenesisFile: byron-genesis.json
-  Testing:
     DijkstraGenesisFile: dijkstra-genesis.json
+    DijkstraGenesisHash: dijkstra-genesis.hash
   Consensus:
     ConsensusMode: GenesisMode
   Network:
     PeerSharing: false
     DeadlineTargetNumberOfRootPeers: 7
+    TxSubmissionLogic: V1
 ```
+
+Cardano node `11.3.0` ships a mainnet configuration with Version `4`, and
+Cardano node `12.0.0` ships a mainnet configuration with Version `5`; Dingo
+accepts both shipped mainnet configurations.
 
 The four `Configuration.Network.DeadlineTargetNumberOf*Peers` fields map to the
 existing `TargetNumberOf*Peers` settings:
@@ -107,17 +115,26 @@ existing `TargetNumberOf*Peers` settings:
 - `DeadlineTargetNumberOfActivePeers` maps to `TargetNumberOfActivePeers`.
 
 The flat format remains valid and continues to use its existing top-level
-fields. `Version` must be an integer with the value `2`, and the envelope must
-contain an object in `Configuration`. Each supported section must also contain
-an object. Dingo rejects an envelope that omits either required key or gives a
+fields. The envelope must contain an integer `Version` from `2` through `5` and
+an object in `Configuration`. Each supported section must also contain an
+object. Dingo rejects an envelope that omits either required key or gives a
 required value a different shape. Dingo also rejects duplicate keys in the
 envelope root,
-`Configuration`, or supported sections, including duplicates that resolve to
-the same flat field, such as `TargetNumberOfRootPeers` and
-`DeadlineTargetNumberOfRootPeers`. The envelope uses the same
-`TxSubmissionLogicVersion` setting as the flat format, including
-`TxSubmissionLogicV2` for the embedded Musashi configuration. This format does
-not add support for unrelated or unknown cardano-node settings.
+`Configuration`, or supported sections, including duplicates that resolve to the
+same flat field, such as `TargetNumberOfRootPeers` and
+`DeadlineTargetNumberOfRootPeers`. Dingo treats both
+`Configuration.Network.TxSubmissionLogic` and the legacy
+`TxSubmissionLogicVersion` key as duplicate settings because they target the
+same effective transaction submission setting and rejects them together. The
+envelope does not add support for unrelated or unknown Cardano node settings.
+
+For envelope Version `5`, `Configuration.Protocol.DijkstraGenesisFile` and
+`Configuration.Protocol.DijkstraGenesisHash` are both required and must be
+non-empty string scalars. When neither Protocol key is present, Dingo reads both
+values from `Configuration.Testing` and still requires both. The fallback applies
+only when neither Protocol key is present. Versions `2` through `4` retain the
+existing optional Dijkstra genesis behavior and read the values from
+`Configuration.Testing` when present.
 
 ### Consensus provider
 

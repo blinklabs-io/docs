@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.102.0"
-description: Referencia y ejemplo completo de configuración de Dingo v0.102.0.
+title: "Referencia de configuración de Dingo v0.103.0"
+description: Referencia y ejemplo completo de configuración de Dingo v0.103.0.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.102.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.102.0](https://github.com/blinklabs-io/dingo/blob/v0.102.0/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.103.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.103.0](https://github.com/blinklabs-io/dingo/blob/v0.103.0/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -13,16 +13,17 @@ Dingo busca cada ajuste primero en la línea de comandos, después en las variab
 
 ### Configuración Cardano del archivo del nodo
 
-`TxSubmissionLogicVersion` pertenece al archivo de configuración del nodo Cardano. No es un ajuste nativo de Dingo y no tiene una opción CLI ni una variable de entorno equivalente.
+`TxSubmissionLogicVersion` pertenece al archivo de configuración del nodo Cardano y sigue siendo la clave heredada. `Configuration.Network.TxSubmissionLogic` es la clave envolvente correspondiente. Ninguna de las dos es un ajuste nativo de Dingo y no tiene una opción CLI ni una variable de entorno equivalente.
 
 | Configuración | Clave del archivo Cardano | Opción CLI de Dingo | Variable de entorno de Dingo | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
-| Estrategia de envío de transacciones | `TxSubmissionLogicVersion` | — | — | Cuando falta la clave, Dingo utiliza `TxSubmissionLogicV1`. Acepta `TxSubmissionLogicV1` y `TxSubmissionLogicV2`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`. Dingo rechaza los valores desconocidos durante la carga de la configuración. |
+| Estrategia de envío de transacciones | `TxSubmissionLogicVersion` | — | — | Clave heredada de cardano-node. Sin ninguna de las dos claves, Dingo utiliza `TxSubmissionLogicV1`. Esta clave acepta `TxSubmissionLogicV1` y `TxSubmissionLogicV2`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`. Dingo rechaza los valores desconocidos durante la carga de la configuración. |
+| Estrategia de envío de transacciones | `Configuration.Network.TxSubmissionLogic` | — | — | En el formato envolvente, acepta exactamente la cadena `V1` o un objeto con una entrada `V2` cuyo valor también sea un objeto. Dingo traduce ambas formas al ajuste `TxSubmissionLogicVersion` y no interpreta campos dentro del objeto `V2`. |
 
-El archivo de configuración del nodo Cardano admite tanto el formato plano existente como el formato envolvente con `Version: 2`. En el formato envolvente, `Version` debe ser el entero `2` y `Configuration` debe ser un objeto. Un ejemplo compacto es:
+El archivo de configuración del nodo Cardano admite tanto el formato plano existente como el formato envolvente con una versión entera de `2` a `5`. En el formato envolvente, `Version` debe ser uno de esos enteros y `Configuration` debe ser un objeto. Un ejemplo compacto de la versión `4` es:
 
 ```yaml
-Version: 2
+Version: 4
 Configuration:
   Protocol:
     ByronGenesisFile: byron-genesis.json
@@ -32,15 +33,20 @@ Configuration:
   Consensus:
     ConsensusMode: GenesisMode
   Network:
+    TxSubmissionLogic: V1
     DeadlineTargetNumberOfRootPeers: 7
     DeadlineTargetNumberOfKnownPeers: 80
     DeadlineTargetNumberOfEstablishedPeers: 30
     DeadlineTargetNumberOfActivePeers: 15
 ```
 
-Dingo asigna las secciones `Protocol`, `Testing`, `Consensus` y `Network` a los campos existentes de configuración del nodo. `Protocol` contiene la configuración de los archivos y hashes de génesis; `Testing` contiene la configuración de génesis de Dijkstra y las anulaciones de épocas de bifurcación; `Consensus` contiene `ConsensusMode`; y `Network` contiene los ajustes de red, incluido `PeerSharing` y los objetivos de pares. En `Network`, Dingo asigna `DeadlineTargetNumberOfRootPeers`, `DeadlineTargetNumberOfKnownPeers`, `DeadlineTargetNumberOfEstablishedPeers` y `DeadlineTargetNumberOfActivePeers` respectivamente a `TargetNumberOfRootPeers`, `TargetNumberOfKnownPeers`, `TargetNumberOfEstablishedPeers` y `TargetNumberOfActivePeers`.
+Dingo asigna las secciones `Protocol`, `Testing`, `Consensus` y `Network` a los campos existentes de configuración del nodo. `Protocol` contiene la configuración de los archivos y hashes de génesis; `Testing` contiene la configuración de génesis de Dijkstra y las anulaciones de épocas de bifurcación; `Consensus` contiene `ConsensusMode`; y `Network` contiene los ajustes de red, incluido `PeerSharing`, `TxSubmissionLogic` y los objetivos de pares. En `Network`, Dingo asigna `DeadlineTargetNumberOfRootPeers`, `DeadlineTargetNumberOfKnownPeers`, `DeadlineTargetNumberOfEstablishedPeers` y `DeadlineTargetNumberOfActivePeers` respectivamente a `TargetNumberOfRootPeers`, `TargetNumberOfKnownPeers`, `TargetNumberOfEstablishedPeers` y `TargetNumberOfActivePeers`.
 
-Dingo rechaza los datos del formato envolvente si falta `Version` o `Configuration`, si `Version` no es el entero `2`, si `Configuration` o una sección admitida no es un objeto, o si el archivo usa una versión no admitida. Dingo también rechaza cualquier clave duplicada, incluidas las que aparecen en distintas secciones o las que establecen el mismo campo efectivo, como un objetivo `TargetNumberOf*Peers` y su alias `DeadlineTargetNumberOf*Peers`. Dentro del formato envolvente, Dingo aplica igualmente la validación de `TxSubmissionLogicVersion`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`.
+En la versión `5`, Dingo exige que `Configuration.Protocol` contenga `DijkstraGenesisFile` y `DijkstraGenesisHash` como cadenas escalares no vacías. Si `Protocol` no contiene ninguna de esas dos claves, Dingo busca ambas en `Configuration.Testing` y también exige que sean cadenas escalares no vacías. Si `Protocol` contiene solo una de las claves, Dingo no aplica la alternativa de `Testing` y exige las dos claves en `Protocol`. Las versiones `2` a `4` conservan el comportamiento anterior: los valores de Dijkstra son opcionales y, cuando el archivo los incluye, Dingo los lee desde `Testing`.
+
+Dingo puede cargar las configuraciones mainnet distribuidas con cardano-node `11.3.0` en la versión `4` y con cardano-node `12.0.0` en la versión `5`.
+
+Dingo rechaza los datos del formato envolvente cuando el archivo omite `Version` o `Configuration`, cuando `Version` no es un entero entre `2` y `5`, cuando `Configuration` o una sección admitida no es un objeto, o cuando el archivo omite una estructura obligatoria o la presenta con formato incorrecto. Las versiones fuera de `2` a `5` no son compatibles. Dingo también rechaza cualquier clave duplicada, incluidas las que aparecen en distintas secciones o las que establecen el mismo campo efectivo, como un objetivo `TargetNumberOf*Peers` y su alias `DeadlineTargetNumberOf*Peers`; si aparecen `TxSubmissionLogicVersion` y `Configuration.Network.TxSubmissionLogic` para el mismo ajuste, Dingo las rechaza como una configuración duplicada o conflictiva. Dentro del formato envolvente, Dingo aplica igualmente la validación de `TxSubmissionLogicVersion`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`.
 
 ## Áreas de configuración
 

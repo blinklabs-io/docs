@@ -11,7 +11,7 @@ description: "Dingo プールのSPOガイド - Dingo Nodeを更新する方法�
 ⚠️ バージョンとアーキテクチャを調整して、システムにマッチします。
 ```
 cd ~/dingo
- wget https://github.com/blinklabs-io/dingo/releases/download/v0.102.0/dingo-v0.102.0-linux-amd64.tar.gz -O - | tar -xz
+ wget https://github.com/blinklabs-io/dingo/releases/download/v0.103.0/dingo-v0.103.0-linux-amd64.tar.gz -O - | tar -xz
 ```
 
 ***

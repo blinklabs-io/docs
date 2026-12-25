@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.102.0 設定リファレンス
-description: Dingo v0.102.0 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.103.0 設定リファレンス
+description: Dingo v0.103.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.102.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.102.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.102.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.102.0/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.103.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.103.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.103.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -20,20 +20,18 @@ Cardano ノード設定ファイル（YAML または JSON）に記載する項�
 
 | 設定 | Cardano ノード設定キー | CLI フラグ | 環境変数 | 既定値、検証、動作 |
 | --- | --- | --- | --- | --- |
-| トランザクション送信ロジックのバージョン | `TxSubmissionLogicVersion` | — | — | 省略すると `TxSubmissionLogicV1` を使用します。Dingo は `TxSubmissionLogicV1` と `TxSubmissionLogicV2` を受け付け、組み込みの Musashi 設定は `TxSubmissionLogicV2` を使用します。不明な値は設定の読み込み時に拒否します。 |
+| トランザクション送信ロジックのバージョン | `TxSubmissionLogicVersion`（従来） / `Configuration.Network.TxSubmissionLogic`（エンベロープ） | — | — | 省略すると `TxSubmissionLogicV1` を使用します。従来の `TxSubmissionLogicVersion` には `TxSubmissionLogicV1` または `TxSubmissionLogicV2` を指定できます。エンベロープの `Configuration.Network.TxSubmissionLogic` には、文字列の `V1` または `V2` オブジェクトを値に持つマッピングを指定します。組み込みの Musashi 設定は `TxSubmissionLogicV2` を使用します。不明な値は設定の読み込み時に拒否します。 |
 
-Dingo は、Cardano ノード設定に従来のフラット形式と cardano-node の Version 2 エンベロープ形式の両方を受け付けます。Version 2 形式では、トップレベルに整数の `Version: 2` を置き、`Configuration` の下に設定を配置します。
+Dingo は、Cardano ノード設定に従来のフラット形式と cardano-node の Version 2〜5 エンベロープ形式の両方を受け付けます。エンベロープ形式では、トップレベルに整数の `Version`（`2`〜`5`）を置き、`Configuration` の下に設定を配置します。
 
 ```json
 {
-  "Version": 2,
+  "Version": 5,
   "Configuration": {
     "Protocol": {
       "ByronGenesisFile": "byron-genesis.json",
       "ShelleyGenesisFile": "shelley-genesis.json",
-      "ShelleyGenesisHash": "<hash>"
-    },
-    "Testing": {
+      "ShelleyGenesisHash": "<hash>",
       "DijkstraGenesisFile": "dijkstra-genesis.json",
       "DijkstraGenesisHash": "<hash>"
     },
@@ -41,6 +39,7 @@ Dingo は、Cardano ノード設定に従来のフラット形式と cardano-nod
       "ConsensusMode": "GenesisMode"
     },
     "Network": {
+      "TxSubmissionLogic": "V1",
       "PeerSharing": false,
       "DeadlineTargetNumberOfRootPeers": 7,
       "DeadlineTargetNumberOfKnownPeers": 80,
@@ -51,14 +50,14 @@ Dingo は、Cardano ノード設定に従来のフラット形式と cardano-nod
 }
 ```
 
-Dingo は各セクションの設定を既存の Cardano ノード設定フィールドに反映します。`Protocol` はジェネシスファイル、ハッシュ、チェックポイントなどのプロトコル設定、`Testing` はテスト用ジェネシス設定とハードフォークのエポック設定、`Consensus` はコンセンサスモード、`Network` はピア共有とピア数の目標を指定します。Version 2 のネットワーク設定では、次のキーを既存のキーに対応付けます。
+Dingo は各セクションの設定を既存の Cardano ノード設定フィールドに反映します。`Protocol` はジェネシスファイル、ハッシュ、チェックポイントなどのプロトコル設定、`Testing` はテスト用ジェネシス設定とハードフォークのエポック設定、`Consensus` はコンセンサスモード、`Network` はトランザクション送信ロジック、ピア共有、ピア数の目標を指定します。エンベロープのネットワーク設定では、次のキーを既存のキーに対応付けます。
 
 - `DeadlineTargetNumberOfRootPeers` → `TargetNumberOfRootPeers`
 - `DeadlineTargetNumberOfKnownPeers` → `TargetNumberOfKnownPeers`
 - `DeadlineTargetNumberOfEstablishedPeers` → `TargetNumberOfEstablishedPeers`
 - `DeadlineTargetNumberOfActivePeers` → `TargetNumberOfActivePeers`
 
-Version 2 のエンベロープには、整数値の `Version: 2` とオブジェクトの `Configuration` が必要です。`Protocol`、`Testing`、`Consensus`、`Network` を指定する場合、それぞれをオブジェクトにします。Dingo は `Version` または `Configuration` の欠落や形式不正、未対応のバージョン、対応セクションのオブジェクト以外の値を拒否します。Dingo はルート、`Configuration`、セクション内の重複キーを拒否し、別のキーで同じ設定フィールドを指定する衝突も拒否します。従来のフラット形式は引き続き使用できます。Version 2 エンベロープでは、表に示す `TxSubmissionLogicVersion` の検証を適用し、`TxSubmissionLogicV2` を指定できます。
+Version 2〜5 のエンベロープには、`2`〜`5` の整数値を持つ `Version` とオブジェクトの `Configuration` が必要です。`Protocol`、`Testing`、`Consensus`、`Network` を指定する場合、それぞれをオブジェクトにします。Dingo は `Version` または `Configuration` の欠落や形式不正、`2`〜`5` 以外のバージョン、対応セクションのオブジェクト以外の値を拒否します。Dingo はルート、`Configuration`、セクション内の重複キーを拒否し、別のキーで同じ設定フィールドを指定する衝突も拒否します。`TxSubmissionLogicVersion` と `Configuration.Network.TxSubmissionLogic` は同じ設定に対応するため、両方を指定すると重複または競合する設定として拒否します。従来のフラット形式は引き続き使用できます。`Configuration.Network.TxSubmissionLogic` には文字列 `V1`、または `V2` オブジェクトを含むマッピングを指定できます。`V2` オブジェクト内の設定項目は Dingo では解析しません。Version 5 では、`Configuration.Protocol` に空でない文字列の `DijkstraGenesisFile` と `DijkstraGenesisHash` の両方が必要です。`Protocol` にこの 2 つのキーがどちらもない場合に限り、両方を `Configuration.Testing` から読み取りますが、両方の値は引き続き必須です。Version 2〜4 では従来の動作を維持し、Dijkstra ジェネシス設定は任意で、指定する場合は `Testing` に置きます。cardano-node 11.3.0 の Version 4 と 12.0.0 の Version 5 の出荷済み mainnet 設定を読み込めます。
 
 <a id="dingo-native-networking"></a>
 
