@@ -247,11 +247,9 @@ for the complete identity and reload rules.
 
 ### Pin the agent in the signer
 
-The pin is the SHA-256 of the agent's server key, 64 hex characters. The agent
 For the default TLS-key identity, the pin is the SHA-256 of the agent's current
 server key, 64 hex characters. The agent logs it as `server_spki_sha256`. Compute
 it from the agent's server certificate:
-- `AgentGenStagedKeyFailed`, `AgentInstallFailed`, `AgentInfoFailed` | The agent refused or did not answer a control command. Check that the control certificate's pin is in `control_client_spki_sha256` or its exact CommonName is in `control_client_common_names` for the profile, and check the agent's TLS settings. |
 
 ```sh
 openssl x509 -in tls.crt -pubkey -noout \
