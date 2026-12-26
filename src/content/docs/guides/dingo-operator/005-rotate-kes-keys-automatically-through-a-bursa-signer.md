@@ -81,10 +81,10 @@ precedence. The setting uses `SIGNER_REQUIRE_CN_ONLY_SUBJECT` and requires
 `signer.client_ca_cert`.
 
 Use a CA dedicated to this signer, which issues only the signer's server
-certificate and its callers' client certificates. The signer accepts any
-certificate from that CA whose subject matches a caller, so a shared issuer
-lets any workload that can obtain such a certificate request opcerts. The
-commands below use one CA for both certificates.
+certificate and its callers' client certificates. The signer authorizes a
+CA-verified client certificate only when its derived identity matches a caller,
+so a shared issuer lets any workload that can obtain such a certificate request
+opcerts. The commands below use one CA for both certificates.
 
 ```sh
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
