@@ -307,6 +307,16 @@ chmod 0600 $B/config.yaml
 - Leave `control_client_spki_sha256` unset, so key management stays on the
   agent host's local control socket.
 
+Optionally, authorize clients by the exact, non-empty CommonName in their
+CA-verified certificate with `sign_client_common_names`. Use the separate
+`control_client_common_names` list for remote control clients. Each list is
+role-specific, can complement its corresponding SPKI list, and does not admit a
+client without a certificate that the configured client CA verifies. Control
+authorization does not grant signing authority. Bursa trims surrounding spaces
+in entries and matches CommonNames exactly. See the [Bursa configuration
+reference](/guides/bursa/009-configuration-reference/#kes_agent) for the
+profile and environment-variable forms.
+
 See the [Bursa configuration reference](/guides/bursa/009-configuration-reference/#kes_agent)
 for every setting.
 
