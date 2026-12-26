@@ -389,9 +389,13 @@ kes_agent:
 | `kes_agent.attestation_provider` | `KESAGENT_ATTESTATION_PROVIDER` | プロデューサーが使用する必要がある構成証明の検証方式を指定します。 | `attested_listen_address` を設定した場合は必須です。`none` プロバイダーは構成証明のエビデンスを送りません。 |
 | `kes_agent.attester_address` | `KESAGENT_ATTESTER_ADDRESS` | 保護されたワークロード内で、ナンスに結び付いたエビデンスを生成する構成証明アダプターに接続します。 | `none` 以外のすべてのプロバイダーで必須です。`none` では指定すると拒否されます。`https://` URL、ループバックの `http://` URL、または `unix://` ソケット URL を指定します。 |
 
-TLS を使う場合、リスナーには TLS 1.3 と証明書および鍵が必要です。通常は相手が対応するハイブリッドまたは古典的な鍵交換を選択します。`attested_require_hybrid_tls: true` を設定すると、X25519MLKEM768 だけを提供し、対応しないクライアントを拒否します。TLS 終端プロキシをリスナーの前に置くと、この設定の強制は機能しません。起動時に、エージェントは提供する証明書の公開鍵の SHA-256 フィンガープリントを `server_spki_sha256` としてログに出力します。プロデューサーはこの値をピン留めできます。`staged_key_attestation_key_file` を設定した場合、ステージ済み鍵の attestation には TLS 鍵ではなく ML-DSA-65 鍵を使用し、`gen-staged-key` の出力に `attestation_spki_sha256` を表示します。`attested_plaintext` の場合、エージェントはリモートのピアを認証しません。リモートリスナーの設定が無効な場合、Bursa は起動時に終了します。
+TLS を使う場合、リスナーには TLS 1.3 と証明書および鍵が必要です。通常は相手が対応するハイブリッドまたは古典的な鍵交換を選択し、HTTP/2 の動作も維持します。`attested_require_hybrid_tls: true` を設定すると、X25519MLKEM768 だけを提供し、対応しないクライアントを拒否します。TLS 終端プロキシをリスナーの前に置くと、この設定の強制は機能しません。
 
-`control_client_spki_sha256` と `sign_client_spki_sha256` は別々の許可リストです。前者はリモート制御の許可だけを与え、署名の許可は与えません。後者はプロファイルごとのリモート署名を許可します。リモート制御で使用できるコマンドは `info`、`gen-staged-key`、`install-key` だけです。`drop-key` はリモートでは拒否し、ローカルの制御ソケットだけで使用できます。
+エージェントは各 TLS ハンドシェイクで、`attested_tls_cert_file`、`attested_tls_key_file`、`attested_client_ca_file` の変更を確認します。完全なファイルを原子的に置き換えると、新しいハンドシェイクだけが変更後の証明書、鍵、CA プールを使用し、確立済みのセッションは中断しません。証明書と鍵を一緒に読み込めない場合は、直前に一緒に読み込めた証明書と鍵を使い続けます。CA の再読み込みに失敗した場合は、直前に読み込めた CA プールを使い続けます。KES エージェントの CA ファイルは厳密に解析され、すべての PEM ブロックが証明書として解析できる必要があります。不完全、切り詰められている、解析できない、証明書でないブロック、または末尾に不完全な PEM データがある場合、ファイル全体を拒否します。
+
+起動時に、エージェントは提供する証明書の公開鍵の SHA-256 フィンガープリントを `server_spki_sha256` としてログに出力します。プロデューサーはこの値をピン留めできます。`staged_key_attestation_key_file` を設定しない場合、アクティブな attested リスナーの TLS 鍵がステージ済み鍵の attestation に署名し、TLS 鍵のローテーションに合わせて attestation の ID も変わります。この場合は `server_spki_sha256` を使用します。設定した場合は、ステージ済み鍵の attestation に TLS 鍵ではなく ML-DSA-65 鍵を使用し、`gen-staged-key` の出力に `attestation_spki_sha256` を表示します。この値は専用鍵の ID としてピン留めします。`attested_plaintext` の場合、エージェントはリモートのピアを認証しません。リモートリスナーの設定が無効な場合、Bursa は起動時に終了します。
+
+`control_client_spki_sha256`、`sign_client_spki_sha256`、`control_client_common_names`、`sign_client_common_names` は別々の許可リストです。各ロールは、検証済みクライアント証明書の SPKI ピンまたは CommonName のどちらかが一致した場合に許可します。CommonName は大文字と小文字を区別して照合し、リスト項目の前後の空白を削除します。空の項目は起動時に拒否します。CommonName を使用する証明書の subject には、空でない CommonName がちょうど 1 つあり、その他の属性があってはいけません。SAN は照合に使用しません。これらの許可リストには `attested_client_ca_file` による検証済み証明書が必要であり、未検証の証明書や平文 TCP セッションは許可しません。制御ロールはリモート制御の許可だけを与え、署名ロールはリモート署名の許可だけを与えます。リモート制御で使用できるコマンドは `info`、`gen-staged-key`、`install-key` だけです。`drop-key` はリモートでは拒否し、ローカルの制御ソケットだけで使用できます。
 
 ```yaml
 kes_agent:
