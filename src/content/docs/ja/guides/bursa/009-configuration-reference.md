@@ -200,6 +200,11 @@ pkcs11 backend not compiled in (build with -tags pkcs11)
 | --- | --- | --- | --- |
 | `signer.allow_insecure_file_backend` | `SIGNER_ALLOW_INSECURE_FILE_BACKEND` | `false` | `software`/`file` バックエンドを非ループバックの署名リスナーで明示的に許可します。 |
 | `signer.listen_address` | `SIGNER_LISTEN_ADDRESS` | `""` | 署名リスナーがループバックを使用するかどうかを決めます。 |
+| `signer.tls_cert_file` | `SIGNER_TLS_CERT_FILE` | `""` | リスナーが TLS を使用する場合の署名サービスの TLS 証明書を指定します。 |
+| `signer.tls_key_file` | `SIGNER_TLS_KEY_FILE` | `""` | リスナーが TLS を使用する場合の署名サービスの TLS 秘密鍵を指定します。 |
+| `signer.client_ca_cert` | `SIGNER_CLIENT_CA_CERT` | `""` | mTLS でクライアント証明書を検証する CA 証明書の PEM ファイルを指定します。TLS が必要です。 |
+| `signer.require_client_cert` | `SIGNER_REQUIRE_CLIENT_CERT` | `false` | `true` の場合、すべての接続に検証済みクライアント証明書を必須にします。`false` の場合、証明書は任意です。 |
+| `signer.require_cn_only_subject` | `SIGNER_REQUIRE_CN_ONLY_SUBJECT` | `false` | `true` の場合、CommonName を呼び出し元 ID に使用する証明書の subject に、空でない CommonName 1 つ以外の属性がないことを必須にします。`signer.client_ca_cert` が必要です。 |
 | `signer.require_hybrid_tls` | `SIGNER_REQUIRE_HYBRID_TLS` | `false` | TLS リスナーで X25519MLKEM768 だけを許可します。`signer.tls_cert_file` と `signer.tls_key_file` が必要です。証明書または鍵がない場合は `signer.require_hybrid_tls requires signer.tls_cert_file and signer.tls_key_file` で拒否します。 |
 
 署名サービスの TLS リスナーは TLS 1.3 を必要とします。既定では、TLS 1.3 クライアントが対応するハイブリッド鍵交換を優先し、対応しない場合は古典的な鍵交換を使用します。`signer.require_hybrid_tls: true` を設定すると X25519MLKEM768 だけを許可し、対応しないクライアントを拒否します。
