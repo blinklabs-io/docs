@@ -52,12 +52,12 @@ This page covers dingo-operator v0.6.0, Dingo v0.94.2, and Bursa v0.26.0. The Bu
   dingo-operator v0.6.0 has no setting that adds a private CA. A plain TCP
   link cannot admit a signing session, so the agent refuses it even where
   something else, such as a service mesh, secures the connection.
-- **Bursa v0.33.0 or later for the TLS reload, CommonName authorization, and staged-key attestation behavior in this guide.** Earlier versions do not provide these behaviors. The deployment and manual KES rotation procedure remains the same.
+- **Bursa v0.33.0 or later for the TLS reload, CommonName authorization, and staged-key attestation behavior in this guide.** Earlier versions lack these behaviors. The existing deployment and manual KES rotation procedure remains the same.
 
 ## Configure the agent
 
 Add the remote listener and one profile per pool to the agent's `kes_agent`
-configuration. The listener requires TLS 1.3. A profile admits a producer only
+configuration. The listener requires TLS 1.3. Bursa admits a producer only
 when `attested_client_ca_file` verifies its client certificate and either the
 SHA-256 digest of the certificate's public key is in the profile's
 `sign_client_spki_sha256` or its exact CommonName is in
@@ -92,7 +92,7 @@ With `profiles` set, leave the single-pool fields (`cold_vkey_file`,
 level, and leave `slot_length` and `max_kes_evolutions` at their defaults. Set them in
 each profile instead. See [Profiles](/guides/bursa/009-configuration-reference/#profiles).
 
-Use `sign_client_common_names` as an alternative to or alongside
+Configure `sign_client_common_names` as an alternative to or alongside
 `sign_client_spki_sha256`. Bursa trims whitespace around each configured entry,
 rejects an empty entry at startup, and compares the resulting CommonName
 exactly and case-sensitively. The client certificate must chain to
@@ -100,8 +100,7 @@ exactly and case-sensitively. The client certificate must chain to
 CommonName with no other subject attributes. Bursa does not use a SAN-only
 identity for this authorization. A stable CommonName can avoid repinning when
 a producer renews its certificate with a new key, but the CA remains the trust
-boundary. Signing and control authorization remain separate even when both
-lists name the same client.
+boundary.
 
 For the complete control-role rules, strict client CA parsing, and profile
 settings, see the [Bursa remote listener configuration reference](/guides/bursa/009-configuration-reference/#remote-listener).
@@ -159,12 +158,12 @@ valid client CA bundle. Bursa parses a client CA bundle as a whole, so an
 incomplete or partially written bundle rejects the entire reload rather than
 being used in part.
 
-When no dedicated staged-key attestation key is configured, staged-key
-attestations use the active attested listener TLS key. Use its
+When the configuration omits a dedicated staged-key attestation key, the active
+attested listener TLS key signs staged-key attestations. Use its
 `server_spki_sha256` pin, and expect that attestation identity to follow TLS
-key rotations. When `staged_key_attestation_key_file` configures a dedicated
-ML-DSA-65 key, staged-key attestations use that separate identity instead; use
-the `attestation_spki_sha256` value from the staged-key output rather than
+key rotations. When the configuration sets `staged_key_attestation_key_file`,
+the dedicated ML-DSA-65 key signs staged-key attestations instead. Use the
+`attestation_spki_sha256` value from the staged-key output rather than
 `server_spki_sha256`.
 
 ## Configure the DingoNode
