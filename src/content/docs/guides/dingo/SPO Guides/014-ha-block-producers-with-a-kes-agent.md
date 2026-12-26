@@ -998,3 +998,14 @@ again: the old primary rejoins as `Sync Standby`.
 | `current_period` does not match the chain | The network values in the agent's profile are wrong. |
 
 #### Congratulations! Your pool now forges from several producers through one KES agent.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

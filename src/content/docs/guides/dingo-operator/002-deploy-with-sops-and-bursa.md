@@ -675,3 +675,14 @@ so protect the database and its backups like the age identity itself. To
 replace the age identity, add its recipient to `age_recipients`, rotate the KES
 key so the new key is sealed to it, and only then give the agent the new
 identity.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

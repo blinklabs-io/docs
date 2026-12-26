@@ -534,3 +534,14 @@ The operator also refuses to rotate when the keys Secret's bundle fails
 validation, which it reports as `KeysValid` `False` with reason `OpCertRejected`.
 The running node is not affected, but it keeps ageing toward KES expiry, so act
 before `REMAINING-KES` reaches zero.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
