@@ -501,7 +501,7 @@ ends the wait.
 | `RenewWindowTooLong` | `renewBeforePeriods` is not below the KES window. Lower it. |
 | `KeysSecretUnavailable` | The operator cannot read the keys Secret. Check that it exists. |
 | `ControlCertUnavailable`, `ControlCertInvalid` | The operator cannot read or use `controlClientCertSecretRef`. Check the Secret and `rbac.readSecretNames`. |
-| `AgentGenStagedKeyFailed`, `AgentInstallFailed`, `AgentInfoFailed` | The agent refused or did not answer a control command. Check that the control certificate's pin is in `control_client_spki_sha256` for the profile, and the agent's TLS settings. |
+| `AgentGenStagedKeyFailed`, `AgentInstallFailed`, `AgentInfoFailed` | The agent refused or did not answer a control command. Check that the control certificate's pin is in `control_client_spki_sha256` or its exact CommonName is in `control_client_common_names` for the profile, and check the agent's TLS settings. |
 | `AgentServesUnexpectedOpCert` | The agent serves a certificate that does not match the node's counter and the chain. The message names the counters. |
 | `ColdSignerUnavailable` | The operator could not set up the signer client. It could not read `mtlsSecretRef` (check `rbac.readSecretNames`), the Secret lacks `tls.crt` or `tls.key`, or the client configuration was rejected. The message says which. |
 | `IssueFailed` | The signer refused or did not answer. The message names the cause; see below. |
