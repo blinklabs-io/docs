@@ -140,7 +140,8 @@ revision; do not expose a partial write. The agent validates the client CA file
 as a whole and rejects truncated or incomplete PEM, unparsable certificates,
 non-certificate PEM blocks and trailing partial fragments. If a certificate,
 key or CA reload fails, the agent keeps the previous valid certificate and key
-or the previous valid CA pool.
+or the previous valid CA pool. The listener keeps TLS 1.3 behavior while it
+reloads these files.
 
 ### Step 2.1 - Create a CA and the agent's server certificate
 
@@ -879,8 +880,8 @@ cp -p shared.crt shared.key $B/tls/
 ```
 
 Bursa v0.33.0 or later applies the Step 2 handshake reload behavior to both
-agents. Publish complete certificate, key and client CA files using the same
-rename or Secret-volume revision process before copying `config.yaml`,
+agents. Publish each complete certificate, key, and client CA file by renaming
+it over the old file or swapping a complete Secret volume revision before copying `config.yaml`,
 `age-identity.txt`, `tls/shared.crt`, `tls/shared.key` and `tls/client-ca.crt`
 to the same paths on producer B. Keep mode `0600` on the keys.
 
