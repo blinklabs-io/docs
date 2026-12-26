@@ -287,7 +287,7 @@ rotation falls back to `kes_vkeys`.
 
 ### Admit the operator to the agent's control role
 
-The operator drives the agent with the control role on the same address as
+The operator drives the agent with the control role on the same address used for
 signing. The agent admits only a client whose certificate key is pinned in
 The agent admits only a client whose CA-verified certificate matches an SPKI pin
 in `control_client_spki_sha256` or an exact CommonName in
