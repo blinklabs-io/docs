@@ -58,7 +58,7 @@ This page covers dingo-operator v0.6.0, Dingo v0.94.2, and Bursa v0.26.0. The Bu
 
 Add the remote listener and one profile per pool to the agent's `kes_agent`
 configuration. The listener requires TLS 1.3. Bursa admits a producer only
-when `attested_client_ca_file` verifies its client certificate and either the
+when it verifies the client certificate with `attested_client_ca_file` and either the
 SHA-256 digest of the certificate's public key is in the profile's
 `sign_client_spki_sha256` or its exact CommonName is in
 `sign_client_common_names`. An empty authorization list admits no producer.
@@ -150,13 +150,13 @@ producer's client certificate.
 With Bursa v0.33.0 or later, Bursa checks the attested listener certificate,
 private key, and client CA file at each TLS handshake. Publish each replacement
 as a complete file, such as by renaming the completed file into place or by
-swapping a Kubernetes Secret volume. New sessions use a complete changed file;
+swapping a Kubernetes Secret volume. New sessions adopt each complete replacement;
 established sessions continue running with the materials they already use.
 Bursa keeps TLS 1.3 and HTTP/2 behavior unchanged. If a reload fails, Bursa
 keeps the last valid certificate and key together and continues to use the last
-valid client CA bundle. Bursa parses a client CA bundle as a whole, so an
-incomplete or partially written bundle rejects the entire reload rather than
-being used in part.
+valid client CA bundle. Bursa parses a client CA bundle as a whole, so Bursa
+rejects the entire reload when an incomplete or partially written bundle arrives
+rather than using part of the bundle.
 
 When the configuration omits a dedicated staged-key attestation key, the active
 attested listener TLS key signs staged-key attestations. Use its
