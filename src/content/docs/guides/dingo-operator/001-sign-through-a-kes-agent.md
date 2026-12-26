@@ -223,6 +223,9 @@ from `signingAgent`, and refuses `spec.environment` overrides of those
 settings. The profile is set through `spec.environment`, as above. Dingo reads
 the client certificate at startup, so the operator restarts the pod when the
 client certificate Secret changes.
+A Bursa listener reload does not reload Dingo's client certificate in its
+running pod, so keep this restart behavior for client certificate Secret
+changes.
 
 ## The operational certificate must match the agent
 
