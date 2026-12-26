@@ -314,8 +314,14 @@ When a node can host only one agent replica, the rolling update has no room for
 a surge pod. Set `updateStrategy.rollingUpdate` to `maxSurge: 0` and
 `maxUnavailable: 1` to replace one replica at a time.
 
-The agent copies its TLS key and age identity into memory when the pod starts,
-so a changed Secret takes effect only after a restart:
+The agent loads its age identity when the pod starts. Bursa v0.33.0 checks the
+TLS certificate, private key and client CA file before each new TLS handshake.
+Publish complete replacement files through an atomic file rename or a
+Kubernetes Secret volume revision. Do not rely on a partial write or assume
+that every Secret presentation reloads automatically. New connections use the
+replacement material, established sessions continue, and a failed reload keeps
+the last valid certificate and key or client CA bundle. A changed age identity
+still requires a restart:
 
 ```sh
 kubectl -n bursa-kes-agent rollout restart deployment/bursa-kes-agent
@@ -642,14 +648,24 @@ there. Do the whole renewal in one sitting.
 ## Rotate a Secret
 
 Renew the TLS certificates before they expire. Re-encrypt the new material
-into the same file, apply it, and restart what reads it:
+into the same file. Publish complete replacement certificate, key and CA files
+by renaming each complete file into place or swapping a Secret volume revision.
+Bursa checks changed files at the next TLS handshake; established sessions
+continue with their current material. Do not assume that every Kubernetes
+Secret presentation reloads automatically.
 
-- **KES agent:** renew the certificate with the existing server private key so
-  its SPKI pin does not change, then restart the Deployment. If the private key
-  must change, compute the new pin first, update `serverSpkiSha256` in every
-  affected `DingoNode`, and restart the agent only after its replacement TLS
-  Secret and all new pins are in place. Producers may be unavailable during
-  this coordinated rotation; never remove the pin to make them reconnect.
+- **KES agent:** Publish a complete replacement server certificate, server key
+  and client CA bundle. When rotation reuses the existing server private key,
+  keep `serverSpkiSha256` unchanged. When rotation changes the key, compute the
+  new pin and update `serverSpkiSha256` in every affected `DingoNode` and any
+  other SPKI-based trust before serving the replacement key. Bursa reloads
+  changed materials at the next TLS handshake without interrupting established
+  sessions. Bursa rejects an incomplete, truncated, unparsable,
+  non-certificate or trailing partial PEM CA bundle as a whole and keeps the
+  last valid certificate/key or CA bundle when a reload fails. For CommonName
+  allowlists, strict CA parsing and separate sign and control authorization,
+  see the [Bursa KES-agent configuration reference](/guides/bursa/009-configuration-reference/#remote-listener).
+
 - **Producers:** the operator restarts a producer when its client certificate
   Secret changes.
 
@@ -659,3 +675,14 @@ so protect the database and its backups like the age identity itself. To
 replace the age identity, add its recipient to `age_recipients`, rotate the KES
 key so the new key is sealed to it, and only then give the agent the new
 identity.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

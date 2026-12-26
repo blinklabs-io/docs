@@ -110,6 +110,8 @@ Nitro では `root_ca_file` と PCR の検証に加えて、`host_key_file` に�
 
 `signer.jwt_secret` または `signer.jwks_url` のいずれかを設定した場合、`signer.jwt_audience` も必ず設定します。すべてのトークンは同じ値を `aud` クレームに含める必要があります。audience がない場合、または値が一致しない場合、起動または認証に失敗します。JWT を使用する場合、信頼元は `jwt_secret` と `jwks_url` のどちらか一方だけを設定します。
 
+JWT の検証で問題が発生した場合は、トークンの各セグメントに CR または LF が含まれていないことを確認します。`MapClaims` の `exp: 0` は期限切れとして扱われます。`aud` が対応しない型の場合、検証は `ErrInvalidType` を返します。期限切れの診断には、期限からの経過時間も含まれます。
+
 ### Nitro の永続化
 
 Nitro の署名プロキシには、稼働中に `secretsmanager:GetSecretValue`、`secretsmanager:DescribeSecret`、`secretsmanager:PutSecretValue` の権限が必要です。プロキシは署名ごとに封印したカウンター状態を保存します。保存に失敗すると後続の署名を停止し、再起動または再読み込みまで署名を再開しません。同じペイロードは保存済みカウンターで再試行できますが、同じカウンターの別のペイロードは拒否されます。
@@ -200,11 +202,22 @@ pkcs11 backend not compiled in (build with -tags pkcs11)
 | --- | --- | --- | --- |
 | `signer.allow_insecure_file_backend` | `SIGNER_ALLOW_INSECURE_FILE_BACKEND` | `false` | `software`/`file` バックエンドを非ループバックの署名リスナーで明示的に許可します。 |
 | `signer.listen_address` | `SIGNER_LISTEN_ADDRESS` | `""` | 署名リスナーがループバックを使用するかどうかを決めます。 |
+| `signer.tls_cert_file` | `SIGNER_TLS_CERT_FILE` | `""` | リスナーが TLS を使用する場合の署名サービスの TLS 証明書を指定します。 |
+| `signer.tls_key_file` | `SIGNER_TLS_KEY_FILE` | `""` | リスナーが TLS を使用する場合の署名サービスの TLS 秘密鍵を指定します。 |
+| `signer.client_ca_cert` | `SIGNER_CLIENT_CA_CERT` | `""` | mTLS でクライアント証明書を検証する CA 証明書の PEM ファイルを指定します。TLS が必要です。 |
+| `signer.require_client_cert` | `SIGNER_REQUIRE_CLIENT_CERT` | `false` | `true` の場合、すべての接続に検証済みクライアント証明書を必須にします。`false` の場合、証明書は任意です。 |
+| `signer.require_cn_only_subject` | `SIGNER_REQUIRE_CN_ONLY_SUBJECT` | `false` | `true` の場合、CommonName を呼び出し元 ID に使用する証明書の subject に、空でない CommonName 1 つ以外の属性がないことを必須にします。`signer.client_ca_cert` が必要です。 |
 | `signer.require_hybrid_tls` | `SIGNER_REQUIRE_HYBRID_TLS` | `false` | TLS リスナーで X25519MLKEM768 だけを許可します。`signer.tls_cert_file` と `signer.tls_key_file` が必要です。証明書または鍵がない場合は `signer.require_hybrid_tls requires signer.tls_cert_file and signer.tls_key_file` で拒否します。 |
 
 署名サービスの TLS リスナーは TLS 1.3 を必要とします。既定では、TLS 1.3 クライアントが対応するハイブリッド鍵交換を優先し、対応しない場合は古典的な鍵交換を使用します。`signer.require_hybrid_tls: true` を設定すると X25519MLKEM768 だけを許可し、対応しないクライアントを拒否します。
 
 `software`/`file` バックエンドを設定した場合、`signer.listen_address` がループバック以外で、`signer.allow_insecure_file_backend` が `true` でなければ、起動を拒否します。空の `signer.listen_address` は全インターフェイスを意味し、この検査ではループバック以外とみなします。ループバックリスナーまたは明示的な `true` の指定で起動できますが、このバックエンドの使用中は常に警告を出します。本番環境では、平文の鍵ではなく `Vault` や `SOPS` などの鍵保管バックエンドを使用してください。
+
+署名サービスは、TLS 証明書、TLS 秘密鍵、クライアント CA ファイルの変更を次の TLS ハンドシェイクで読み込みます。完全なファイルを原子的に置き換えると、新しい接続だけが変更後の値を使用し、確立済みのセッションは中断しません。TLS 1.3 と HTTP/2 の動作は維持されます。証明書と鍵の完全な組み合わせを読み込めない場合、または CA の再読み込みに失敗した場合、署名サービスは直前に読み込めた証明書と鍵、または CA プールを使い続けます。
+
+`signer.client_ca_cert` を設定すると、TLS ハンドシェイクでクライアント証明書を検証し、検証済みリーフ証明書から呼び出し元 ID を導出します。URI SAN があれば最初の URI SAN、なければ最初の DNS SAN、どちらもなければ subject の CommonName を使用します。未検証のピア証明書から ID を導出せず、そのような証明書は拒否します。`signer.require_client_cert: true` では検証済み証明書をすべての接続に要求し、`false` では証明書を提示しない接続が他の設定済み認証方式に進みます。mTLS の認証情報は、要求署名や JWT より優先されます。
+
+署名サービスのクライアント CA ファイルは、完全な証明書ブロックをすべて検証します。完全な非証明書 PEM ブロックはスキップしますが、証明書ブロックが不完全、切り詰められている、または解析できない場合は CA ファイル全体を拒否します。`signer.require_cn_only_subject: true` を設定すると、CommonName をフォールバック ID として使用する証明書の subject に、空でない CommonName がちょうど 1 つあり、それ以外の属性がないことを要求します。
 
 <a id="signer-watermark"></a>
 
@@ -371,12 +384,18 @@ kes_agent:
 | `kes_agent.attested_require_hybrid_tls` | `KESAGENT_ATTESTED_REQUIRE_HYBRID_TLS` | リモート TLS リスナーで X25519MLKEM768 だけを許可します。 | 既定値は `false`。`attested_listen_address`、TLS 証明書、TLS 鍵が必要です。`attested_plaintext` との併用は `kes_agent.attested_require_hybrid_tls cannot be combined with attested_plaintext` で拒否し、アドレスがない場合は `kes_agent.attested_require_hybrid_tls requires kes_agent.attested_listen_address` で拒否します。TLS 1.3 が必要です。 |
 | `kes_agent.control_client_spki_sha256` | `KESAGENT_CONTROL_CLIENT_SPKI_SHA256` | 単一プロファイルのリモート制御セッションを許可するクライアント証明書の SubjectPublicKeyInfo の SHA-256 ダイジェスト一覧です。 | 各値は 64 文字の 16 進数で指定します。`attested_listen_address`、`attested_client_ca_file`、TLS を使用するリスナーが必要です。`attested_plaintext` とは併用できません。 |
 | `kes_agent.sign_client_spki_sha256` | `KESAGENT_SIGN_CLIENT_SPKI_SHA256` | 単一プロファイルのリモート署名セッションを許可するクライアント証明書の SubjectPublicKeyInfo の SHA-256 ダイジェスト一覧です。 | 各値は 64 文字の 16 進数で指定します。`attested_listen_address`、`attested_client_ca_file`、TLS を使用するリスナーが必要です。`attested_plaintext` とは併用できません。 |
+| `kes_agent.control_client_common_names` | `KESAGENT_CONTROL_CLIENT_COMMON_NAMES` | 検証済みクライアント証明書の CommonName で、単一プロファイルのリモート制御セッションを許可します。 | `attested_client_ca_file` による検証、TLS リスナー、`attested_plaintext: false` が必要です。値の前後の空白を削除して完全一致で照合します。`profiles` を設定する場合は各プロファイルに設定します。 |
+| `kes_agent.sign_client_common_names` | `KESAGENT_SIGN_CLIENT_COMMON_NAMES` | 検証済みクライアント証明書の CommonName で、単一プロファイルのリモート署名セッションを許可します。 | `attested_client_ca_file` による検証、TLS リスナー、`attested_plaintext: false` が必要です。値の前後の空白を削除して完全一致で照合します。`profiles` を設定する場合は各プロファイルに設定します。 |
 | `kes_agent.attestation_provider` | `KESAGENT_ATTESTATION_PROVIDER` | プロデューサーが使用する必要がある構成証明の検証方式を指定します。 | `attested_listen_address` を設定した場合は必須です。`none` プロバイダーは構成証明のエビデンスを送りません。 |
 | `kes_agent.attester_address` | `KESAGENT_ATTESTER_ADDRESS` | 保護されたワークロード内で、ナンスに結び付いたエビデンスを生成する構成証明アダプターに接続します。 | `none` 以外のすべてのプロバイダーで必須です。`none` では指定すると拒否されます。`https://` URL、ループバックの `http://` URL、または `unix://` ソケット URL を指定します。 |
 
-TLS を使う場合、リスナーには TLS 1.3 と証明書および鍵が必要です。通常は相手が対応するハイブリッドまたは古典的な鍵交換を選択します。`attested_require_hybrid_tls: true` を設定すると、X25519MLKEM768 だけを提供し、対応しないクライアントを拒否します。TLS 終端プロキシをリスナーの前に置くと、この設定の強制は機能しません。起動時に、エージェントは提供する証明書の公開鍵の SHA-256 フィンガープリントを `server_spki_sha256` としてログに出力します。プロデューサーはこの値をピン留めできます。`staged_key_attestation_key_file` を設定した場合、ステージ済み鍵の attestation には TLS 鍵ではなく ML-DSA-65 鍵を使用し、`gen-staged-key` の出力に `attestation_spki_sha256` を表示します。`attested_plaintext` の場合、エージェントはリモートのピアを認証しません。リモートリスナーの設定が無効な場合、Bursa は起動時に終了します。
+TLS を使う場合、リスナーには TLS 1.3 と証明書および鍵が必要です。通常は相手が対応するハイブリッドまたは古典的な鍵交換を選択し、HTTP/2 の動作も維持します。`attested_require_hybrid_tls: true` を設定すると、X25519MLKEM768 だけを提供し、対応しないクライアントを拒否します。TLS 終端プロキシをリスナーの前に置くと、この設定の強制は機能しません。
 
-`control_client_spki_sha256` と `sign_client_spki_sha256` は別々の許可リストです。前者はリモート制御の許可だけを与え、署名の許可は与えません。後者はプロファイルごとのリモート署名を許可します。リモート制御で使用できるコマンドは `info`、`gen-staged-key`、`install-key` だけです。`drop-key` はリモートでは拒否し、ローカルの制御ソケットだけで使用できます。
+エージェントは各 TLS ハンドシェイクで、`attested_tls_cert_file`、`attested_tls_key_file`、`attested_client_ca_file` の変更を確認します。完全なファイルを原子的に置き換えると、新しいハンドシェイクだけが変更後の証明書、鍵、CA プールを使用し、確立済みのセッションは中断しません。証明書と鍵を一緒に読み込めない場合は、直前に一緒に読み込めた証明書と鍵を使い続けます。CA の再読み込みに失敗した場合は、直前に読み込めた CA プールを使い続けます。KES エージェントの CA ファイルは厳密に解析され、すべての PEM ブロックが証明書として解析できる必要があります。不完全、切り詰められている、解析できない、証明書でないブロック、または末尾に不完全な PEM データがある場合、ファイル全体を拒否します。
+
+起動時に、エージェントは提供する証明書の公開鍵の SHA-256 フィンガープリントを `server_spki_sha256` としてログに出力します。プロデューサーはこの値をピン留めできます。`staged_key_attestation_key_file` を設定しない場合、アクティブな attested リスナーの TLS 鍵がステージ済み鍵の attestation に署名し、TLS 鍵のローテーションに合わせて attestation の ID も変わります。この場合は `server_spki_sha256` を使用します。設定した場合は、ステージ済み鍵の attestation に TLS 鍵ではなく ML-DSA-65 鍵を使用し、`gen-staged-key` の出力に `attestation_spki_sha256` を表示します。この値は専用鍵の ID としてピン留めします。`attested_plaintext` の場合、エージェントはリモートのピアを認証しません。リモートリスナーの設定が無効な場合、Bursa は起動時に終了します。
+
+`control_client_spki_sha256`、`sign_client_spki_sha256`、`control_client_common_names`、`sign_client_common_names` は別々の許可リストです。各ロールは、検証済みクライアント証明書の SPKI ピンまたは CommonName のどちらかが一致した場合に許可します。CommonName は大文字と小文字を区別して照合し、リスト項目の前後の空白を削除します。空の項目は起動時に拒否します。CommonName を使用する証明書の subject には、空でない CommonName がちょうど 1 つあり、その他の属性があってはいけません。SAN は照合に使用しません。これらの許可リストには `attested_client_ca_file` による検証済み証明書が必要であり、未検証の証明書や平文 TCP セッションは許可しません。制御ロールはリモート制御の許可だけを与え、署名ロールはリモート署名の許可だけを与えます。リモート制御で使用できるコマンドは `info`、`gen-staged-key`、`install-key` だけです。`drop-key` はリモートでは拒否し、ローカルの制御ソケットだけで使用できます。
 
 ```yaml
 kes_agent:
@@ -408,10 +427,12 @@ kes_agent:
 | `kes_agent.profiles[].max_kes_evolutions` | 運用証明書の進化回数を制限します。 | 既定値は `62` です。 |
 | `kes_agent.profiles[].max_clock_skew` | `sign` が拒否するまでに、ヘッダーのスロットがエージェントの時計より先行できる幅です。 | 既定値は `5s`。正の Go の期間を指定します。 |
 | `kes_agent.profiles[].guard_file` | プロファイルの単調増加する KES 期間ガードを、この永続的なパスに保存します。 | 既定のファイルストアでは必須です。[共有ストア](#shared-store)では設定しないでください。プロファイルごとに別のファイルが必要です。 |
+| `kes_agent.profiles[].control_client_common_names` | このプロファイルのリモート制御セッションを許可する、検証済みクライアント証明書の CommonName 一覧です。 | `attested_client_ca_file` による検証、TLS リスナー、`attested_plaintext: false` が必要です。前後の空白を削除して完全一致で照合し、空の項目は拒否します。SPKI 許可リストと併用できます。 |
+| `kes_agent.profiles[].sign_client_common_names` | このプロファイルのリモート署名セッションを許可する、検証済みクライアント証明書の CommonName 一覧です。 | `attested_client_ca_file` による検証、TLS リスナー、`attested_plaintext: false` が必要です。前後の空白を削除して完全一致で照合し、空の項目は拒否します。SPKI 許可リストと併用できます。 |
 | `kes_agent.profiles[].control_client_spki_sha256` | このプロファイルのリモート制御セッションを許可するクライアント証明書の SubjectPublicKeyInfo の SHA-256 ダイジェスト一覧です。 | 各値は 64 文字の 16 進数で指定します。`attested_listen_address`、`attested_client_ca_file`、TLS を使用するリスナーが必要です。`attested_plaintext` とは併用できません。 |
 | `kes_agent.profiles[].sign_client_spki_sha256` | このプロファイルのリモート署名セッションを許可するクライアント証明書の SubjectPublicKeyInfo の SHA-256 ダイジェスト一覧です。 | 各値は 64 文字の 16 進数で指定します。`attested_listen_address`、`attested_client_ca_file`、TLS を使用するリスナーが必要です。`attested_plaintext` とは併用できません。 |
 
-`profiles` を設定する場合、トップレベルの単一プール用フィールド `cold_vkey_file`、`cold_vkey_hex`、`system_start`、`network_magic`、`shelley_start_slot`、`shelley_start_time`、`slots_per_kes_period`、`max_clock_skew`、`guard_file`、`control_client_spki_sha256`、`sign_client_spki_sha256` は設定しないでください。`slot_length` と `max_kes_evolutions` は既定値の `1` と `62` のままにします。これらのトップレベルのフィールドを設定すると、Bursa は起動を拒否し、各プロファイルで設定するよう求めます。`network_magic` を使用する場合は、各プロファイルの `kes_agent.profiles[].network_magic` に設定します。
+`profiles` を設定する場合、トップレベルの単一プール用フィールド `cold_vkey_file`、`cold_vkey_hex`、`system_start`、`network_magic`、`shelley_start_slot`、`shelley_start_time`、`slots_per_kes_period`、`max_clock_skew`、`guard_file`、`control_client_spki_sha256`、`sign_client_spki_sha256`、`control_client_common_names`、`sign_client_common_names` は設定しないでください。`slot_length` と `max_kes_evolutions` は既定値の `1` と `62` のままにします。これらのトップレベルのフィールドを設定すると、Bursa は起動を拒否し、各プロファイルで設定するよう求めます。`network_magic` を使用する場合は、各プロファイルの `kes_agent.profiles[].network_magic` に設定します。
 
 2 つのプロファイルが同じガードファイル (シンボリックリンクやハードリンクで到達する同じファイルを含む) を共有する場合、Bursa は起動を拒否します。同じコールド検証鍵と同じ `system_start` を持つプロファイルでも、異なる 0 以外の `network_magic` を使用すれば共存できます。同じ `network_magic` を使用する場合は、両方が `0` または未設定の場合を含めて同じスコープ値となり、重複扱いになり、Bursa は起動を拒否します。同じプロファイル ID を提供するすべてのレプリカは、同じ `network_magic` を使用する必要があります。1 つのコールド鍵で複数のネットワークを提供でき、異なる `system_start` または異なる 0 以外の `network_magic` で区別します。`serve-key` モードはプロファイルを 1 つだけ受け付けます。複数のプールは `sign` モードで提供します。
 
@@ -527,6 +548,8 @@ DSN は、YAML ファイルにパスワードを埋め込まず、指定した�
 | `api.jwt_admin_subjects` | `API_JWT_ADMIN_SUBJECTS` | 永続化したウォレットの管理用 JWT subject の、空でない許可リストです。 | いずれかのウォレットストレージを設定する場合、1 つ以上の空でない subject が必要です。リストが空または未設定なら起動を拒否します。 |
 
 ループバック以外の従来の API リスナーには、読み取り可能な TLS ファイルの両方と、Bearer の信頼元 `api.jwt_secret` または `api.jwks_url` のちょうど一方が必要です。TLS リスナーは TLS 1.3 を使用し、TLS 1.2 だけを提供するクライアントまたはプロキシはハンドシェイクに失敗します。既定では、API は X25519MLKEM768 を優先し、相手が対応しない場合は古典的な鍵交換を使用します。`api.require_hybrid_tls: true` を設定すると X25519MLKEM768 だけを許可します。信頼元がちょうど 1 つでなければ起動を拒否します。どちらかの信頼元を設定する場合は `api.jwt_audience` も必須で、すべての Bearer トークンの `aud` クレームを同じ値にします。audience がない、または一致しないトークンは認証に失敗します。HS256 シークレットは 32 バイト以上が必要です。JWKS URL は HTTPS を使用し、ループバックでの開発に限り HTTP を使用できます。
+
+従来の API の JWT で認証できない場合は、Bearer トークンの各セグメントに CR または LF がないことを確認します。`MapClaims` の `exp: 0` は期限切れとして扱われ、`aud` が対応しない型の場合は `ErrInvalidType` が返ります。期限切れの診断には、期限からの経過時間が示されます。
 
 API は既定でループバックを使用します。TLS ファイルを省略したループバックでの開発は平文で利用できますが、ループバック以外のリスナーでは TLS と Bearer 認証が必須です。
 
