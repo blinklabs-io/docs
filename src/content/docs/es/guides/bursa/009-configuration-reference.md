@@ -157,11 +157,18 @@ El backend de firma `software`/`file` carga material de clave privada en texto p
 | `signer.listen_address` | `SIGNER_LISTEN_ADDRESS` | `""` | Determina si el listener del firmante usa una dirección de bucle local. |
 | `signer.tls_cert_file` | `SIGNER_TLS_CERT_FILE` | `""` | Proporciona el certificado TLS del firmante cuando el listener usa TLS. |
 | `signer.tls_key_file` | `SIGNER_TLS_KEY_FILE` | `""` | Proporciona la clave privada TLS del firmante cuando el listener usa TLS. |
+| `signer.client_ca_cert` | `SIGNER_CLIENT_CA_CERT` | `""` | Proporciona un paquete PEM de CA para verificar los certificados de cliente mTLS. Requiere `signer.tls_cert_file` y `signer.tls_key_file`. Puede omitir bloques PEM completos que no sean certificados, pero cada certificado debe estar completo y poder analizarse. |
+| `signer.require_client_cert` | `SIGNER_REQUIRE_CLIENT_CERT` | `false` | Exige un certificado de cliente verificado en cada conexión cuando es `true`. Cuando es `false` y `client_ca_cert` está configurado, el certificado de cliente es opcional y las conexiones sin él pasan al siguiente modo de autenticación. |
+| `signer.require_cn_only_subject` | `SIGNER_REQUIRE_CN_ONLY_SUBJECT` | `false` | Restringe el fallback al `CommonName` a un sujeto con exactamente un `CommonName` no vacío y ningún otro atributo. Requiere `signer.client_ca_cert`. |
 | `signer.require_hybrid_tls` | `SIGNER_REQUIRE_HYBRID_TLS` | `false` | Restringe el listener al intercambio de claves TLS `X25519MLKEM768`. Requiere ambos archivos TLS y rechaza pares que solo admiten el intercambio clásico. |
 
 Para un backend `software`/`file` configurado, Bursa rechaza el inicio cuando `signer.listen_address` no es de bucle local, a menos que `signer.allow_insecure_file_backend` sea `true`. El valor vacío de `signer.listen_address` significa todas las interfaces y cuenta como no perteneciente al bucle local para esta comprobación. Un listener de bucle local o una autorización explícita con `true` permite el inicio, pero Bursa emite una advertencia cada vez que se usa el backend. En producción, usa un backend de custodia como `Vault` o `SOPS` en lugar de material de clave en texto plano.
 
 Bursa exige TLS `1.3` o posterior en el listener TLS del firmante. Con `signer.require_hybrid_tls` en `true`, Bursa exige ambos archivos TLS, rechaza una configuración de TLS incompleta o de texto plano y rechaza pares que solo admiten el intercambio clásico durante el handshake TLS.
+
+Cuando `signer.client_ca_cert` está configurado, Bursa verifica los certificados de cliente durante el handshake TLS y deriva la identidad únicamente del certificado leaf verificado: primero usa el SAN URI, después el primer SAN DNS y, como fallback, el `CommonName` del sujeto. Bursa no asigna una identidad a partir de certificados de pares no verificados. Con `signer.require_client_cert` en `true`, cada conexión debe presentar un certificado verificado y mTLS tiene prioridad sobre los demás modos; con `false`, una conexión sin certificado pasa al siguiente modo configurado. `signer.require_cn_only_subject` solo se aplica al fallback del `CommonName` y exige exactamente un `CommonName` no vacío sin ningún otro atributo del sujeto.
+
+El firmante comprueba los archivos del certificado TLS del servidor, la clave TLS y la CA de cliente en cada handshake. Las conexiones nuevas usan un conjunto completo cambiado; las conexiones existentes no se interrumpen. Bursa conserva el último material válido cuando una carga falla. Publique cada archivo completo mediante un renombrado atómico para que el firmante nunca lea una escritura parcial. La recarga conserva la negociación TLS `1.3` y `HTTP/2`.
 
 ### Autenticación de solicitudes del firmante
 
