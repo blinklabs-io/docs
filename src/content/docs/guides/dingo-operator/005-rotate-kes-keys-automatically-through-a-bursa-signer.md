@@ -305,11 +305,11 @@ kes_agent:
     - name: pool-a
       # ...
       control_client_spki_sha256:
-         - "<hex sha256 of the operator's control certificate SPKI>"
-       # Alternative to an SPKI pin; use the exact CommonName from a CA-verified
-       # client certificate. The subject must contain only this non-empty name.
-       # control_client_common_names:
-       #   - "dingo-operator-control"
+        - "<hex sha256 of the operator's control certificate SPKI>"
+      # Alternative to an SPKI pin; use the exact CommonName from a CA-verified
+      # client certificate. The subject must contain only this non-empty name.
+      # control_client_common_names:
+      #   - "dingo-operator-control"
 ```
 
 The remote role lists need the TLS listener with client certificate
