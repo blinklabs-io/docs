@@ -31,7 +31,6 @@ This page covers dingo-operator v0.7.1 (chart 0.11.1) and Bursa v0.28.0 or later
 | Part | Role | Configured with |
 | --- | --- | --- |
 | Bursa signer | Holds the cold key outside the cluster and issues the operational certificate. | `bursa signer` YAML: `signer.tls_cert_file`, `signer.client_ca_cert`, `signer.callers` |
-| Bursa KES agent | Holds the KES key, stages each new key, and attests that it staged it. | `kes_agent` YAML: `control_client_spki_sha256` and the attested TLS listener |
 | Bursa KES agent | Holds the KES key, stages each new key, and attests that it staged it. | `kes_agent` YAML: `control_client_spki_sha256` or `control_client_common_names` and the attested TLS listener |
 | `DingoNode` | Names the signer, the agent and the client certificates the operator presents. | `spec.blockProducer.rotation.coldSigner` and `spec.blockProducer.signingAgent` |
 | Keys Secret | Holds `vrf.skey` and the operational certificate. The operator rewrites the certificate at each rotation. | `spec.blockProducer.keys.secretRef` |
