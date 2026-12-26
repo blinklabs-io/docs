@@ -8,7 +8,7 @@ With a KES agent, the key stays in a Bursa KES agent instead. Dingo sends each
 block header to the agent over TLS, and the agent signs it. The keys Secret
 carries only the VRF key and the operational certificate.
 
-This page covers dingo-operator v0.6.0, Dingo v0.94.2, and Bursa v0.26.0.
+This page covers dingo-operator v0.6.0, Dingo v0.94.2, and Bursa v0.26.0. The Bursa version requirement for the TLS, authorization, and attestation behavior below appears in [Requirements](#requirements).
 
 ## How the parts connect
 
@@ -52,14 +52,18 @@ This page covers dingo-operator v0.6.0, Dingo v0.94.2, and Bursa v0.26.0.
   dingo-operator v0.6.0 has no setting that adds a private CA. A plain TCP
   link cannot admit a signing session, so the agent refuses it even where
   something else, such as a service mesh, secures the connection.
+- **Bursa v0.33.0 or later for the TLS reload, CommonName authorization, and staged-key attestation behavior in this guide.** Earlier versions do not provide these behaviors. The deployment and manual KES rotation procedure remains the same.
 
 ## Configure the agent
 
 Add the remote listener and one profile per pool to the agent's `kes_agent`
 configuration. The listener requires TLS 1.3. A profile admits a producer only
-when `attested_client_ca_file` verifies its client certificate and the SHA-256
-digest of the certificate's public key is in the profile's
-`sign_client_spki_sha256`. An empty list admits no producer.
+when `attested_client_ca_file` verifies its client certificate and either the
+SHA-256 digest of the certificate's public key is in the profile's
+`sign_client_spki_sha256` or its exact CommonName is in
+`sign_client_common_names`. An empty authorization list admits no producer.
+The control role uses separate `control_client_spki_sha256` and
+`control_client_common_names` lists.
 
 ```yaml
 kes_agent:
@@ -77,6 +81,8 @@ kes_agent:
       guard_file: /var/lib/bursa/pool-a.guard
       sign_client_spki_sha256:
         - "<64 hex characters, the producer client certificate's pin>"
+      sign_client_common_names:
+        - "<the producer certificate's exact CommonName>"
 ```
 
 With `profiles` set, leave the single-pool fields (`cold_vkey_file`,
@@ -85,6 +91,20 @@ With `profiles` set, leave the single-pool fields (`cold_vkey_file`,
 `control_client_spki_sha256`, `sign_client_spki_sha256`) unset at the top
 level, and leave `slot_length` and `max_kes_evolutions` at their defaults. Set them in
 each profile instead. See [Profiles](/guides/bursa/009-configuration-reference/#profiles).
+
+Use `sign_client_common_names` as an alternative to or alongside
+`sign_client_spki_sha256`. Bursa trims whitespace around each configured entry,
+rejects an empty entry at startup, and compares the resulting CommonName
+exactly and case-sensitively. The client certificate must chain to
+`attested_client_ca_file`, and its subject must contain exactly one non-empty
+CommonName with no other subject attributes. Bursa does not use a SAN-only
+identity for this authorization. A stable CommonName can avoid repinning when
+a producer renews its certificate with a new key, but the CA remains the trust
+boundary. Signing and control authorization remain separate even when both
+lists name the same client.
+
+For the complete control-role rules, strict client CA parsing, and profile
+settings, see the [Bursa remote listener configuration reference](/guides/bursa/009-configuration-reference/#remote-listener).
 
 With guard files, the agent keeps each KES key in memory only. A guard file
 keeps the profile's KES period floor across a restart, not its key. After the
