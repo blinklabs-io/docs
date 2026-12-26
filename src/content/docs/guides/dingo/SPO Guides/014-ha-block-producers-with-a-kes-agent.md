@@ -314,7 +314,9 @@ CA-verified certificate with `sign_client_common_names`. Use the separate
 role-specific, can complement its corresponding SPKI list, and does not admit a
 client without a certificate that the configured client CA verifies. Control
 authorization does not grant signing authority. Bursa trims surrounding spaces
-in entries and matches CommonNames exactly. See the [Bursa configuration
+in entries and matches CommonNames exactly. The verified certificate subject
+must contain exactly one non-empty CommonName and no other subject attributes.
+See the [Bursa configuration
 reference](/guides/bursa/009-configuration-reference/#kes_agent) for the
 profile and environment-variable forms.
 
