@@ -642,16 +642,24 @@ there. Do the whole renewal in one sitting.
 ## Rotate a Secret
 
 Renew the TLS certificates before they expire. Re-encrypt the new material
-into the same file, publish complete replacement certificate, key and CA files, and let Bursa reload them at the next TLS handshake. Existing sessions continue; the new material applies only to new handshakes. Do not assume that every Kubernetes Secret presentation reloads automatically; use a complete file publication or Secret volume revision.
+into the same file. Publish complete replacement certificate, key and CA files
+by renaming each complete file into place or swapping a Secret volume revision.
+Bursa checks changed files at the next TLS handshake; established sessions
+continue with their current material. Do not assume that every Kubernetes
+Secret presentation reloads automatically.
 
-- **KES agent:** publish a complete replacement server certificate, server key and client CA bundle. If the existing server private key is reused, keep `serverSpkiSha256` unchanged. If the key changes, compute the new pin and update `serverSpkiSha256` in every affected `DingoNode` and any other SPKI-based trust before serving the replacement key. Bursa reloads changed materials at the next TLS handshake without interrupting established sessions. It rejects an incomplete, truncated, unparsable, non-certificate or trailing partial PEM CA bundle as a whole and keeps the last valid certificate/key or CA bundle when a reload fails. For CommonName allowlists, strict CA parsing and separate sign and control authorization, see the [Bursa KES-agent configuration reference](/guides/bursa/009-configuration-reference/#remote-listener).
+- **KES agent:** Publish a complete replacement server certificate, server key
+  and client CA bundle. When rotation reuses the existing server private key,
+  keep `serverSpkiSha256` unchanged. When rotation changes the key, compute the
+  new pin and update `serverSpkiSha256` in every affected `DingoNode` and any
+  other SPKI-based trust before serving the replacement key. Bursa reloads
+  changed materials at the next TLS handshake without interrupting established
+  sessions. Bursa rejects an incomplete, truncated, unparsable,
+  non-certificate or trailing partial PEM CA bundle as a whole and keeps the
+  last valid certificate/key or CA bundle when a reload fails. For CommonName
+  allowlists, strict CA parsing and separate sign and control authorization,
+  see the [Bursa KES-agent configuration reference](/guides/bursa/009-configuration-reference/#remote-listener).
 
-- **KES agent:** renew the certificate with the existing server private key so
-  its SPKI pin does not change, then restart the Deployment. If the private key
-  must change, compute the new pin first, update `serverSpkiSha256` in every
-  affected `DingoNode`, and restart the agent only after its replacement TLS
-  Secret and all new pins are in place. Producers may be unavailable during
-  this coordinated rotation; never remove the pin to make them reconnect.
 - **Producers:** the operator restarts a producer when its client certificate
   Secret changes.
 
