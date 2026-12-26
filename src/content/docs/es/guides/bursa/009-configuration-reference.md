@@ -112,6 +112,8 @@ El subcomando `bursa kes-agent ready` consulta el listener local. Cuando la conf
 
 Cuando `signer.jwt_secret` o `signer.jwks_url` tiene un valor, Bursa exige un `signer.jwt_audience` no vacío y el mismo valor en `aud` de cada token. Bursa rechaza el inicio si falta la audiencia y rechaza la autenticación si falta o no coincide el valor de `aud`. El sujeto `sub` del token determina la identidad del llamador.
 
+Desde la validación de tokens `v5.4.0`, Bursa rechaza cualquier token que contenga `CR` o `LF` en uno de sus segmentos. Un `exp` con valor `0` se considera expirado, un tipo no válido en `aud` se rechaza con `ErrInvalidType` y el diagnóstico de un token expirado incluye el tiempo transcurrido desde su expiración.
+
 ### Persistencia operativa de Nitro
 
 El rol de AWS que Nitro usa durante el servicio necesita `secretsmanager:GetSecretValue`, `secretsmanager:DescribeSecret` y `secretsmanager:PutSecretValue`. Nitro guarda el estado del contador sellado en Secrets Manager con cada firma, por lo que el rol debe conservar `PutSecretValue` mientras el servicio atiende solicitudes. Un fallo de persistencia detiene las firmas posteriores hasta que el operador reinicia o recarga el proxy. El operador puede reintentar una solicitud con el mismo contenido usando el contador almacenado; Nitro rechaza un contenido diferente para ese contador.
