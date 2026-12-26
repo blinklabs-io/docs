@@ -228,14 +228,32 @@ An entry like this is a manual step per rotation. The next section removes it.
 
 Pin the agent that stages the keys. The agent signs each staged key together
 with its profile and the pool's cold key hash, using its TLS server key. The
-operator sends that attestation with the opcert request, and the signer
-certifies the key when the agent is pinned for the cold key.
+The agent signs each staged key together with its profile and the pool's cold key
+hash. Without a dedicated staged-key attestation key, it uses the active KES-agent
+TLS private key, and the signer identifies it by the current
+`server_spki_sha256`. The operator sends that attestation with the opcert request,
+and the signer certifies the key when the agent is pinned for the cold key. A TLS
+private-key rotation changes the attestation identity, so update
+`kes_agents[].spki_sha256` to the current server SPKI before accepting an
+attestation from the new key. Renewing the certificate on the same private key
+does not change the SPKI pin.
+
+With a dedicated `staged_key_attestation_key_file`, the agent signs attestations
+with its ML-DSA-65 identity instead. The signer must pin the
+`attestation_spki_sha256` value from `gen-staged-key`; TLS certificate and private
+key rotation does not change this dedicated identity. Repin the signer only when
+the dedicated ML-DSA-65 key changes. See the [Bursa command
+guide](/guides/bursa/003-commands/#kes-agent) for the attestation output and the
+[Bursa configuration reference](/guides/bursa/009-configuration-reference/)
+for the complete identity and reload rules.
 
 ### Pin the agent in the signer
 
 The pin is the SHA-256 of the agent's server key, 64 hex characters. The agent
-logs it at startup as `server_spki_sha256`. You can also compute it from the
-agent's server certificate:
+For the default TLS-key identity, the pin is the SHA-256 of the agent's current
+server key, 64 hex characters. The agent logs it as `server_spki_sha256`. Compute
+it from the agent's server certificate:
+- `AgentGenStagedKeyFailed`, `AgentInstallFailed`, `AgentInfoFailed` | The agent refused or did not answer a control command. Check that the control certificate's pin is in `control_client_spki_sha256` or its exact CommonName is in `control_client_common_names` for the profile, and check the agent's TLS settings. |
 
 ```sh
 openssl x509 -in tls.crt -pubkey -noout \
