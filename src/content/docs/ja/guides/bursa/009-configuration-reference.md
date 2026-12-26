@@ -427,6 +427,8 @@ kes_agent:
 | `kes_agent.profiles[].max_kes_evolutions` | 運用証明書の進化回数を制限します。 | 既定値は `62` です。 |
 | `kes_agent.profiles[].max_clock_skew` | `sign` が拒否するまでに、ヘッダーのスロットがエージェントの時計より先行できる幅です。 | 既定値は `5s`。正の Go の期間を指定します。 |
 | `kes_agent.profiles[].guard_file` | プロファイルの単調増加する KES 期間ガードを、この永続的なパスに保存します。 | 既定のファイルストアでは必須です。[共有ストア](#shared-store)では設定しないでください。プロファイルごとに別のファイルが必要です。 |
+| `kes_agent.profiles[].control_client_common_names` | このプロファイルのリモート制御セッションを許可する、検証済みクライアント証明書の CommonName 一覧です。 | `attested_client_ca_file` による検証、TLS リスナー、`attested_plaintext: false` が必要です。前後の空白を削除して完全一致で照合し、空の項目は拒否します。SPKI 許可リストと併用できます。 |
+| `kes_agent.profiles[].sign_client_common_names` | このプロファイルのリモート署名セッションを許可する、検証済みクライアント証明書の CommonName 一覧です。 | `attested_client_ca_file` による検証、TLS リスナー、`attested_plaintext: false` が必要です。前後の空白を削除して完全一致で照合し、空の項目は拒否します。SPKI 許可リストと併用できます。 |
 | `kes_agent.profiles[].control_client_spki_sha256` | このプロファイルのリモート制御セッションを許可するクライアント証明書の SubjectPublicKeyInfo の SHA-256 ダイジェスト一覧です。 | 各値は 64 文字の 16 進数で指定します。`attested_listen_address`、`attested_client_ca_file`、TLS を使用するリスナーが必要です。`attested_plaintext` とは併用できません。 |
 | `kes_agent.profiles[].sign_client_spki_sha256` | このプロファイルのリモート署名セッションを許可するクライアント証明書の SubjectPublicKeyInfo の SHA-256 ダイジェスト一覧です。 | 各値は 64 文字の 16 進数で指定します。`attested_listen_address`、`attested_client_ca_file`、TLS を使用するリスナーが必要です。`attested_plaintext` とは併用できません。 |
 
