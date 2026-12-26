@@ -9,6 +9,9 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.230.1 - *[View Release Notes](../v0-230-1)*
+  * Added the public `NewDijkstraBlockTransactionFromCbor` API for decoding a single Dijkstra block transaction from CBOR while rejecting any trailing data.
+  * Improved Conway and Dijkstra CBOR validation by rejecting duplicate set members, withdrawals, certificates, pool owners, proposal procedures, sub-transaction IDs, guard credentials, and key hashes, while safely handling typed-nil certificates.
 - Version: v0.230.0 - *[View Release Notes](../v0-230-0)*
 - Version: v0.229.0 - *[View Release Notes](../v0-229-0)*
 - Version: v0.228.0 - *[View Release Notes](../v0-228-0)*
