@@ -993,7 +993,8 @@ again: the old primary rejoins as `Sync Standby`.
 | --- | --- |
 | `forge check failed` with `a different header was already signed for this slot` | Another producer's header was signed first. Expected; see [What happens at a leader slot](#what-happens-at-a-leader-slot). |
 | `refusing unauthenticated KES peer` in the agent log | A connection without a valid client certificate. Check the producer's certificate and that it chains to the agent's CA. |
-| `dingo_kes_agent_connected` stays `0` | The producer cannot reach or admit to the agent. Check the address, the server pin and that the producer's client pin is in `sign_client_spki_sha256`. |
+| `TLS certificate reload failed` or `client CA reload failed` | The agent rejected a changed file and kept the last valid material. Publish a complete certificate and key pair or a complete, parseable CA bundle, then start a new connection. |
+| `dingo_kes_agent_connected` stays `0` | The producer cannot reach or admit to the agent. Check the address, the server pin, and the producer's `sign_client_spki_sha256` or `sign_client_common_names` authorization. After a server key change, update the pin on every producer before opening new sessions. |
 | Dingo exits at startup about the sign timeout | `shelleyKesAgentSignTimeout` must be positive and less than `1s`. |
 | `has_active_key: false` | The agent never received a key, or its store lost it. Repeat Step 5; see [If the agent restarts](#if-the-agent-restarts). |
 | `current_period` does not match the chain | The network values in the agent's profile are wrong. |
