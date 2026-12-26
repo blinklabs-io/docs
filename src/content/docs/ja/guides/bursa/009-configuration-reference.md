@@ -110,6 +110,8 @@ Nitro では `root_ca_file` と PCR の検証に加えて、`host_key_file` に�
 
 `signer.jwt_secret` または `signer.jwks_url` のいずれかを設定した場合、`signer.jwt_audience` も必ず設定します。すべてのトークンは同じ値を `aud` クレームに含める必要があります。audience がない場合、または値が一致しない場合、起動または認証に失敗します。JWT を使用する場合、信頼元は `jwt_secret` と `jwks_url` のどちらか一方だけを設定します。
 
+JWT の検証で問題が発生した場合は、トークンの各セグメントに CR または LF が含まれていないことを確認します。`MapClaims` の `exp: 0` は期限切れとして扱われます。`aud` が対応しない型の場合、検証は `ErrInvalidType` を返します。期限切れの診断には、期限からの経過時間も含まれます。
+
 ### Nitro の永続化
 
 Nitro の署名プロキシには、稼働中に `secretsmanager:GetSecretValue`、`secretsmanager:DescribeSecret`、`secretsmanager:PutSecretValue` の権限が必要です。プロキシは署名ごとに封印したカウンター状態を保存します。保存に失敗すると後続の署名を停止し、再起動または再読み込みまで署名を再開しません。同じペイロードは保存済みカウンターで再試行できますが、同じカウンターの別のペイロードは拒否されます。
