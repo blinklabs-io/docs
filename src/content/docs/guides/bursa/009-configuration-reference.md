@@ -191,7 +191,7 @@ Configure at most one signer bearer-token trust source. Bursa requires a non-emp
 | `signer.jwt_audience` | `SIGNER_JWT_AUDIENCE` | Matches the required `aud` claim in bearer tokens. | Required when an operator configures `signer.jwt_secret` or `signer.jwks_url`. |
 | `signer.jwt_issuer` | `SIGNER_JWT_ISSUER` | Restricts the issuer that bearer tokens can contain. | Optional when any issuer is acceptable. |
 
-For operators troubleshooting token rejection, the signer JWT validator rejects any JWT segment containing carriage-return or line-feed characters, treats a `MapClaims` `exp` value of `0` as expired, and rejects an invalid `aud` claim type with `ErrInvalidType`. Expired-token diagnostics include how long ago the token expired.
+For operators troubleshooting token rejection, the signer JWT v5.4.0 validator rejects any JWT segment containing carriage-return or line-feed characters, treats a `MapClaims` `exp` value of `0` as expired, and rejects an invalid `aud` claim type with `ErrInvalidType`. Expired-token diagnostics include how long ago the token expired.
 
 ## Signer watermark
 
