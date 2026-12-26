@@ -461,6 +461,8 @@ Para una dirección de escucha que no sea de loopback, Bursa se niega a iniciar 
 
 La escucha de loopback permite el desarrollo mediante texto sin cifrar y puede omitir los archivos TLS y la fuente de confianza bearer. Cuando el operador configura TLS, debe incluir el certificado y la clave privada juntos. Cuando `api.jwt_secret` o `api.jwks_url` tiene un valor, Bursa exige un `api.jwt_audience` no vacío y el mismo valor en `aud` de cada token bearer; Bursa rechaza el inicio sin audiencia y rechaza la autenticación cuando falta o no coincide `aud`. `api.jwt_issuer` sigue siendo una restricción opcional que Bursa aplica cuando el operador lo configura.
 
+La validación JWT de la API heredada también rechaza, desde `v5.4.0`, cualquier segmento que contenga `CR` o `LF`, trata `exp: 0` como expirado, rechaza un tipo no válido en `aud` con `ErrInvalidType` e incluye el tiempo transcurrido en el diagnóstico de los tokens expirados.
+
 Cuando se configura cualquier backend de almacenamiento de billeteras, Bursa exige al menos un sujeto administrador no vacío en `api.jwt_admin_subjects`. Una lista ausente o vacía impide el inicio. Bursa protege las rutas `/api/wallet/list`, `/api/wallet/get`, `/api/wallet/update` y `/api/wallet/delete`: cada solicitud debe incluir un encabezado `Authorization: Bearer <JWT>` válido, y el sujeto del token debe coincidir con un sujeto de la lista de administradores.
 Si la billetera solicitada no existe, `/api/wallet/get`, `/api/wallet/update` y `/api/wallet/delete` devuelven HTTP `404` con el cuerpo estructurado `api.ErrorResponse` definido en OpenAPI.
 
