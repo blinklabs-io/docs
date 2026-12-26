@@ -878,16 +878,11 @@ chmod 0644 shared.crt
 cp -p shared.crt shared.key $B/tls/
 ```
 
-Bursa v0.33.0 or later checks the certificate, key and client CA files at every
-TLS handshake. New connections use changed complete files, while established
-connections continue. Publish complete files by renaming them over the old
-files or by swapping a complete Secret-volume revision. The agent validates a
-client CA bundle as a whole and rejects truncated or incomplete PEM, unparsable
-certificates, non-certificate PEM blocks and trailing partial fragments. A
-failed reload keeps the previous valid certificate and key or the previous
-valid CA pool. Copy `config.yaml`, `age-identity.txt`, `tls/shared.crt`,
-`tls/shared.key` and `tls/client-ca.crt` to the same paths on producer B,
-keeping mode `0600` on the keys.
+Bursa v0.33.0 or later applies the Step 2 handshake reload behavior to both
+agents. Publish complete certificate, key and client CA files using the same
+rename or Secret-volume revision process before copying `config.yaml`,
+`age-identity.txt`, `tls/shared.crt`, `tls/shared.key` and `tls/client-ca.crt`
+to the same paths on producer B. Keep mode `0600` on the keys.
 
 Producers pin one server key for every agent address, so both agents must
 present the same key. If the server key changes, update every producer's
@@ -896,9 +891,9 @@ continue with the old key. Compute the new server pin as in Step 2.3. If your
 user ID differs between the hosts, fix the socket paths in producer B's copy of
 `config.yaml`.
 
-When no dedicated `staged_key_attestation_key_file` is configured, staged-key
-attestations use the active TLS listener key and follow TLS key rotations. A
-dedicated ML-DSA-65 attestation identity remains separate; pin its
+When the deployment does not configure `staged_key_attestation_key_file`,
+staged-key attestations use the active TLS listener key and follow TLS key
+rotations. A dedicated ML-DSA-65 attestation identity remains separate; pin its
 `attestation_spki_sha256` value instead of the TLS server pin.
 
 ⚠️ On both producers. In the agent's `config.yaml` from Step 3, set
