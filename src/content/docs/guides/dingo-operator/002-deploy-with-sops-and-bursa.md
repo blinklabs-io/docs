@@ -315,7 +315,7 @@ a surge pod. Set `updateStrategy.rollingUpdate` to `maxSurge: 0` and
 `maxUnavailable: 1` to replace one replica at a time.
 
 The agent copies its TLS key and age identity into memory when the pod starts,
-so a changed Secret takes effect only after a restart:
+The agent loads its age identity when the pod starts. Bursa v0.33.0 checks the TLS certificate, private key and client CA file before each new TLS handshake. Publish complete replacement files through an atomic file rename or a Kubernetes Secret volume revision. Do not rely on a partial write or assume that every Secret presentation reloads automatically. New connections use the replacement material, established sessions continue, and a failed reload keeps the last valid certificate and key or client CA bundle. A changed age identity still requires a restart:
 
 ```sh
 kubectl -n bursa-kes-agent rollout restart deployment/bursa-kes-agent
