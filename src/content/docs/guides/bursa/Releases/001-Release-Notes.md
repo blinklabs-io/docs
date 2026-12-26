@@ -1,6 +1,3 @@
-- Version: v0.32.0 - *[View Release Notes](../v0-32-0)* - [Release](https://github.com/blinklabs-io/bursa/releases/tag/v0.32.0)
-+ Version: v0.33.0 - *[View Release Notes](../v0-33-0)* - [Release](https://github.com/blinklabs-io/bursa/releases/tag/v0.33.0)
-- Version: v0.31.0 - *[View Release Notes](../v0-31-0)* - [Release](https://github.com/blinklabs-io/bursa/releases/tag/v0.31.0)
 ---
 title: Latest Releases
 description: Bursa Release Notes
