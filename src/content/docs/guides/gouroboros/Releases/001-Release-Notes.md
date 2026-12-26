@@ -13,7 +13,7 @@ description: gOuroboros Release Notes
   * Added the public `NewDijkstraBlockTransactionFromCbor` API for decoding a single Dijkstra block transaction from CBOR while rejecting any trailing data.
   * Improved Conway and Dijkstra CBOR validation by rejecting duplicate set members, withdrawals, certificates, pool owners, proposal procedures, sub-transaction IDs, guard credentials, and key hashes, while safely handling typed-nil certificates.
   * Replaced reflection based typed-nil checks in supported ledger headers and governance actions with concrete type switches, retained a fallback for foreign governance action types, and classified unsupported typed-nil headers appropriately.
-  * Improved CBOR parsing performance by building typed native-script trees during parsing, retaining CBOR references, bounding child preallocation, and reducing decode allocations and latency.
+  * Optimized CBOR parsing performance by building typed native-script trees during parsing, retaining CBOR references, bounding child preallocation, and reducing decode allocations and latency.
 - Version: v0.230.0 - *[View Release Notes](../v0-230-0)*
 - Version: v0.229.0 - *[View Release Notes](../v0-229-0)*
 - Version: v0.228.0 - *[View Release Notes](../v0-228-0)*
