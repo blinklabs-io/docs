@@ -226,8 +226,7 @@ An entry like this is a manual step per rotation. The next section removes it.
 ## Remove the per-key grant
 
 Pin the agent that stages the keys. The agent signs each staged key together
-with its profile and the pool's cold key hash, using its TLS server key. The
-The agent signs each staged key together with its profile and the pool's cold key
+with its profile and the pool's cold key hash.
 hash. Without a dedicated staged-key attestation key, it uses the active KES-agent
 TLS private key, and the signer identifies it by the current
 `server_spki_sha256`. The operator sends that attestation with the opcert request,
