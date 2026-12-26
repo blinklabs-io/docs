@@ -549,6 +549,8 @@ DSN は、YAML ファイルにパスワードを埋め込まず、指定した�
 
 ループバック以外の従来の API リスナーには、読み取り可能な TLS ファイルの両方と、Bearer の信頼元 `api.jwt_secret` または `api.jwks_url` のちょうど一方が必要です。TLS リスナーは TLS 1.3 を使用し、TLS 1.2 だけを提供するクライアントまたはプロキシはハンドシェイクに失敗します。既定では、API は X25519MLKEM768 を優先し、相手が対応しない場合は古典的な鍵交換を使用します。`api.require_hybrid_tls: true` を設定すると X25519MLKEM768 だけを許可します。信頼元がちょうど 1 つでなければ起動を拒否します。どちらかの信頼元を設定する場合は `api.jwt_audience` も必須で、すべての Bearer トークンの `aud` クレームを同じ値にします。audience がない、または一致しないトークンは認証に失敗します。HS256 シークレットは 32 バイト以上が必要です。JWKS URL は HTTPS を使用し、ループバックでの開発に限り HTTP を使用できます。
 
+従来の API の JWT で認証できない場合は、Bearer トークンの各セグメントに CR または LF がないことを確認します。`MapClaims` の `exp: 0` は期限切れとして扱われ、`aud` が対応しない型の場合は `ErrInvalidType` が返ります。期限切れの診断には、期限からの経過時間が示されます。
+
 API は既定でループバックを使用します。TLS ファイルを省略したループバックでの開発は平文で利用できますが、ループバック以外のリスナーでは TLS と Bearer 認証が必須です。
 
 いずれかのウォレットストレージバックエンドを設定した場合、`/api/wallet/list`、`/api/wallet/get`、`/api/wallet/update`、`/api/wallet/delete` には、subject が `api.jwt_admin_subjects` に含まれる有効な Bearer JWT が必要です。ウォレットが見つからない場合、`/api/wallet/get`、`/api/wallet/update`、`/api/wallet/delete` は HTTP `404` を返し、本文には OpenAPI に定義された構造化された `api.ErrorResponse` を含めます。
