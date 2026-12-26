@@ -52,7 +52,7 @@ For Linux or FreeBSD CLI archive downloads, copy the path from Blinklabs and run
 > 💡 Tip: You can download the latest Bursa release from the <a href="https://github.com/blinklabs-io/bursa/releases" target="_blank"> https://github.com/blinklabs-io/bursa/releases</a> page.
 
 ```
-wget -O bursa-v0.33.0-linux-amd64.tar.gz https://github.com/blinklabs-io/bursa/releases/download/v0.33.0/bursa-v0.33.0-linux-amd64.tar.gz
+ wget -O bursa-v0.33.0-linux-amd64.tar.gz https://github.com/blinklabs-io/bursa/releases/download/v0.33.0/bursa-v0.33.0-linux-amd64.tar.gz
 tar xzf bursa-v0.33.0-linux-amd64.tar.gz
 ```
 
