@@ -127,10 +127,20 @@ On an ARM64 host, use `bursa-v0.30.0-linux-arm64.tar.gz`.
 ## Step 2 - Create the certificates
 
 The agent and the producers authenticate each other with TLS 1.3
-certificates. The agent admits a producer only when its client certificate
-chains to the agent's client CA **and** the SHA-256 digest of its public key is
-listed for the pool. Each producer, in turn, accepts the agent only when the
-digest of the agent's public key matches the pin it is configured with.
+certificates. The agent verifies a producer's client certificate against the
+agent's client CA and admits the producer when the SHA-256 digest of its public
+key appears in the pool's list. Each producer, in turn, accepts the agent only
+when the digest of the agent's public key matches its configured pin.
+
+With Bursa v0.33.0 or later, the agent checks the certificate, key and client CA
+files at every TLS handshake. New connections use changed complete files, while
+established connections continue. Publish each replacement as a complete file
+by renaming it over the old file or by swapping a complete Secret-volume
+revision; do not expose a partial write. The agent validates the client CA file
+as a whole and rejects truncated or incomplete PEM, unparsable certificates,
+non-certificate PEM blocks and trailing partial fragments. If a certificate,
+key or CA reload fails, the agent keeps the previous valid certificate and key
+or the previous valid CA pool.
 
 ### Step 2.1 - Create a CA and the agent's server certificate
 
