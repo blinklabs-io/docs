@@ -146,6 +146,27 @@ openssl x509 -in tls.crt -pubkey -noout \
 Compute each `sign_client_spki_sha256` entry the same way, from the
 producer's client certificate.
 
+### TLS material rotation and staged-key attestation
+
+With Bursa v0.33.0 or later, Bursa checks the attested listener certificate,
+private key, and client CA file at each TLS handshake. Publish each replacement
+as a complete file, such as by renaming the completed file into place or by
+swapping a Kubernetes Secret volume. New sessions use a complete changed file;
+established sessions continue running with the materials they already use.
+Bursa keeps TLS 1.3 and HTTP/2 behavior unchanged. If a reload fails, Bursa
+keeps the last valid certificate and key together and continues to use the last
+valid client CA bundle. Bursa parses a client CA bundle as a whole, so an
+incomplete or partially written bundle rejects the entire reload rather than
+being used in part.
+
+When no dedicated staged-key attestation key is configured, staged-key
+attestations use the active attested listener TLS key. Use its
+`server_spki_sha256` pin, and expect that attestation identity to follow TLS
+key rotations. When `staged_key_attestation_key_file` configures a dedicated
+ML-DSA-65 key, staged-key attestations use that separate identity instead; use
+the `attestation_spki_sha256` value from the staged-key output rather than
+`server_spki_sha256`.
+
 ## Configure the DingoNode
 
 Create two Secrets in the same namespace as the `DingoNode` resource. The
