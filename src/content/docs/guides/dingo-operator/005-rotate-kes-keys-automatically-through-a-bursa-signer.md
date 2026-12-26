@@ -275,9 +275,13 @@ rotation falls back to `kes_vkeys`.
 
 The operator drives the agent with the control role on the same address as
 signing. The agent admits only a client whose certificate key is pinned in
-`control_client_spki_sha256` on the pool's profile. Control permission does not
-grant signing permission, so this is a separate certificate from the
-producer's.
+The agent admits only a client whose CA-verified certificate matches an SPKI pin
+in `control_client_spki_sha256` or an exact CommonName in
+`control_client_common_names` on the pool's profile. Control permission does not
+grant signing permission, so this is a separate role and certificate from the
+producer's. The separate `sign_client_spki_sha256` and
+`sign_client_common_names` lists grant the sign role. A role can contain both
+SPKI pins and CommonNames.
 
 Issue a client certificate from the CA in the agent's `attested_client_ca_file`,
 compute its pin as above, and add it to the profile:
@@ -288,13 +292,25 @@ kes_agent:
     - name: pool-a
       # ...
       control_client_spki_sha256:
-        - "<hex sha256 of the operator's control certificate SPKI>"
+         - "<hex sha256 of the operator's control certificate SPKI>"
+       # Alternative to an SPKI pin; use the exact CommonName from a CA-verified
+       # client certificate. The subject must contain only this non-empty name.
+       # control_client_common_names:
+       #   - "dingo-operator-control"
 ```
 
 The remote role lists need the TLS listener with client certificate
-verification. The agent refuses to start with one when
+verification. The agent matches CommonNames exactly after trimming surrounding
+spaces, and it rejects empty names. The client certificate must contain exactly
+one non-empty CommonName and no other subject attributes; SAN values do not
+satisfy a CommonName entry. A control list never grants signing, and a sign list
+never grants control. The agent refuses to start with either list when
 `attested_listen_address` or `attested_client_ca_file` is unset or
-`attested_plaintext` is set.
+`attested_plaintext` is set. The KES-agent CA parser requires every PEM block to
+be a complete, parseable certificate and keeps the previous CA pool when a
+replacement fails. See the [Bursa configuration
+reference](/guides/bursa/009-configuration-reference/) for the complete
+CommonName, CA parsing and reload rules.
 
 ## Configure the DingoNode
 
