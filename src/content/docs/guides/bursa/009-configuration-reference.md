@@ -497,7 +497,7 @@ Configure the legacy API under the `api` YAML key.
 
 A non-loopback legacy API listener must provide both readable TLS files and exactly one bearer trust source: `api.jwt_secret` or `api.jwks_url`. Bursa rejects startup unless it receives exactly one source. When an operator configures either trust source, `api.jwt_audience` is mandatory and every bearer token must carry the same value in its `aud` claim; Bursa rejects a missing or mismatched audience. An HS256 secret must contain at least 32 bytes. A JWKS URL must use HTTPS, while loopback development can use HTTP. API TLS requires TLS 1.3 or later. When `api.require_hybrid_tls` is `true`, Bursa requires both API TLS files and rejects classical-only clients during the TLS handshake.
 
-For operators troubleshooting token rejection, the legacy API JWT validator rejects any JWT segment containing carriage-return or line-feed characters, treats a `MapClaims` `exp` value of `0` as expired, and rejects an invalid `aud` claim type with `ErrInvalidType`. Expired-token diagnostics include how long ago the token expired.
+For operators troubleshooting token rejection, the legacy API JWT v5.4.0 validator rejects any JWT segment containing carriage-return or line-feed characters, treats a `MapClaims` `exp` value of `0` as expired, and rejects an invalid `aud` claim type with `ErrInvalidType`. Expired-token diagnostics include how long ago the token expired.
 
 The default API listener uses loopback. Bursa can keep loopback development in plaintext when operators omit TLS files, but Bursa requires TLS and bearer authentication for a non-loopback listener.
 
