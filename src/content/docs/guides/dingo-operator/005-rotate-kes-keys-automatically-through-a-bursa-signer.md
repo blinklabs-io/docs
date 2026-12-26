@@ -70,8 +70,16 @@ created or stored by the operator.
 ### Create the certificates
 
 The operator connects to the signer with a TLS client certificate. The signer
-verifies it against `signer.client_ca_cert` and takes the caller's identity from
-it: the first URI SAN, else the first DNS SAN, else the common name.
+verifies its chain against `signer.client_ca_cert` and derives the caller's
+identity only from the TLS stack's verified leaf certificate: the first URI SAN,
+else the first DNS SAN, else the CommonName. An unverified peer certificate never
+maps to a caller and cannot satisfy a caller grant.
+
+Set `signer.require_cn_only_subject: true` when the signer should use a
+CommonName fallback only for a subject with exactly one non-empty CommonName and
+no other subject attributes. URI SAN and DNS SAN identities keep their existing
+precedence. The setting uses `SIGNER_REQUIRE_CN_ONLY_SUBJECT` and requires
+`signer.client_ca_cert`.
 
 Use a CA dedicated to this signer, which issues only the signer's server
 certificate and its callers' client certificates. The signer accepts any
@@ -115,7 +123,8 @@ signer:
   tls_cert_file: "/etc/bursa/signer/tls/server.crt"
   tls_key_file: "/etc/bursa/signer/tls/server.key"
   client_ca_cert: "/etc/bursa/signer/tls/client-ca.crt"
-  require_client_cert: true
+  require_client_cert: true             # env: SIGNER_REQUIRE_CLIENT_CERT
+  require_cn_only_subject: true         # env: SIGNER_REQUIRE_CN_ONLY_SUBJECT
   watermark:
     type: "file"
     path: "/var/lib/bursa/signer/watermark.sqlite"
@@ -147,7 +156,22 @@ signer:
   CA that issued the client certificates; copy `signer-ca.crt` to the path it
   names. The signer refuses to start with `client_ca_cert` set but no server
   certificate and key. `require_client_cert: true` makes a verified client
-  certificate mandatory on every connection.
+  certificate mandatory on every connection. The signer derives its caller
+  identity from the verified leaf certificate, never from an unverified peer
+  certificate.
+- **CommonName subjects.** `require_cn_only_subject: true` applies only to the
+  CommonName fallback. It requires exactly one non-empty CommonName and no other
+  subject attributes; the example client certificate meets this requirement.
+- **Certificate rotation.** Bursa checks the signer certificate, key and client
+  CA files for changes before each new TLS handshake. New handshakes use complete
+  replacement files without a signer restart, while established connections stay
+  open. TLS 1.3 and HTTP/2 behavior remains unchanged. A failed replacement
+  leaves the last known good certificate, key or CA pool in use. The signer skips
+  complete non-certificate PEM blocks in `client_ca_cert`, but rejects incomplete
+  PEM blocks and certificates that it cannot parse, so it never loads a partial CA
+  bundle. Publish complete files atomically. See the [Bursa configuration
+  reference](/guides/bursa/009-configuration-reference/) for the complete reload
+  and CA parsing rules.
 - **Listen address.** A non-loopback address requires TLS, or the signer
   refuses to start. Listen only on the address the operator reaches, not
   `0.0.0.0`.
