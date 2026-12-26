@@ -232,9 +232,9 @@ TLS private key, and the signer identifies it by the current
 `server_spki_sha256`. The operator sends that attestation with the opcert request,
 and the signer certifies the key when the agent is pinned for the cold key. A TLS
 private-key rotation changes the attestation identity, so update
-`kes_agents[].spki_sha256` to the current server SPKI before accepting an
-attestation from the new key. Renewing the certificate on the same private key
-does not change the SPKI pin.
+`kes_agents[].spki_sha256` to the current server SPKI and restart the signer
+before accepting an attestation from the new key. Renewing the certificate on the
+same private key does not change the SPKI pin.
 
 With a dedicated `staged_key_attestation_key_file`, the agent signs attestations
 with its ML-DSA-65 identity instead. The signer must pin the
