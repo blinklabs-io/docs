@@ -9,6 +9,7 @@ description: Notas de la versión de Bursa
 
 Cada versión enlaza a las notas completas. La versión más reciente aparece primero.
 
+- Versión: v0.33.0 - *[Ver notas de la versión](../v0-33-0)*
 - Versión: v0.30.0 - *[Ver notas de la versión](../v0-30-0)*
 - Versión: v0.28.0 - *[Ver notas de la versión](../v0-28-0)*
 - Versión: v0.26.0 - *[Ver notas de la versión](../v0-26-0)*
