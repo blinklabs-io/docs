@@ -132,7 +132,7 @@ Cada subcomando imprime la respuesta del agente como JSON y codifica en hexadeci
 
 El comando termina con un estado distinto de cero cuando el agente rechaza una solicitud. Cada solicitud tiene un límite de 30 segundos; la cancelación detiene de inmediato la lectura o escritura bloqueada del socket.
 
-Bursa comprueba los archivos `attested_tls_cert_file`, `attested_tls_key_file` y `attested_client_ca_file` durante cada handshake TLS. Aplica los cambios a los nuevos handshakes, mantiene las sesiones establecidas y conserva TLS 1.3 y HTTP/2. Publique cada certificado, clave y paquete CA completo; Bursa analiza estrictamente el paquete CA y no aplica una publicación parcial. Si una recarga falla, el agente conserva el último certificado, clave y paquete CA válidos.
+Bursa comprueba los archivos `attested_tls_cert_file`, `attested_tls_key_file` y `attested_client_ca_file` durante cada handshake TLS. Aplica los cambios a los nuevos handshakes, mantiene las sesiones establecidas y conserva TLS 1.3. Publique cada certificado, clave y paquete CA completo; Bursa analiza estrictamente el paquete CA y no aplica una publicación parcial. Si una recarga falla, el agente conserva el último certificado, clave y paquete CA válidos.
 
 La rotación de una clave KES sigue este orden: generar la clave staged, emitir sin conexión su certificado operativo con la clave fría del pool, instalar el certificado y comprobar el resultado con `info`. El agente no emite el certificado operativo.
 

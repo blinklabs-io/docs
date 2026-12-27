@@ -152,7 +152,7 @@ private key, and client CA file at each TLS handshake. Publish each replacement
 as a complete file, such as by renaming the completed file into place or by
 swapping a Kubernetes Secret volume. New sessions adopt each complete replacement;
 established sessions continue running with the materials they already use.
-Bursa keeps TLS 1.3 and HTTP/2 behavior unchanged. If a reload fails, Bursa
+Bursa keeps TLS 1.3 behavior unchanged. If a reload fails, Bursa
 keeps the last valid certificate and key together and continues to use the last
 valid client CA bundle. Bursa parses a client CA bundle as a whole, so Bursa
 rejects the entire reload when an incomplete or partially written bundle arrives

@@ -125,7 +125,7 @@ http://localhost:8080/swagger/index.html
 
 この設定では、Bursaはアテステーション対応リスナーで相互TLS（mTLS）とクライアント証明書の検証を行い、検証済みクライアント証明書のSPKI SHA-256が対象プロファイルの `control_client_spki_sha256` に登録されているか、証明書のCommonNameが `control_client_common_names` に登録されている場合にだけリモート制御を許可します。CommonNameは検証済み証明書の、他の属性を持たない単一のCommonNameと完全一致し、リスト内の前後の空白を除いた空でない名前を使用します。SPKIリストとCommonNameリストは併用できます。単一プロファイルでは、制御の許可リストに対応する環境変数として `KESAGENT_CONTROL_CLIENT_SPKI_SHA256` と `KESAGENT_CONTROL_CLIENT_COMMON_NAMES` を使用します。リモート署名には別の `sign_client_spki_sha256` または `sign_client_common_names` と、`KESAGENT_SIGN_CLIENT_SPKI_SHA256` または `KESAGENT_SIGN_CLIENT_COMMON_NAMES` を使用します。制御の許可は署名を許可せず、署名の許可は制御を許可しません。リモートで許可するコマンドは `info`、`gen-staged-key`、`install-key` です。Bursaはリモートの `drop-key` を拒否するため、`drop-key` はローカル制御ソケットからのみ実行できます。ローカルの `drop-key` は共有ストアからも選択したレコードを削除します。詳細は[設定リファレンス](../009-configuration-reference#remote-listener)を参照してください。
 
-TLS証明書、TLS鍵、クライアントCAファイルを変更すると、Bursaは次回のTLSハンドシェイクから新しい接続に新しいファイルを使用し、既存のセッションを中断しません。運用側は各ファイルを完全な内容で用意してからリネームで公開し、クライアントCAバンドルに解析可能な証明書PEMをすべて含めます。読み込みに失敗すると、Bursaは直前に証明書と鍵を同時に読み込めた組み合わせ、および最後に正常に読み込めたCAバンドルを使い続けます。TLS 1.3とHTTP/2の動作は維持されます。
+TLS証明書、TLS鍵、クライアントCAファイルを変更すると、Bursaは次回のTLSハンドシェイクから新しい接続に新しいファイルを使用し、既存のセッションを中断しません。運用側は各ファイルを完全な内容で用意してからリネームで公開し、クライアントCAバンドルに解析可能な証明書PEMをすべて含めます。読み込みに失敗すると、Bursaは直前に証明書と鍵を同時に読み込めた組み合わせ、および最後に正常に読み込めたCAバンドルを使い続けます。TLS 1.3の動作は維持されます。
 
 #### KES 鍵のローテーション
 
