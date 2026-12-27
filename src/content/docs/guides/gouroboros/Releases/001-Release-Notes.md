@@ -12,6 +12,8 @@ description: gOuroboros Release Notes
 - Version: v0.231.0 - *[View Release Notes](../v0-231-0)*
   * Strengthened Leios request handling by exporting `protocol.SendQueueSize` as `80`, limiting outstanding `LeiosVotes` `Sync` requests to that capacity, refilling `LeiosNotify` requests independently of reply consumption, and making `Stop` return without waiting for reply delivery while discarding replies after shutdown begins.
   * Tightened Conway decoding compatibility by rejecting misplaced CBOR tags, including tag `55799` and tags `2` and `3` bignums where unsigned integers are expected; rejecting Plutus V4 reference scripts in Conway outputs and collateral returns; rejecting reward key and reward script addresses as transaction outputs; wrapping these refusals in `common.ErrDecodeNotAccepted`; and ensuring BlockFetch raw fallback does not bypass refusals the decoder can represent.
+  * Stabilized protocol test reliability by waiting for signals instead of fixed time windows, reducing CI flakiness.
+  * Updated the golangci-lint GitHub Action from `v9.3.0` to `v10.0.0`.
 - Version: v0.230.1 - *[View Release Notes](../v0-230-1)*
   * Added the public `NewDijkstraBlockTransactionFromCbor` API for decoding a single Dijkstra block transaction from CBOR while rejecting any trailing data.
   * Improved Conway and Dijkstra CBOR validation by rejecting duplicate set members, withdrawals, certificates, pool owners, proposal procedures, sub-transaction IDs, guard credentials, and key hashes, while safely handling typed-nil certificates.
