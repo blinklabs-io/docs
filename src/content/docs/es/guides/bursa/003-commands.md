@@ -24,6 +24,8 @@ Actualmente hay 11 categorías de comandos que Bursa puede ejecutar, lo que la c
 > 10. [sign](#sign) - Firma y verificación de mensajes CIP-8/CIP-30
 > 11. [signer](#signer) - Servicio de firma remota
 
+En los comandos `cert` y `address`, cada archivo de clave de verificación debe ser un sobre JSON o de texto cuyo tipo corresponda al rol que espera el comando. Bursa rechaza los sobres de otros roles y las claves sin sobre; `--kes-vkey` conserva la compatibilidad con las formas bech32 y hexadecimal, además de aceptar un sobre de clave KES.
+
 ***
 
 <a name="wallet"></a>
@@ -81,7 +83,7 @@ http://localhost:8080/swagger/index.html
 
 ![bursa-swagger](/bursa-swagger.png)
 
-Cuando la API heredada escucha en una dirección que no sea de loopback, configure TLS y exactamente una fuente de confianza bearer. Consulte la [referencia de configuración](../009-configuration-reference).
+Cuando la API heredada escucha en una dirección que no sea de loopback, configure TLS 1.3 o posterior y exactamente una fuente de confianza bearer. Consulte la [referencia de configuración](../009-configuration-reference).
 
 ***
 
@@ -105,7 +107,13 @@ Compruebe la preparación del agente con el siguiente comando:
 
 El comando termina correctamente solo cuando el agente está preparado. El comando sirve como una prueba de preparación `exec`.
 
-Consulte la [referencia de configuración](../009-configuration-reference) para `kes_agent.mode`, `kes_agent.service_socket`, `kes_agent.control_socket`, `kes_agent.service_socket_mode`, `kes_agent.control_socket_mode`, `kes_agent.cold_vkey_file`, `kes_agent.cold_vkey_hex`, `kes_agent.system_start`, `kes_agent.slot_length`, `kes_agent.slots_per_kes_period`, `kes_agent.max_kes_evolutions`, `kes_agent.evolve_interval` y `kes_agent.guard_file`.
+### Formatos de encabezado en modo `sign`
+
+En modo `sign`, `message` acepta un cuerpo de encabezado Praos (Babbage/Conway) con exactamente 10 campos o un cuerpo nativo Dijkstra con exactamente 12 campos. El cuerpo debe usar CBOR sin etiquetas y no puede incluir bytes finales; Bursa rechaza cuerpos sobredimensionados o malformados y cualquier cantidad de campos que no sea 10 ni 12. En un cuerpo Dijkstra, CBOR debe representar el tamaño de `leios_announcement` como un entero sin signo.
+
+Bursa aplica estas comprobaciones antes de enrutar el perfil, ejecutar las comprobaciones de autorización y protección o firmar el mensaje. El enrutamiento del perfil y la firma usan el mismo analizador estricto, por lo que un cuerpo malformado no puede enrutarse a un perfil. Una solicitud rechazada no cambia el límite inferior del período ni el registro de la última ranura firmada. Cuando la solicitud es válida, la firma cubre los bytes originales de `message`. Consulte la [referencia de configuración](../009-configuration-reference) y el [protocolo de KES-agent](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md) para obtener más información.
+
+Consulte la [referencia de configuración](../009-configuration-reference) para `kes_agent.mode`, `kes_agent.service_socket`, `kes_agent.control_socket`, `kes_agent.service_socket_mode`, `kes_agent.control_socket_mode`, `kes_agent.cold_vkey_file`, `kes_agent.cold_vkey_hex`, `kes_agent.staged_key_attestation_key_file`, `kes_agent.system_start`, `kes_agent.slot_length`, `kes_agent.slots_per_kes_period`, `kes_agent.max_kes_evolutions`, `kes_agent.evolve_interval` y `kes_agent.guard_file`.
 
 ### Controlar un agente KES en ejecución
 
@@ -120,15 +128,17 @@ Las opciones de control son:
 Los subcomandos disponibles son:
 
 - `info`: muestra el estado de las claves del agente.
-- `gen-staged-key`: genera una clave KES en estado staged y muestra su clave de verificación. `--out` es opcional; con esta opción, el comando imprime primero la respuesta y después escribe la clave como sobre de `cardano-cli`. El comando no sobrescribe un archivo existente. Con `--attestation-out <path>`, el comando guarda en un archivo JSON la atestación firmada de la clave staged que devuelve el agente. El firmante puede usar el archivo como `attestation` en la solicitud de certificado operativo. El agente devuelve la atestación solo cuando ejecuta un listener TLS atestado con una identidad TLS de atestación. Si no devuelve una atestación, la solicitud de `--attestation-out` produce un error y no crea un archivo vacío.
+- `gen-staged-key`: genera una clave KES en estado staged y muestra su clave de verificación. `--out` es opcional; con esta opción, el comando imprime primero la respuesta y después escribe la clave como sobre de `cardano-cli`. El comando no sobrescribe un archivo existente. Con `--attestation-out <path>`, el comando guarda en un archivo JSON la atestación firmada de la clave staged que devuelve el agente. El firmante puede usar el archivo como `attestation` en la solicitud de certificado operativo. El agente devuelve la atestación solo cuando ejecuta un listener TLS atestado en modo `sign`. Sin `kes_agent.staged_key_attestation_key_file`, cada atestación usa la clave TLS activa del listener atestado; después de una rotación TLS, las atestaciones siguientes usan la nueva clave sin reiniciar el agente. Con `kes_agent.staged_key_attestation_key_file`, Bursa usa una identidad ML-DSA-65 dedicada que no cambia con la rotación TLS. Si no devuelve una atestación, la solicitud de `--attestation-out` produce un error y no crea un archivo vacío.
 - `install-key`: instala la clave staged mediante un certificado operativo. Requiere `--opcert` y lee un sobre de `cardano-cli` de tipo `NodeOperationalCertificate`.
-- `drop-key`: elimina material de clave. Requiere `--target`, cuyo valor debe ser `staged`, `active` o `all`.
+- `drop-key`: elimina material de clave. Requiere `--target`, cuyo valor debe ser `staged`, `active` o `all`. El comando elimina los registros correspondientes del almacén compartido y borra la clave local, por lo que las réplicas dejan de servirla después de sincronizarse y un reinicio no la vuelve a cargar. También elimina las entregas `KeyPush` pendientes. Si falla la eliminación del almacén, el agente borra la clave local, devuelve un error y permite repetir el comando cuando el almacén vuelva a estar disponible.
 
-El listener atestado debe usar TLS y verificar el certificado del cliente mediante `attested_client_ca_file`. Bursa compara la huella SHA-256 del SPKI del certificado con `kes_agent.control_client_spki_sha256` del perfil autorizado. Una sesión remota de control solo admite `info`, `gen-staged-key` e `install-key`; `drop-key` solo funciona mediante el socket de control local. Un pin de control no concede autorización para firmar: la firma remota usa `sign_client_spki_sha256` por separado.
+El listener atestado admite control remoto solo mediante TLS con certificados de cliente verificados por `attested_client_ca_file`. Para el control, autorice certificados mediante `control_client_spki_sha256` o `control_client_common_names`; para la firma, use `sign_client_spki_sha256` o `sign_client_common_names`. Las listas CommonName también están disponibles mediante `KESAGENT_CONTROL_CLIENT_COMMON_NAMES` y `KESAGENT_SIGN_CLIENT_COMMON_NAMES`. Bursa recorta los espacios de cada entrada, rechaza entradas vacías y compara los nombres exactamente con el CommonName de un certificado de cliente verificado. El sujeto del certificado debe contener exactamente un CommonName no vacío y ningún otro atributo. Las listas SPKI y CommonName pueden coexistir, y cualquiera de ellas puede autorizar el rol correspondiente. La autorización de control no concede autorización para firmar. Una sesión remota de control solo admite `info`, `gen-staged-key` e `install-key`; `drop-key` solo funciona mediante el socket de control local. Consulte la [referencia de configuración](../009-configuration-reference) para colocar estas listas en el nivel superior o dentro de cada perfil.
 
-Cada subcomando imprime la respuesta del agente como JSON y codifica en hexadecimal los campos de bytes. Cuando la respuesta incluye una atestación, la salida también incluye `attestation_spki_sha256` y permite comparar la huella SHA-256 del SPKI con el pin del agente.
+Cada subcomando imprime la respuesta del agente como JSON y codifica en hexadecimal los campos de bytes. Cuando la respuesta incluye una atestación, la salida también incluye `attestation_spki_sha256`, que identifica la clave que firmó la atestación. Use este pin en `opcerts[].kes_agents[].spki_sha256` cuando configure `kes_agent.staged_key_attestation_key_file`; sin ese archivo, use el pin de la clave TLS activa que Bursa registra como `server_spki_sha256`. La respuesta omite `attestation_spki_sha256` cuando no incluye una atestación.
 
 El comando termina con un estado distinto de cero cuando el agente rechaza una solicitud. Cada solicitud tiene un límite de 30 segundos; la cancelación detiene de inmediato la lectura o escritura bloqueada del socket.
+
+Bursa comprueba los archivos `attested_tls_cert_file`, `attested_tls_key_file` y `attested_client_ca_file` durante cada handshake TLS. Aplica los cambios a los nuevos handshakes, mantiene las sesiones establecidas y conserva TLS 1.3. Publique cada certificado, clave y paquete CA completo; Bursa analiza estrictamente el paquete CA y no aplica una publicación parcial. Si una recarga falla, el agente conserva el último certificado, clave y paquete CA válidos.
 
 La rotación de una clave KES sigue este orden: generar la clave staged, emitir sin conexión su certificado operativo con la clave fría del pool, instalar el certificado y comprobar el resultado con `info`. El agente no emite el certificado operativo.
 
@@ -249,6 +259,7 @@ Cuando la configuración incluye backends con perfil, use `--profile <perfil-con
   --tls-key-file /etc/bursa/workload.key \
   --client-ca-file /etc/bursa/signer-ca.crt \
   --profile pool@mainnet --profile pool@preview \
+  --require-hybrid-tls \
   --create-profile-counter pool@mainnet
 ```
 
@@ -263,10 +274,11 @@ Una VM de Confidential Space no tiene almacenamiento persistente. Para ejecutar 
   --tls-secret "projects/$PROJECT/secrets/$TLS_SECRET" \
   --wif-credentials /etc/bursa/wif.json \
   --client-ca-file /etc/bursa/signer-ca.crt \
-  --profile pool@mainnet --profile pool@preview
+  --profile pool@mainnet --profile pool@preview \
+  --require-hybrid-tls
 ```
 
-`--state-secret` no se puede combinar con `--wrapped-key-file`, `--counter-bucket` ni `--counter-object`, y `--tls-secret` no se puede combinar con `--tls-cert-file` ni `--tls-key-file`. Cada contador de perfil es un registro dentro del secreto de estado en lugar de un objeto de Cloud Storage. Bursa no crea ninguno de los dos secretos y en este modo nunca genera una clave fría de pool: un inicio normal falla hasta que una importación escribe la clave en el secreto de estado. La CA de clientes y la configuración de Workload Identity Federation no son secretas; inclúyelas en una imagen derivada de la imagen de Bursa. Consulta [Persistencia de la custodia de Confidential Space](/es/guides/bursa/009-configuration-reference/#confidential-space-custody-persistence) para los permisos y el comportamiento ante fallos.
+`--state-secret` no se puede combinar con `--wrapped-key-file`, `--counter-bucket` ni `--counter-object`, y `--tls-secret` no se puede combinar con `--tls-cert-file` ni `--tls-key-file`. Cada contador de perfil es un registro dentro del secreto de estado en lugar de un objeto de Cloud Storage. Bursa no crea ninguno de los dos secretos y en este modo nunca genera una clave fría de pool: un inicio normal falla hasta que una importación escribe la clave en el secreto de estado. La CA de clientes y la configuración de Workload Identity Federation no son secretas; inclúyelas en una imagen derivada de la imagen de Bursa. `--require-hybrid-tls` está desactivado de forma predeterminada. Con esta opción, Bursa solo permite la negociación X25519MLKEM768 y rechaza el inicio si faltan los requisitos TLS o HTTPS, en lugar de continuar con una conexión que no cumpla la opción. Consulta [Persistencia de la custodia de Confidential Space](/es/guides/bursa/009-configuration-reference/#confidential-space-custody-persistence) para los permisos y el comportamiento ante fallos.
 
 #### Importar una clave fría de pool existente
 
@@ -282,10 +294,11 @@ Inicia la carga de trabajo una vez en modo de importación sobre un secreto de e
   --state-secret "projects/$PROJECT/secrets/$STATE_SECRET" \
   --tls-secret "projects/$PROJECT/secrets/$TLS_SECRET" \
   --wif-credentials /etc/bursa/wif.json \
-  --client-ca-file /etc/bursa/signer-ca.crt
+  --client-ca-file /etc/bursa/signer-ca.crt \
+  --require-hybrid-tls
 ```
 
-`--import` requiere `--state-secret` y `--import-authority-file`, y excluye `--profile` y `--create-profile-counter`, porque los perfiles llegan en la solicitud de importación. `--import-authority-file` contiene la clave pública Ed25519 en hexadecimal de la autoridad de aprovisionamiento, que debe ser distinta de la identidad TLS del cliente firmante. En modo de importación la carga de trabajo solo sirve las rutas de importación, nunca firma y termina tras una importación correcta.
+`--import` requiere `--state-secret` y `--import-authority-file`, y excluye `--profile` y `--create-profile-counter`, porque los perfiles llegan en la solicitud de importación. `--import-authority-file` contiene la clave pública de la autoridad de aprovisionamiento, que puede usar Ed25519 o ML-DSA-65 y debe ser distinta de la identidad TLS del cliente firmante. En modo de importación la carga de trabajo solo sirve las rutas de importación, nunca firma y termina tras una importación correcta.
 
 Ejecuta el cliente de importación en la máquina que guarda la clave fría:
 
@@ -301,10 +314,11 @@ Ejecuta el cliente de importación en la máquina que guarda la clave fría:
   --signing-key-file pool-cold.skey \
   --vkey-file pool-cold.vkey \
   --authority-key-file import-authority.key \
+  --require-hybrid-tls \
   --profile pool@mainnet=8 --profile pool@preview=0
 ```
 
-El cliente verifica el token de atestación de la carga de trabajo, incluidos la audiencia y el digest de la imagen, antes de sellar la clave para la carga de trabajo y enviarla. `--signing-key-file` debe ser el archivo `StakePoolSigningKey_ed25519` no extendido y debe derivar la clave de `--vkey-file`. `--authority-key-file` contiene la semilla Ed25519 en hexadecimal de la autoridad de aprovisionamiento. Cada `--profile` es `NAME=NEXT`, donde `NEXT` es el siguiente número de emisión de certificado operativo que ese perfil puede firmar: uno más que el número de emisión más alto firmado con ese perfil, esté o no en la cadena, y nunca menor que el contador en cadena del pool en la red de ese perfil más uno. Usa `0` para un perfil que nunca ha emitido. Deja primero de emitir certificados con el firmante anterior; la carga de trabajo no puede corregir `NEXT` después de la importación.
+El cliente verifica el token de atestación de la carga de trabajo, incluidos la audiencia y el digest de la imagen, antes de sellar la clave para la carga de trabajo y enviarla. `--signing-key-file` debe ser el archivo `StakePoolSigningKey_ed25519` no extendido y debe derivar la clave de `--vkey-file`. `--authority-key-file` contiene la clave de autoridad de aprovisionamiento Ed25519 o ML-DSA-65. Cada `--profile` es `NAME=NEXT`, donde `NEXT` es el siguiente número de emisión de certificado operativo que ese perfil puede firmar: uno más que el número de emisión más alto firmado con ese perfil, esté o no en la cadena, y nunca menor que el contador en cadena del pool en la red de ese perfil más uno. Usa `0` para un perfil que nunca ha emitido. Deja primero de emitir certificados con el firmante anterior; la carga de trabajo no puede corregir `NEXT` después de la importación.
 
 Para compartir una sola clave entre todos los perfiles, usa una ruta normal para `--signing-key-file` y otra para `--vkey-file`, como en el ejemplo anterior. Para asignar una clave distinta a cada perfil, repite ambas opciones con entradas `NAME=FILE` que usen exactamente los mismos nombres de perfil:
 
@@ -339,10 +353,16 @@ El comando `bursa nitro enclave` requiere `--signer-authority-file` junto con `-
   --server-key-file /etc/bursa/nitro/server-key.pem \
   --client-ca-file /etc/bursa/nitro/proxy-ca.pem \
   --provision-authority-file /etc/bursa/nitro/provision-authority.hex \
-  --signer-authority-file /etc/bursa/nitro/signer-authority.hex
+  --signer-authority-file /etc/bursa/nitro/signer-authority.hex \
+  --profile PROFILE_A --profile PROFILE_B \
+  --require-hybrid-tls
 ```
 
-`bursa nitro proxy` admite `--socket-mode` para controlar el acceso al socket. Use, por ejemplo, `--socket-mode 0660` para permitir el acceso al grupo; el comando rechaza los modos con permisos de escritura para todo el mundo:
+Estos archivos de autoridad aceptan entradas Ed25519 o ML-DSA-65. Repite `--profile` para servir hasta ocho perfiles con contadores independientes. El enclave solo atiende solicitudes de los perfiles configurados y vincula la evidencia de inventario y las respuestas al perfil seleccionado.
+
+`--require-hybrid-tls` está desactivado de forma predeterminada. Esta opción hace que el enclave solo negocie X25519MLKEM768 y rechace el inicio o la conexión si la configuración TLS/HTTPS no cumple los requisitos; Bursa no continúa con una negociación clásica.
+
+`bursa nitro proxy` admite `--socket-mode` para controlar el acceso al socket y `--require-hybrid-tls` para exigir la negociación X25519MLKEM768 con el enclave:
 
 ```sh
 ./bursa nitro proxy \
@@ -353,8 +373,11 @@ El comando `bursa nitro enclave` requiere `--signer-authority-file` junto con `-
   --client-cert-file /etc/bursa/nitro/proxy.pem \
   --client-key-file /etc/bursa/nitro/proxy-key.pem \
   --enclave-server-name "$ENCLAVE_SERVER_NAME" \
-  --socket /run/bursa/nitro.sock --socket-mode 0660
+  --socket /run/bursa/nitro.sock --socket-mode 0660 \
+  --require-hybrid-tls
 ```
+
+Use, por ejemplo, `--socket-mode 0660` para permitir el acceso al grupo; el comando rechaza los modos con permisos de escritura para todo el mundo. `--require-hybrid-tls` hace que Bursa rechace una configuración sin los requisitos TLS/HTTPS necesarios en lugar de ignorar la exigencia.
 
 ***
 

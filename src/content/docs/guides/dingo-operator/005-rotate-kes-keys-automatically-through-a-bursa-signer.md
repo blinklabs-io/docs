@@ -22,14 +22,16 @@ per-key entry where it applies. The per-key entry is also what the operator
 falls back to, and what a rotation that stops names in its status message.
 
 This page covers dingo-operator v0.7.1 (chart 0.11.1) and Bursa v0.28.0 or later,
-the first release with `kes_agents`.
+ the first release with `kes_agents`. Use Bursa v0.33.0 or later for the verified
+ mTLS identity, TLS file reload, CommonName authorization, and dynamic attestation
+ behavior described in this guide.
 
 ## How the parts connect
 
 | Part | Role | Configured with |
 | --- | --- | --- |
 | Bursa signer | Holds the cold key outside the cluster and issues the operational certificate. | `bursa signer` YAML: `signer.tls_cert_file`, `signer.client_ca_cert`, `signer.callers` |
-| Bursa KES agent | Holds the KES key, stages each new key, and attests that it staged it. | `kes_agent` YAML: `control_client_spki_sha256` and the attested TLS listener |
+| Bursa KES agent | Holds the KES key, stages each new key, and attests that it staged it. | `kes_agent` YAML: `control_client_spki_sha256` or `control_client_common_names` and the attested TLS listener |
 | `DingoNode` | Names the signer, the agent and the client certificates the operator presents. | `spec.blockProducer.rotation.coldSigner` and `spec.blockProducer.signingAgent` |
 | Keys Secret | Holds `vrf.skey` and the operational certificate. The operator rewrites the certificate at each rotation. | `spec.blockProducer.keys.secretRef` |
 | Operator RBAC | Lets the operator read the Secrets above and update the keys Secret. | `rbac` values of the dingo-operator chart |
@@ -67,14 +69,22 @@ created or stored by the operator.
 ### Create the certificates
 
 The operator connects to the signer with a TLS client certificate. The signer
-verifies it against `signer.client_ca_cert` and takes the caller's identity from
-it: the first URI SAN, else the first DNS SAN, else the common name.
+verifies its chain against `signer.client_ca_cert` and derives the caller's
+identity only from the TLS stack's verified leaf certificate: the first URI SAN,
+else the first DNS SAN, else the CommonName. An unverified peer certificate never
+maps to a caller and cannot satisfy a caller grant.
+
+Set `signer.require_cn_only_subject: true` when the signer should use a
+CommonName fallback only for a subject with exactly one non-empty CommonName and
+no other subject attributes. URI SAN and DNS SAN identities keep their existing
+precedence. The setting uses `SIGNER_REQUIRE_CN_ONLY_SUBJECT` and requires
+`signer.client_ca_cert`.
 
 Use a CA dedicated to this signer, which issues only the signer's server
-certificate and its callers' client certificates. The signer accepts any
-certificate from that CA whose subject matches a caller, so a shared issuer
-lets any workload that can obtain such a certificate request opcerts. The
-commands below use one CA for both certificates.
+certificate and its callers' client certificates. The signer authorizes a
+CA-verified client certificate only when its derived identity matches a caller,
+so a shared issuer lets any workload that can obtain such a certificate request
+opcerts. The commands below use one CA for both certificates.
 
 ```sh
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
@@ -112,7 +122,8 @@ signer:
   tls_cert_file: "/etc/bursa/signer/tls/server.crt"
   tls_key_file: "/etc/bursa/signer/tls/server.key"
   client_ca_cert: "/etc/bursa/signer/tls/client-ca.crt"
-  require_client_cert: true
+  require_client_cert: true             # env: SIGNER_REQUIRE_CLIENT_CERT
+  require_cn_only_subject: true         # env: SIGNER_REQUIRE_CN_ONLY_SUBJECT
   watermark:
     type: "file"
     path: "/var/lib/bursa/signer/watermark.sqlite"
@@ -144,7 +155,22 @@ signer:
   CA that issued the client certificates; copy `signer-ca.crt` to the path it
   names. The signer refuses to start with `client_ca_cert` set but no server
   certificate and key. `require_client_cert: true` makes a verified client
-  certificate mandatory on every connection.
+  certificate mandatory on every connection. The signer derives its caller
+  identity from the verified leaf certificate, never from an unverified peer
+  certificate.
+- **CommonName subjects.** `require_cn_only_subject: true` applies only to the
+  CommonName fallback. It requires exactly one non-empty CommonName and no other
+  subject attributes; the example client certificate meets this requirement.
+- **Certificate rotation.** Bursa checks the signer certificate, key and client
+  CA files for changes before each new TLS handshake. New handshakes use complete
+  replacement files without a signer restart, while established connections stay
+  open. TLS 1.3 and HTTP/2 behavior remains unchanged. A failed replacement
+  leaves the last known good certificate, key or CA pool in use. The signer skips
+  complete non-certificate PEM blocks in `client_ca_cert`, but rejects incomplete
+  PEM blocks and certificates that it cannot parse, so it never loads a partial CA
+  bundle. Publish complete files atomically. See the [Bursa configuration
+  reference](/guides/bursa/009-configuration-reference/) for the complete reload
+  and CA parsing rules.
 - **Listen address.** A non-loopback address requires TLS, or the signer
   refuses to start. Listen only on the address the operator reaches, not
   `0.0.0.0`.
@@ -200,15 +226,30 @@ An entry like this is a manual step per rotation. The next section removes it.
 ## Remove the per-key grant
 
 Pin the agent that stages the keys. The agent signs each staged key together
-with its profile and the pool's cold key hash, using its TLS server key. The
-operator sends that attestation with the opcert request, and the signer
-certifies the key when the agent is pinned for the cold key.
+with its profile and the pool's cold key hash.
+Without a dedicated staged-key attestation key, it uses the active KES-agent
+TLS private key, and the signer identifies it by the current
+`server_spki_sha256`. The operator sends that attestation with the opcert request,
+and the signer certifies the key when the agent is pinned for the cold key. A TLS
+private-key rotation changes the attestation identity, so update
+`kes_agents[].spki_sha256` to the current server SPKI and restart the signer
+before accepting an attestation from the new key. Renewing the certificate on the
+same private key does not change the SPKI pin.
+
+With a dedicated `staged_key_attestation_key_file`, the agent signs attestations
+with its ML-DSA-65 identity instead. The signer must pin the
+`attestation_spki_sha256` value from `gen-staged-key`; TLS certificate and private
+key rotation does not change this dedicated identity. Repin the signer only when
+the dedicated ML-DSA-65 key changes. See the [Bursa command
+guide](/guides/bursa/003-commands/#kes-agent) for the attestation output and the
+[Bursa configuration reference](/guides/bursa/009-configuration-reference/)
+for the complete identity and reload rules.
 
 ### Pin the agent in the signer
 
-The pin is the SHA-256 of the agent's server key, 64 hex characters. The agent
-logs it at startup as `server_spki_sha256`. You can also compute it from the
-agent's server certificate:
+For the default TLS-key identity, the pin is the SHA-256 of the agent's current
+server key, 64 hex characters. The agent logs it as `server_spki_sha256`. Compute
+it from the agent's server certificate:
 
 ```sh
 openssl x509 -in tls.crt -pubkey -noout \
@@ -246,11 +287,14 @@ rotation falls back to `kes_vkeys`.
 
 ### Admit the operator to the agent's control role
 
-The operator drives the agent with the control role on the same address as
-signing. The agent admits only a client whose certificate key is pinned in
-`control_client_spki_sha256` on the pool's profile. Control permission does not
-grant signing permission, so this is a separate certificate from the
-producer's.
+The operator drives the agent with the control role on the same address used for
+signing. The agent admits only a client whose CA-verified certificate matches an SPKI pin
+in `control_client_spki_sha256` or an exact CommonName in
+`control_client_common_names` on the pool's profile. Control permission does not
+grant signing permission, so this is a separate role and certificate from the
+producer's. The separate `sign_client_spki_sha256` and
+`sign_client_common_names` lists grant the sign role. A role can contain both
+SPKI pins and CommonNames.
 
 Issue a client certificate from the CA in the agent's `attested_client_ca_file`,
 compute its pin as above, and add it to the profile:
@@ -262,12 +306,24 @@ kes_agent:
       # ...
       control_client_spki_sha256:
         - "<hex sha256 of the operator's control certificate SPKI>"
+      # Alternative to an SPKI pin; use the exact CommonName from a CA-verified
+      # client certificate. The subject must contain only this non-empty name.
+      # control_client_common_names:
+      #   - "dingo-operator-control"
 ```
 
 The remote role lists need the TLS listener with client certificate
-verification. The agent refuses to start with one when
+verification. The agent matches CommonNames exactly after trimming surrounding
+spaces, and it rejects empty names. The client certificate must contain exactly
+one non-empty CommonName and no other subject attributes; SAN values do not
+satisfy a CommonName entry. A control list never grants signing, and a sign list
+never grants control. The agent refuses to start with either list when
 `attested_listen_address` or `attested_client_ca_file` is unset or
-`attested_plaintext` is set.
+`attested_plaintext` is set. The KES-agent CA parser requires every PEM block to
+be a complete, parseable certificate and keeps the previous CA pool when a
+replacement fails. See the [Bursa configuration
+reference](/guides/bursa/009-configuration-reference/) for the complete
+CommonName, CA parsing and reload rules.
 
 ## Configure the DingoNode
 
@@ -445,7 +501,7 @@ ends the wait.
 | `RenewWindowTooLong` | `renewBeforePeriods` is not below the KES window. Lower it. |
 | `KeysSecretUnavailable` | The operator cannot read the keys Secret. Check that it exists. |
 | `ControlCertUnavailable`, `ControlCertInvalid` | The operator cannot read or use `controlClientCertSecretRef`. Check the Secret and `rbac.readSecretNames`. |
-| `AgentGenStagedKeyFailed`, `AgentInstallFailed`, `AgentInfoFailed` | The agent refused or did not answer a control command. Check that the control certificate's pin is in `control_client_spki_sha256` for the profile, and the agent's TLS settings. |
+| `AgentGenStagedKeyFailed`, `AgentInstallFailed`, `AgentInfoFailed` | The agent refused or did not answer a control command. Check that the control certificate's pin is in `control_client_spki_sha256` or its exact CommonName is in `control_client_common_names` for the profile, and check the agent's TLS settings. |
 | `AgentServesUnexpectedOpCert` | The agent serves a certificate that does not match the node's counter and the chain. The message names the counters. |
 | `ColdSignerUnavailable` | The operator could not set up the signer client. It could not read `mtlsSecretRef` (check `rbac.readSecretNames`), the Secret lacks `tls.crt` or `tls.key`, or the client configuration was rejected. The message says which. |
 | `IssueFailed` | The signer refused or did not answer. The message names the cause; see below. |
@@ -478,3 +534,14 @@ The operator also refuses to rotate when the keys Secret's bundle fails
 validation, which it reports as `KeysValid` `False` with reason `OpCertRejected`.
 The running node is not affected, but it keeps ageing toward KES expiry, so act
 before `REMAINING-KES` reaches zero.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

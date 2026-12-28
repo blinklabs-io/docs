@@ -23,7 +23,7 @@ Bursaは、`build`コマンドを通じて支払い検証鍵からCardanoウォ�
 アドレスコマンドで指定できるネットワーク値は `mainnet`、`preprod`、`preview`、`musashi`、`dijkstra` です。これらのAPIリクエスト（`POST /api/script/create`、`POST /api/script/address`、`POST /api/address/build`）では `testnet` を使用できず、指定するとHTTP 400のバリデーションエラーになります。
 - ベースアドレス (支払い + ステーク認証情報)
 ```
-./bursa address build --payment-key addr_vk1... --stake-key stake_vk1... --network mainnet
+./bursa address build --payment-key payment.vkey --stake-key stake.vkey --network mainnet
 ```
 
 - エンタープライズアドレス (支払いのみ)
@@ -31,13 +31,15 @@ Bursaは、`build`コマンドを通じて支払い検証鍵からCardanoウォ�
 ステーキング委任のないシンプルな支払いに役立ちます。
 
 ```
-./bursa address build --payment-key addr_vk1... --network mainnet --type enterprise
+./bursa address build --payment-key payment.vkey --network mainnet --type enterprise
 ```
 
 - 報酬アドレス (ステークのみ)
 ```
-./bursa address build --stake-key stake_vk1... --network mainnet --type reward
+./bursa address build --stake-key stake.vkey --network mainnet --type reward
 ```
+
+> **検証鍵の入力:** `--payment-key` には支払い検証鍵に対応する `cardano-cli` 検証鍵エンベロープファイルを、`--stake-key` にはステーク検証鍵に対応する `cardano-cli` 検証鍵エンベロープファイルを指定します。コマンドは裸のbech32/hex鍵値や別の役割のエンベロープを受け付けません。
 
 <a id="address-info"></a>
 

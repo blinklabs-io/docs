@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.97.0 Configuration Reference
-description: Complete, release-specific Dingo v0.97.0 configuration reference and example.
+title: Dingo v0.103.3 Configuration Reference
+description: Complete, release-specific Dingo v0.103.3 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.97.0. The complete
+This page covers the configuration shipped with Dingo v0.103.3. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.97.0/dingo.yaml.example).
-The same file is available in the [Dingo v0.97.0 source](https://github.com/blinklabs-io/dingo/blob/v0.97.0/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example).
+The same file is available in the [Dingo v0.103.3 source](https://github.com/blinklabs-io/dingo/blob/v0.103.3/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -32,11 +32,17 @@ for the main runtime choices.
 | Logging and TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | Select log output and secure supported API or Bark listeners. |
 | Storage and APIs | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Choose stored history, storage providers, transaction ordering, and application APIs. |
 | Consensus and plugin selection | `plugins.consensus` | Select the consensus provider used by the node. |
-| Bootstrap and synchronization | `mithril`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.chainSyncJumping`, `genesisBootstrap.controlGroups`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configure snapshot or genesis bootstrap, synchronization, and historical validation. |
-| Peer management | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | Set peer targets, source quotas, and inbound peer policy. |
+| Bootstrap and synchronization | `mithril`, `mithril.downloadMaxBytes`, `mithril.signer`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.chainSyncJumping`, `genesisBootstrap.controlGroups`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configure snapshot or genesis bootstrap, synchronization, and historical validation. |
+| Peer management | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | Set peer targets, source quotas, inbound peer policy, and transaction submission limits. |
 | Block production and ledger rules | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configure forging keys, multiple pool identities, safety thresholds, and optional ledger behaviors. |
 | Archives and database lifecycle | `bark*`, `historyExpiry`, `databaseLifecycle` | Serve or consume archive data, expire local history, and manage snapshots. |
 | Optional indexes and diagnostics | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configure optional indexing, authenticated registry refresh, parity diagnostics, caching, and startup validation. |
+
+### Known peer target
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Known peer target | `targetNumberOfKnownPeers` | `--target-known-peers` | — | `150` by default. `0` selects the default, and `-1` means unlimited. Dingo counts cold, warm, and hot peers together toward the target. When the total exceeds the configured target, Dingo removes only cold peers. |
 
 ### Relay port
 
@@ -46,6 +52,12 @@ port for connection attempts. Outbound connections therefore originate
 from the configured port, allowing remote peers to reuse them as duplex
 connections and reducing duplicate outbound connections.
 
+### Dingo native transaction submission
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Per peer transaction submission rate | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | `100` when unset. Limits inbound TxSubmission offers accepted from each peer per second. Set `0` to disable the limiter. Dingo rejects negative values during configuration validation. |
+
 ### Cardano node transaction submission
 
 Set these keys in the Cardano node configuration file. Dingo does not expose
@@ -53,15 +65,17 @@ these keys through a native CLI flag or environment variable.
 
 | Setting | Cardano node configuration key | Default and behavior |
 | --- | --- | --- |
-| Transaction submission logic | `TxSubmissionLogicVersion` | The embedded Musashi configuration sets `TxSubmissionLogicVersion` to `TxSubmissionLogicV2`. |
-| Minimum endorser-block offer lead | `LeiosMinOfferLead` | Sets the minimum slot lead above the immutable tip for an endorser block that Dingo offers to a peer. When omitted, Dingo uses `3600` slots. |
+| Transaction submission logic (legacy key) | `TxSubmissionLogicVersion` | This legacy Cardano node key remains accepted. The embedded Musashi configuration sets it to `TxSubmissionLogicV2`. |
+| Transaction submission logic (envelope key) | `Configuration.Network.TxSubmissionLogic` | Accepts exactly the string `V1` or a mapping containing a `V2` object. Dingo does not parse settings inside the `V2` object. |
 
-### Cardano node Version 2 envelope configuration
+### Cardano node envelope configuration (Versions 2 through 5)
 
-Dingo accepts both the existing flat Cardano node configuration and the Version 2
-envelope format. A document with a top-level `Version` or `Configuration` key
-uses the envelope format and must include both keys. The supported sections map
-their fields to the corresponding Cardano node settings:
+Dingo accepts both the existing flat Cardano node configuration and envelope
+Versions 2 through 5. A document with a top-level `Version` or `Configuration`
+key uses the envelope format and must include both keys. The `Version` value must
+be an integer from `2` through `5`; values outside that range remain unsupported.
+The `Configuration` value and each supported section must be objects. The
+supported sections map their fields to the corresponding Cardano node settings:
 
 - `Configuration.Protocol` supplies protocol settings, including genesis file
   paths and hashes.
@@ -73,18 +87,23 @@ their fields to the corresponding Cardano node settings:
   in this section, including `PeerSharing`.
 
 ```yaml
-Version: 2
+Version: 5
 Configuration:
   Protocol:
     ByronGenesisFile: byron-genesis.json
-  Testing:
     DijkstraGenesisFile: dijkstra-genesis.json
+    DijkstraGenesisHash: dijkstra-genesis.hash
   Consensus:
     ConsensusMode: GenesisMode
   Network:
     PeerSharing: false
     DeadlineTargetNumberOfRootPeers: 7
+    TxSubmissionLogic: V1
 ```
+
+Cardano node `11.3.0` ships a mainnet configuration with Version `4`, and
+Cardano node `12.0.0` ships a mainnet configuration with Version `5`; Dingo
+accepts both shipped mainnet configurations.
 
 The four `Configuration.Network.DeadlineTargetNumberOf*Peers` fields map to the
 existing `TargetNumberOf*Peers` settings:
@@ -96,17 +115,26 @@ existing `TargetNumberOf*Peers` settings:
 - `DeadlineTargetNumberOfActivePeers` maps to `TargetNumberOfActivePeers`.
 
 The flat format remains valid and continues to use its existing top-level
-fields. `Version` must be an integer with the value `2`, and the envelope must
-contain an object in `Configuration`. Each supported section must also contain
-an object. Dingo rejects an envelope that omits either required key or gives a
+fields. The envelope must contain an integer `Version` from `2` through `5` and
+an object in `Configuration`. Each supported section must also contain an
+object. Dingo rejects an envelope that omits either required key or gives a
 required value a different shape. Dingo also rejects duplicate keys in the
 envelope root,
-`Configuration`, or supported sections, including duplicates that resolve to
-the same flat field, such as `TargetNumberOfRootPeers` and
-`DeadlineTargetNumberOfRootPeers`. The envelope uses the same
-`TxSubmissionLogicVersion` setting as the flat format, including
-`TxSubmissionLogicV2` for the embedded Musashi configuration. This format does
-not add support for unrelated or unknown cardano-node settings.
+`Configuration`, or supported sections, including duplicates that resolve to the
+same flat field, such as `TargetNumberOfRootPeers` and
+`DeadlineTargetNumberOfRootPeers`. Dingo treats both
+`Configuration.Network.TxSubmissionLogic` and the legacy
+`TxSubmissionLogicVersion` key as duplicate settings because they target the
+same effective transaction submission setting and rejects them together. The
+envelope does not add support for unrelated or unknown Cardano node settings.
+
+For envelope Version `5`, `Configuration.Protocol.DijkstraGenesisFile` and
+`Configuration.Protocol.DijkstraGenesisHash` are both required and must be
+non-empty string scalars. When neither Protocol key is present, Dingo reads both
+values from `Configuration.Testing` and still requires both. The fallback applies
+only when neither Protocol key is present. Versions `2` through `4` retain the
+existing optional Dijkstra genesis behavior and read the values from
+`Configuration.Testing` when present.
 
 ### Consensus provider
 
@@ -136,7 +164,14 @@ before chain data import.
 | Ledger row batching | `ledgerApplyRowBatchingEnabled` | `--ledger-apply-row-batching-enabled` | `DINGO_LEDGER_APPLY_ROW_BATCHING_ENABLED` | `false` (off). In core storage mode, Dingo applies multi-row batching to eligible unvalidated block deltas. Dingo forwards this setting to `serve` and `dingo load`; API mode already uses batching. This setting does not affect consensus. |
 | Ledger prefetch ahead | `ledgerPrefetchAheadEnabled` | `--ledger-prefetch-ahead-enabled` | `DINGO_LEDGER_PREFETCH_AHEAD_ENABLED` | `true` (enabled). For validated blocks, Dingo prefetches the next block's input UTxOs from a read-only transaction while the current block applies. Disabling this setting also disables validation ahead. This setting does not affect consensus. |
 | Ledger validation ahead | `ledgerValidateAheadEnabled` | `--ledger-validate-ahead-enabled` | `DINGO_LEDGER_VALIDATE_AHEAD_ENABLED` | `true` (enabled). Dingo verifies witness signatures for validated blocks before block application uses them. This setting requires `ledgerPrefetchAheadEnabled`; disabling prefetch also disables validation ahead. This setting does not affect consensus. |
+| Live UTxO block cache size | `ledgerUtxoBlockCacheSize` | `--ledger-utxo-block-cache-size` | `DINGO_LEDGER_UTXO_BLOCK_CACHE_SIZE` | `0` by default selects Badger's `256 MiB` block-cache default. Set a byte count to tune the live UTxO set. Dingo applies the value each time it opens the live UTxO set, including node, load, Mithril, and database-lifecycle operations. Negative values are invalid. This setting is separate from `plugins.storage.blob.config.blockCacheSize`. |
+| Live UTxO memtable size | `ledgerUtxoMemTableSize` | `--ledger-utxo-mem-table-size` | `DINGO_LEDGER_UTXO_MEM_TABLE_SIZE` | `0` by default selects Badger's `64 MiB` memtable default. Set a byte count to tune the live UTxO set. A nonzero value must be at least `6,990,507` bytes; negative values are invalid. Dingo applies the value each time it opens the live UTxO set, including node, load, Mithril, and database-lifecycle operations. This setting is separate from `plugins.storage.blob.config.memTableSize`. |
 | Blockfetch low watermark | `blockfetchLowWatermarkEnabled` | `--blockfetch-low-watermark-enabled` | `DINGO_BLOCKFETCH_LOW_WATERMARK_ENABLED` | `false` (off). When enabled while the header is far from the peer tip, Dingo starts blockfetch after one queued blockfetch header range instead of waiting for four. The setting leaves header queue capacity unchanged and does not affect consensus. |
+
+The live UTxO size settings control the Badger store for the live set, not the
+separate blob-storage provider caches under `plugins.storage.blob.config`.
+`GOMEMLIMIT` only sets a soft target for the Go runtime; it does not replace
+these byte settings.
 
 ### Metrics listener
 
@@ -252,10 +287,14 @@ original and rewind errors, and the database requires recovery before another
 load. See the bootstrap and data maintenance guide for the remote source,
 chunk, and integrity requirements.
 
-Dingo supports ledger-state imports only for Conway and later current eras.
-Shelley through Babbage snapshots fail during parsing with
-`ErrPreConwaySnapshotUnsupported`, before Dingo writes ledger state. See the
-bootstrap and data maintenance guide for the supported import workflow.
+Dingo supports ledger-state imports for Conway and later eras, and for eligible
+clean Babbage snapshots. Dingo accepts a Babbage snapshot only when it has no
+pending protocol-parameter update, instantaneous-reward or genesis-delegation
+effects, and Dingo can read its pre-Conway contents. When node configuration is
+available, the snapshot's genesis delegates must match the Shelley genesis.
+Dingo rejects pre-Conway snapshots that fail these checks with
+`ErrPreConwaySnapshotUnsupported` before it writes ledger state. See the
+bootstrap and data maintenance guide for the fresh Mithril replay path.
 
 ### Historical validation and ledger-state imports
 
@@ -336,6 +375,17 @@ The shared outbound HTTP user agent has no YAML key or CLI flag.
 | Mithril pinned digest | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | Empty by default. When configuration sets this value for a fresh bootstrap, the value must identify a v2 Cardano database artifact. Dingo rejects v1 snapshot pins and digests. |
 | Cleanup after Mithril load | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true` by default. When enabled, Dingo retires extracted immutable chunks incrementally after committing their blocks. If a load stops before completion, Dingo reads the internal `mithril_immutable_retired_below` resume marker and starts the next run after the chunks it already retired. |
 
+### Mithril signer
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Enable Mithril signer | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false` by default. When enabled, Dingo starts the signer service with `dingo serve`. One-shot commands do not start the service. |
+| KES signing key | `mithril.signer.kesKey` | `--mithril-signer-kes-key` | `DINGO_MITHRIL_SIGNER_KES_KEY` | Required when the signer is enabled. Set a regular file outside `databasePath`. When block production is enabled, this path must match the `shelleyKesKey` path of one block-producer pool. |
+| Operational certificate | `mithril.signer.operationalCert` | `--mithril-signer-operational-cert` | `DINGO_MITHRIL_SIGNER_OPERATIONAL_CERT` | Required when the signer is enabled. Set a regular file outside `databasePath`. When block production is enabled, this path must match the `shelleyOperationalCertificate` path of the same block-producer pool as `kesKey`. |
+| Cold verification key | `mithril.signer.coldVkey` | `--mithril-signer-cold-vkey` | `DINGO_MITHRIL_SIGNER_COLD_VKEY` | Required when the signer is enabled. Set a regular file outside `databasePath`. The key must verify the operational certificate. |
+| STM signing key | `mithril.signer.stmKey` | `--mithril-signer-stm-key` | `DINGO_MITHRIL_SIGNER_STM_KEY` | Required when the signer is enabled. Dingo creates the file on first start. Retain it for the signer's registration. Keep it outside `databasePath`, because database restore removes that directory. |
+| Aggregator endpoint | `mithril.signer.aggregatorEndpoint` | `--mithril-signer-aggregator-endpoint` | `DINGO_MITHRIL_SIGNER_AGGREGATOR_ENDPOINT` | Empty by default. Dingo uses this endpoint first, then `mithril.aggregatorUrl`, then the network default. Use a reference Mithril aggregator endpoint. The URL cannot contain userinfo, a query, or a fragment. Use HTTPS unless `mithril.allowInsecureHttp` is enabled. |
+
 ### Mithril download limit
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
@@ -362,7 +412,7 @@ download locations.
 | --- | --- | --- | --- | --- |
 | Artifact server port | `mithril.server.port` | `--mithril-server-port` | `DINGO_MITHRIL_SERVER_PORT` | `8081`. `dingo mithril serve` listens on this port and the root `bindAddr`. |
 | Public snapshot origin | `mithril.server.publicBaseUrl` | `--mithril-server-public-base-url` | `DINGO_MITHRIL_SERVER_PUBLIC_BASE_URL` | Dingo requires this setting for `dingo mithril serve`. Set an absolute HTTP or HTTPS origin without credentials, a path, a query, or a fragment. |
-| Artifact store | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | Empty. Set a filesystem directory, `s3://bucket/prefix`, or `gcs://bucket/prefix`. The latter two require a build with `dingo_extra_plugins`. |
+| Artifact store | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | Empty. Set a filesystem directory, `s3://bucket/prefix/`, or `gcs://bucket/prefix/`. A non-empty S3 or GCS object prefix must end with `/`; Dingo rejects a bare prefix. The latter two require a build with `dingo_extra_plugins`. |
 | Redirect base URL | `mithril.server.redirectBaseUrl` | `--mithril-server-redirect-base-url` | `DINGO_MITHRIL_SERVER_REDIRECT_BASE_URL` | Empty. When set, archive requests redirect to this base URL plus the object key instead of streaming the object. Use it only when the remote objects are publicly readable. |
 | Snapshot retention | `mithril.server.keepSnapshots` | `--mithril-server-keep-snapshots` | `DINGO_MITHRIL_SERVER_KEEP_SNAPSHOTS` | `0` keeps every produced snapshot. A positive value retains that many newest snapshots. |
 | Ancillary signing key | `mithril.server.ancillarySigningKeyFile` | `--mithril-server-ancillary-signing-key-file` | `DINGO_MITHRIL_SERVER_ANCILLARY_SIGNING_KEY_FILE` | Empty. Set the Ed25519 Mithril JSON hex key that signs each ancillary manifest. |
@@ -458,12 +508,15 @@ does not satisfy the ownership or writability requirements.
 | Setting | YAML key | Validation and scope |
 | --- | --- | --- |
 | Snapshot cloud destination | `databaseLifecycle.snapshotCloudDestination` | Dingo compares this setting with the corresponding setting for each other chain. |
-| Snapshot cloud destination prefix | `databaseLifecycle.snapshotCloudDestinationPrefix` | Dingo uses this setting when checking destinations across chains. |
+| Snapshot cloud destination prefix | `databaseLifecycle.snapshotCloudDestinationPrefix` | Dingo uses this setting when checking destinations across chains. A non-empty S3 or GCS object prefix must end with `/`; Dingo rejects a bare prefix. |
 
 In a multi-chain deployment, Dingo rejects equal or nested cloud snapshot
 destinations across chains when they target the same bucket and one object
 prefix equals or contains the other on a path-segment boundary. Prefixes that
 merely share leading text without a path-segment boundary do not overlap.
+
+Before or during migration, rename existing objects that operators wrote under a
+bare prefix, such as `foo<hex-key>`, to the slash-terminated form `foo/<hex-key>`.
 
 ### Database lifecycle snapshot trust key
 
@@ -627,6 +680,10 @@ names used by the transport or request. When a redirect changes the scheme or
 host, Dingo removes the configured credentials before following it.
 
 ### Block production
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Leios endorser-block reference cap | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | The v0.102.0 default is `0`, which disables only the operator reference-count cap. Protocol and encoded-size bounds still limit reference selection. Set a positive value to impose a lower operator cap. |
 
 Dingo v0.94.0 does not support `ForgePrimaryChainTipToleranceSlots` or
 `forgePrimaryChainTipToleranceSlots` in YAML, the CLI, or environment

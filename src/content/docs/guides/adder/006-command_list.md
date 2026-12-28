@@ -18,9 +18,9 @@ description: List of Adder Commands.
 
 > If the same setting is provided through multiple methods, Adder uses this precedence order: CLI flags > environment variables > YAML configuration file > defaults.
 
-### Optional Kupo input resolution
+### Optional input resolution
 
-Kupo resolves transaction input references to the outputs they spend. This lets
+Kupo or a Blockfrost-compatible provider resolve transaction input references to the outputs they spend. This lets
 address, asset, and policy filters inspect senders and spent assets through the
 event's `resolvedInputs`, in addition to inspecting its new outputs.
 
@@ -34,8 +34,29 @@ YAML `kupo_url`. An explicit input-specific flag overrides all YAML and
 environment values. Passing an empty input-specific flag, such as
 `--input-mempool-kupo-url=`, disables Kupo for that input.
 
-Kupo must use the same Cardano network as Adder and must index every output
-that Adder may need to resolve. See [Resolve transaction senders with Kupo](/guides/adder/kupo-input-resolution/)
+```
+  --input-chainsync-blockfrost-url string
+```
+
+> optional Blockfrost-compatible API base URL for resolving transaction inputs
+
+> Configure this input-specific option with YAML
+> `plugins.input.chainsync.blockfrost-url`; there is no top-level
+> `--blockfrost-url` flag. The URL must end in `/api/v0` and cannot include
+> credentials, a query, or a fragment. Remote URLs require HTTPS; HTTP is valid
+> only for a literal loopback address.
+
+> `blockfrost-url` and `kupo-url` are mutually exclusive. To select
+> Blockfrost when global `KUPO_URL` would otherwise select Kupo, set the
+> ChainSync `kupo-url` to an explicit empty string.
+
+<br />
+
+The selected provider must use the same Cardano network as Adder and return
+every output that Adder may need to resolve. ChainSync preserves input order, emits a
+transaction without `resolvedInputs` when lookup fails or provider data is
+incomplete, and skips resolution for invalid phase-2 transactions. See [Resolve
+transaction inputs with Kupo or Blockfrost](/guides/adder/kupo-input-resolution/)
 for configuration and a sender-address example.
 
 ***
@@ -80,7 +101,7 @@ Managed routing starts when `--managed-config-dir` is set. See the [managed rout
 
 > operator-approved webhook hostnames (default empty)
 
-> Remote webhook targets must use an approved hostname.
+> File-based managed routes and messaging-provider webhook formats still require an approved hostname. Public cloud-managed JSON destinations with `format=adder` do not need an entry in this list when they target a public hostname over HTTPS on port `443`; the separate public destination policy applies.
 
 <br />
 
@@ -91,6 +112,16 @@ Managed routing starts when `--managed-config-dir` is set. See the [managed rout
 > allow loopback webhook receivers for local tests (default false)
 
 > Local webhook targets require this explicit exception.
+
+<br />
+
+```
+  --shai-origin string
+```
+
+> trusted Shai origin for managed market alerts (`ADDER_SHAI_ORIGIN` supplies the default)
+
+> The origin must use HTTPS, or HTTP with a literal loopback address for tests. Set this option when managed rules use market alerts. See the [managed routing reference](/guides/adder/014-managed-routing/) for market rule constraints.
 
 <br />
 
@@ -131,6 +162,16 @@ Managed routing starts when `--managed-config-dir` is set. See the [managed rout
 ```
   
 > specifies the asset fingerprint (asset1xxx) to filter on
+<br />
+
+
+```
+  --filter-metadata-label string
+```
+  
+> specifies comma-separated base-10 unsigned 64-bit metadata label keys to filter on
+>
+> Adder rejects invalid entries, including empty entries caused by stray separators. These errors cause filter plugin creation to fail at startup.
 <br />
 
 
@@ -194,6 +235,12 @@ Adder applies each filter only to its supported event types. For example,
 removes a block event. A filter does not remove an event type to which it does
 not apply.
 
+A configured `--filter-metadata-label` filter accepts an `input.transaction`
+event only when decoded transaction metadata contains at least one configured
+label key. Nil, non-map, or otherwise nonmatching metadata does not satisfy the
+filter. The metadata-label filter combines with other configured transaction
+filters using **AND**.
+
 ### Filter flags, environment variables, and YAML keys
 
 Filter flags omit the plugin name, but environment variables and YAML keys use
@@ -204,6 +251,7 @@ other two names.
 | --- | --- | --- |
 | `--filter-address` | `FILTER_CARDANO_ADDRESS` | `plugins.filter.cardano.address` |
 | `--filter-asset` | `FILTER_CARDANO_ASSET` | `plugins.filter.cardano.asset` |
+| `--filter-metadata-label` | `FILTER_CARDANO_METADATA_LABEL` | `plugins.filter.cardano.metadata-label` |
 | `--filter-policy` | `FILTER_CARDANO_POLICY` | `plugins.filter.cardano.policy` |
 | `--filter-pool` | `FILTER_CARDANO_POOL` | `plugins.filter.cardano.pool` |
 | `--filter-drep` | `FILTER_CARDANO_DREP` | `plugins.filter.cardano.drep` |
@@ -412,6 +460,15 @@ Use a stake address to follow an account's governance activity. The
 > optional Kupo HTTP endpoint for resolving transaction inputs
 <br />
 
+```
+  --input-chainsync-blockfrost-url string
+```
+
+> optional Blockfrost-compatible API base URL for resolving transaction inputs
+
+> Configure this input-specific option with YAML `plugins.input.chainsync.blockfrost-url`; it does not add a top-level `--blockfrost-url` flag. The URL must end in `/api/v0` and cannot include credentials, a query, or a fragment. Remote URLs require HTTPS; HTTP is valid only for a literal loopback address. Blockfrost and `kupo-url` are mutually exclusive. If global `KUPO_URL` would otherwise apply, set the ChainSync `kupo-url` to an explicit empty string to select Blockfrost. See the [managed routing reference](/guides/adder/014-managed-routing/) for direction and change use.
+
+<br />
 
 ### input-mempool:
 
@@ -565,7 +622,7 @@ Use a stake address to follow an account's governance activity. The
   --output-webhook-format string
 ```
   
-> specifies the webhook payload format to use (default "adder")
+> specifies the webhook payload format to use: `adder`, `discord`, `slack`, or `telegram` (default "adder")
 <br />
 
 ```
