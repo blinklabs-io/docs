@@ -9,6 +9,9 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.233.2 - *[View Release Notes](../v0-233-2)*
+  * Reduced ledger block decoding allocation overhead by traversing existing encoded data directly, improving processing efficiency while preserving decoded results and validation behavior.
+  * Preserved typed data decoding, required field and count checks, structural skipping, nesting limit handling, and first error ordering, with regression coverage for array nesting limits and invalid transaction bodies.
 - Version: v0.233.1 - *[View Release Notes](../v0-233-1)*
   * Improved protocol shutdown handling: stopped senders now return delivery errors to queued operations, and each protocol role replaces its sender one at a time. Messages already in progress across multiple segments continue after a role stops through `Segment.SetContinuation` and `SetMoreFollows`. `RegisterProtocolWithSenderDone` lets callers observe sender completion, and read loops unregister receivers after empty messages.
   * Restored Conway transaction compilation by using decoded receiver fields for reference-script language checks without changing validation behavior.
