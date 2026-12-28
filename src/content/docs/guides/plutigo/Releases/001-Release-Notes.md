@@ -9,6 +9,11 @@ description: Plutigo Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.13.6 - *[View Release Notes](../v0-13-6)*
+- Version: v0.13.5 - *[View Release Notes](../v0-13-5)*
+- Version: v0.13.4 - *[View Release Notes](../v0-13-4)*
+- Version: v0.13.3 - *[View Release Notes](../v0-13-3)*
+- Version: v0.13.2 - *[View Release Notes](../v0-13-2)*
 - Version: v0.13.1 - *[View Release Notes](../v0-13-1)*
 - Version: v0.13.0 - *[View Release Notes](../v0-13-0)*
 - Version: v0.12.4 - *[View Release Notes](../v0-12-4)*

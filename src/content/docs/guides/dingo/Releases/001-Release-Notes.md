@@ -9,6 +9,22 @@ description: Dingo Release Notes
 
 ☑️ Select a version below to view the full release notes. The latest release appears first.
 
+- Version: v0.103.3 - *[View Release Notes](../v0-103-3)*
+- Version: v0.103.2 - *[View Release Notes](../v0-103-2)*
+- Version: v0.103.1 - *[View Release Notes](../v0-103-1)*
+- Version: v0.103.0 - *[View Release Notes](../v0-103-0)*
+- Version: v0.102.0 - *[View Release Notes](../v0-102-0)*
+- Version: v0.101.1 - *[View Release Notes](../v0-101-1)*
+- Version: v0.101.0 - *[View Release Notes](../v0-101-0)*
+- Version: v0.100.1 - *[View Release Notes](../v0-100-1)*
+- Version: v0.100.0 - *[View Release Notes](../v0-100-0)*
+- Version: v0.99.0 - *[View Release Notes](../v0-99-0)*
+- Version: v0.97.0 - *[View Release Notes](../v0-97-0)*
+- Version: v0.96.4 - *[View Release Notes](../v0-96-4)*
+- Version: v0.96.3 - *[View Release Notes](../v0-96-3)*
+- Version: v0.96.2 - *[View Release Notes](../v0-96-2)*
+- Version: v0.96.1 - *[View Release Notes](../v0-96-1)*
+- Version: v0.96.0 - *[View Release Notes](../v0-96-0)*
 - Version: v0.95.0 - *[View Release Notes](../v0-95-0)*
 - Version: v0.94.2 - *[View Release Notes](../v0-94-2)*
 - Version: v0.94.1 - *[View Release Notes](../v0-94-1)*

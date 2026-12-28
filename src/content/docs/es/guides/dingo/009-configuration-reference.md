@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.95.0"
-description: Referencia y ejemplo completo de configuración de Dingo v0.95.0.
+title: "Referencia de configuración de Dingo v0.103.3"
+description: Referencia y ejemplo completo de configuración de Dingo v0.103.3.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.95.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.95.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.95.0](https://github.com/blinklabs-io/dingo/blob/v0.95.0/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.103.3. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.103.3](https://github.com/blinklabs-io/dingo/blob/v0.103.3/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -13,17 +13,17 @@ Dingo busca cada ajuste primero en la línea de comandos, después en las variab
 
 ### Configuración Cardano del archivo del nodo
 
-`TxSubmissionLogicVersion` pertenece al archivo de configuración del nodo Cardano. No es un ajuste nativo de Dingo y no tiene una opción CLI ni una variable de entorno equivalente.
+`TxSubmissionLogicVersion` pertenece al archivo de configuración del nodo Cardano y sigue siendo la clave heredada. `Configuration.Network.TxSubmissionLogic` es la clave envolvente correspondiente. Ninguna de las dos es un ajuste nativo de Dingo y no tiene una opción CLI ni una variable de entorno equivalente.
 
 | Configuración | Clave del archivo Cardano | Opción CLI de Dingo | Variable de entorno de Dingo | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
-| Estrategia de envío de transacciones | `TxSubmissionLogicVersion` | — | — | Cuando falta la clave, Dingo utiliza `TxSubmissionLogicV1`. Acepta `TxSubmissionLogicV1` y `TxSubmissionLogicV2`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`. Dingo rechaza los valores desconocidos durante la carga de la configuración. |
-| Antelación mínima de oferta Leios | `LeiosMinOfferLead` | — | — | Clave del archivo de configuración del nodo Cardano. Indica cuántos `slots` debe estar un bloque endorser por encima de la punta inmutable para que Dingo lo ofrezca a un par. Dingo utiliza `3600` `slots` cuando la clave está ausente. |
+| Estrategia de envío de transacciones | `TxSubmissionLogicVersion` | — | — | Clave heredada de cardano-node. Sin ninguna de las dos claves, Dingo utiliza `TxSubmissionLogicV1`. Esta clave acepta `TxSubmissionLogicV1` y `TxSubmissionLogicV2`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`. Dingo rechaza los valores desconocidos durante la carga de la configuración. |
+| Estrategia de envío de transacciones | `Configuration.Network.TxSubmissionLogic` | — | — | En el formato envolvente, acepta exactamente la cadena `V1` o un objeto con una entrada `V2` cuyo valor también sea un objeto. Dingo traduce ambas formas al ajuste `TxSubmissionLogicVersion` y no interpreta campos dentro del objeto `V2`. |
 
-El archivo de configuración del nodo Cardano admite tanto el formato plano existente como el formato envolvente con `Version: 2`. En el formato envolvente, `Version` debe ser el entero `2` y `Configuration` debe ser un objeto. Un ejemplo compacto es:
+El archivo de configuración del nodo Cardano admite tanto el formato plano existente como el formato envolvente con una versión entera de `2` a `5`. En el formato envolvente, `Version` debe ser uno de esos enteros y `Configuration` debe ser un objeto. Un ejemplo compacto de la versión `4` es:
 
 ```yaml
-Version: 2
+Version: 4
 Configuration:
   Protocol:
     ByronGenesisFile: byron-genesis.json
@@ -33,15 +33,20 @@ Configuration:
   Consensus:
     ConsensusMode: GenesisMode
   Network:
+    TxSubmissionLogic: V1
     DeadlineTargetNumberOfRootPeers: 7
     DeadlineTargetNumberOfKnownPeers: 80
     DeadlineTargetNumberOfEstablishedPeers: 30
     DeadlineTargetNumberOfActivePeers: 15
 ```
 
-Dingo asigna las secciones `Protocol`, `Testing`, `Consensus` y `Network` a los campos existentes de configuración del nodo. `Protocol` contiene la configuración de los archivos y hashes de génesis; `Testing` contiene la configuración de génesis de Dijkstra y las anulaciones de épocas de bifurcación; `Consensus` contiene `ConsensusMode`; y `Network` contiene los ajustes de red, incluido `PeerSharing` y los objetivos de pares. En `Network`, Dingo asigna `DeadlineTargetNumberOfRootPeers`, `DeadlineTargetNumberOfKnownPeers`, `DeadlineTargetNumberOfEstablishedPeers` y `DeadlineTargetNumberOfActivePeers` respectivamente a `TargetNumberOfRootPeers`, `TargetNumberOfKnownPeers`, `TargetNumberOfEstablishedPeers` y `TargetNumberOfActivePeers`.
+Dingo asigna las secciones `Protocol`, `Testing`, `Consensus` y `Network` a los campos existentes de configuración del nodo. `Protocol` contiene la configuración de los archivos y hashes de génesis; `Testing` contiene la configuración de génesis de Dijkstra y las anulaciones de épocas de bifurcación; `Consensus` contiene `ConsensusMode`; y `Network` contiene los ajustes de red, incluido `PeerSharing`, `TxSubmissionLogic` y los objetivos de pares. En `Network`, Dingo asigna `DeadlineTargetNumberOfRootPeers`, `DeadlineTargetNumberOfKnownPeers`, `DeadlineTargetNumberOfEstablishedPeers` y `DeadlineTargetNumberOfActivePeers` respectivamente a `TargetNumberOfRootPeers`, `TargetNumberOfKnownPeers`, `TargetNumberOfEstablishedPeers` y `TargetNumberOfActivePeers`.
 
-Dingo rechaza los datos del formato envolvente si falta `Version` o `Configuration`, si `Version` no es el entero `2`, si `Configuration` o una sección admitida no es un objeto, o si el archivo usa una versión no admitida. Dingo también rechaza cualquier clave duplicada, incluidas las que aparecen en distintas secciones o las que establecen el mismo campo efectivo, como un objetivo `TargetNumberOf*Peers` y su alias `DeadlineTargetNumberOf*Peers`. Dentro del formato envolvente, Dingo aplica igualmente la validación de `TxSubmissionLogicVersion`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`.
+En la versión `5`, Dingo exige que `Configuration.Protocol` contenga `DijkstraGenesisFile` y `DijkstraGenesisHash` como cadenas escalares no vacías. Si `Protocol` no contiene ninguna de esas dos claves, Dingo busca ambas en `Configuration.Testing` y también exige que sean cadenas escalares no vacías. Si `Protocol` contiene solo una de las claves, Dingo no aplica la alternativa de `Testing` y exige las dos claves en `Protocol`. Las versiones `2` a `4` conservan el comportamiento anterior: los valores de Dijkstra son opcionales y, cuando el archivo los incluye, Dingo los lee desde `Testing`.
+
+Dingo puede cargar las configuraciones mainnet distribuidas con cardano-node `11.3.0` en la versión `4` y con cardano-node `12.0.0` en la versión `5`.
+
+Dingo rechaza los datos del formato envolvente cuando el archivo omite `Version` o `Configuration`, cuando `Version` no es un entero entre `2` y `5`, cuando `Configuration` o una sección admitida no es un objeto, o cuando el archivo omite una estructura obligatoria o la presenta con formato incorrecto. Las versiones fuera de `2` a `5` no son compatibles. Dingo también rechaza cualquier clave duplicada, incluidas las que aparecen en distintas secciones o las que establecen el mismo campo efectivo, como un objetivo `TargetNumberOf*Peers` y su alias `DeadlineTargetNumberOf*Peers`; si aparecen `TxSubmissionLogicVersion` y `Configuration.Network.TxSubmissionLogic` para el mismo ajuste, Dingo las rechaza como una configuración duplicada o conflictiva. Dentro del formato envolvente, Dingo aplica igualmente la validación de `TxSubmissionLogicVersion`; la configuración integrada de Musashi utiliza `TxSubmissionLogicV2`.
 
 ## Áreas de configuración
 
@@ -51,64 +56,21 @@ Dingo rechaza los datos del formato envolvente si falta `Version` o `Configurati
 | Servicios y diagnósticos | `bindAddr`, `privateBindAddr`, `relayPort`, `privatePort`, `metricsBindAddr`, `metricsAuthToken`, `metricsPort`, `healthPort`, `debugPort`, `debugBindAddr`, `trustedNtCIdleTimeout`, `debugMutexProfileFraction`, `debugBlockProfileRate`, `tracing`, `tracingEndpoint`, `tracingServiceName`, `tracingSampleRatio`, `tracingAlwaysSamplePools`, `localStateQueryViewMaxLifetime` | Configura los servicios públicos y privados, métricas, sondas de estado, perfiles, trazas y duración de instantáneas LocalStateQuery. |
 | Registro y TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | Selecciona la salida de registros y protege los servicios compatibles de API o Bark. |
 | Almacenamiento y API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Elige el historial almacenado, proveedores de almacenamiento, orden de transacciones y API de aplicaciones. |
-| Instancias de cadenas con nombre | `chains` | Permite ejecutar varias instancias de cadena en un mismo proceso mediante configuración YAML. |
 | Consenso y selección de plugins | `plugins.consensus` | Seleccione el proveedor de consenso utilizado por el nodo. |
-| Arranque y sincronización | `mithril`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configura el arranque desde instantáneas o génesis, la sincronización y la validación histórica. |
-| Gestión de los pares | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | Establece objetivos de pares, cuotas de origen y políticas de pares entrantes. |
+| Arranque y sincronización | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configura el arranque desde instantáneas o génesis, la sincronización y la validación histórica. |
+| Gestión de los pares | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | Establece objetivos de pares, cuotas de origen, políticas de pares entrantes y límites de ofertas de transacciones. |
 | Producción de bloques y reglas del ledger | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configura claves de forjado, umbrales de seguridad y comportamientos opcionales del ledger. |
 | Archivo y ciclo de vida de bases de datos | `bark*`, `historyExpiry`, `databaseLifecycle` | Sirve o consume datos de archivo, hace caducar el historial local y gestiona instantáneas. |
 | Índices opcionales y diagnósticos | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | Configura índices opcionales, actualizaciones autenticadas del registro, diagnósticos de paridad, caché y validación de inicio. |
 
-### Instancias de cadenas con nombre
+El objetivo de `targetNumberOfKnownPeers` cuenta conjuntamente los pares `cold`, `warm` y `hot`. Cuando el total supera el objetivo, Dingo solo elimina pares `cold`. Los pares `warm` y `hot` consumen parte de ese presupuesto.
 
-Configura `chains` como un mapa YAML no vacío. Cada entrada debe ser otro mapa y hereda la configuración raíz como plantilla; la entrada solo sustituye los ajustes que cambia. Los nombres deben comenzar por una letra minúscula o un dígito y solo pueden contener letras minúsculas, dígitos, guiones y guiones bajos. `chains` no tiene una opción CLI dedicada.
+### Red y escucha
 
-```yaml
-network: preview
-databasePath: ".dingo"
-socketPath: "dingo.socket"
-relayPort: 3001
-healthPort: 12799
-plugins:
-  api:
-    utxorpc:
-      config:
-        port: 9090
-
-chains:
-  preview-a:
-    network: preview
-    databasePath: ".dingo-preview-a"
-    socketPath: "dingo-preview-a.socket"
-    relayPort: 3001
-    healthPort: 12799
-    plugins:
-      api:
-        utxorpc:
-          config:
-            port: 9090
-  mainnet-a:
-    network: mainnet
-    databasePath: ".dingo-mainnet-a"
-    socketPath: "dingo-mainnet-a.socket"
-    relayPort: 3011
-    healthPort: 12809
-    plugins:
-      api:
-        utxorpc:
-          config:
-            port: 9091
-```
-
-Dingo valida estos recursos antes de iniciar las instancias:
-
-- Utiliza rutas locales de almacenamiento y sockets distintas y no solapadas.
-- Evita conflictos entre direcciones y puertos de escucha, incluidos los listeners de API.
-- No compartas un destino de metadatos, un destino remoto de blob solapado, un destino de nube de instantáneas activo ni una identidad de productor de bloques en la misma red.
-
-Los ajustes propios del proceso permanecen en la raíz y no pueden variar entre entradas. Esta regla se aplica al modo de ejecución, el registro, los listeners de métricas y depuración, el perfilado y el tracing.
-
-Cuando existe `chains`, Dingo exige una invocación de servicio. Usa `dingo serve` para ejecutar todas las instancias configuradas. `dingo load`, `dingo sync`, las operaciones de `dingo mithril ...` y los comandos de mantenimiento `dingo database ...` no son válidos con una configuración `chains`. Dingo solo permite una invocación de `dingo` sin subcomando cuando el modo de ejecución efectivo es un modo de servicio.
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Comportamiento |
+| --- | --- | --- | --- | --- |
+| Puerto relay | `relayPort` | — | — | Dingo utiliza el puerto configurado para las conexiones relay entrantes y lo reutiliza como puerto de origen para las conexiones salientes del gestor de conexiones. Los pares pueden reutilizar esas conexiones como conexiones dúplex, lo que reduce las conexiones salientes duplicadas. |
+| Límite de ofertas de envío de transacciones por par | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | `100` cuando se omite. Limita las ofertas entrantes de `TxSubmission` aceptadas por segundo para cada par. `0` desactiva el limitador. Dingo rechaza los valores negativos durante la validación de la configuración. |
 
 ### Proveedor de consenso
 
@@ -133,7 +95,11 @@ Praos es el proveedor predeterminado. Por compatibilidad con las bases de datos 
 | Agrupación de filas del ledger | `ledgerApplyRowBatchingEnabled` | `--ledger-apply-row-batching-enabled` | `DINGO_LEDGER_APPLY_ROW_BATCHING_ENABLED` | `false`, desactivado. En modo core, agrupa varias filas de los deltas de bloques sin validar que lo permiten. Se transmite a `serve` y `dingo load`; el modo API ya utiliza agrupación. No afecta al consenso. |
 | Lectura anticipada del ledger | `ledgerPrefetchAheadEnabled` | `--ledger-prefetch-ahead-enabled` | `DINGO_LEDGER_PREFETCH_AHEAD_ENABLED` | `true`, activado. Para bloques validados, lee por adelantado los UTxO de entrada del siguiente bloque desde una transacción de solo lectura mientras se aplica el actual. Desactivarlo también desactiva la validación anticipada. No afecta al consenso. |
 | Validación anticipada del ledger | `ledgerValidateAheadEnabled` | `--ledger-validate-ahead-enabled` | `DINGO_LEDGER_VALIDATE_AHEAD_ENABLED` | `true`, activado. Verifica las firmas de testigos de bloques validados antes de aplicarlos. Requiere `ledgerPrefetchAheadEnabled`; desactivar la lectura anticipada también desactiva esta validación. No afecta al consenso. |
+| Caché de bloques del conjunto UTxO vivo | `ledgerUtxoBlockCacheSize` | `--ledger-utxo-block-cache-size` | `DINGO_LEDGER_UTXO_BLOCK_CACHE_SIZE` | `0` bytes, que conserva el valor predeterminado de Badger de `256 MiB`. Configura en bytes la caché de bloques del almacén Badger del conjunto UTxO vivo. Dingo rechaza los valores negativos. |
+| Tamaño de memtable del conjunto UTxO vivo | `ledgerUtxoMemTableSize` | `--ledger-utxo-mem-table-size` | `DINGO_LEDGER_UTXO_MEM_TABLE_SIZE` | `0` bytes, que conserva el valor predeterminado de Badger de `64 MiB`. Configura en bytes la memtable del almacén Badger del conjunto UTxO vivo. Dingo rechaza los valores negativos y exige al menos `6.990.507` bytes cuando el valor no es cero. |
 | Umbral bajo de Blockfetch | `blockfetchLowWatermarkEnabled` | `--blockfetch-low-watermark-enabled` | `DINGO_BLOCKFETCH_LOW_WATERMARK_ENABLED` | `false`, desactivado. Si la cabecera está lejos de la punta del par, inicia blockfetch tras encolar un rango de cabeceras en lugar de esperar a cuatro. No cambia la capacidad de la cola ni afecta al consenso. |
+
+Estos ajustes controlan el almacenamiento del conjunto UTxO vivo. Son independientes de las cachés configuradas bajo `plugins.storage.blob.config`, que pertenecen a otra configuración de Badger.
 
 ### Servicio de métricas
 
@@ -217,23 +183,6 @@ Dingo registra el número de pares distintos tras cargar el archivo y advierte s
 
 El ajuste `immutableDbPath` y el argumento posicional de `dingo load` aceptan un directorio local o una URL remota. Los orígenes remotos requieren `https://`; `http://` solo funciona con hosts de loopback. Dingo rechaza los destinos HTTPS privados o de uso especial en la URL inicial, tras cada redirección y en cada resolución DNS al conectarse. Las importaciones remotas ignoran los ajustes de proxy HTTP del entorno. Las raíces remotas deben proporcionar `tip.json` y tríadas numeradas de archivos `.chunk`, `.primary` y `.secondary`; se rechazan los datos publicados incompletos o con formato incorrecto. Dingo calcula límites agregados de transferencia, caché, datos temporales, espacio libre reservado y concurrencia según el rango de fragmentos solicitado. Si se supera un límite o falta espacio libre, la importación falla con un error y se eliminan los archivos temporales. Si la reproducción de confianza o el procesamiento fallan después de copiar bloques inmutables más allá de la punta aplicada del ledger, Dingo retrocede los bloques sin aplicar hasta esa punta antes de devolver el error original. La limpieza no deja bloques sin aplicar por delante del ledger. Si el backend rechaza el retroceso, se devuelven ambos errores y la base de datos requiere recuperación antes de otra carga. Consulta la guía de arranque y mantenimiento de datos para los requisitos de origen remoto, fragmentos e integridad.
 
-### Compresión del almacenamiento ImmutableDB
-
-Configura la compresión de los fragmentos bajo `plugins.storage.immutable.config` para el proveedor integrado `chunkfile`:
-
-```yaml
-plugins:
-  storage:
-    immutable:
-      provider: "chunkfile"
-      config:
-        compression: "mithril"
-```
-
-| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
-| --- | --- | --- | --- | --- |
-| Compresión de fragmentos ImmutableDB | `plugins.storage.immutable.config.compression` | — | — | Configuración exclusiva de YAML; no existe una opción CLI ni una variable de entorno de nivel superior. El valor predeterminado es `none`, y una clave omitida o vacía también conserva los fragmentos completados como archivos planos. `mithril` conserva cada fragmento completado como un archivo tar comprimido con zstd en el formato de archivo de ImmutableDB de Mithril. Dingo puede leer los fragmentos planos y los archivos archivados existentes, y reutiliza los archivos Mithril conservados al reanudar una sincronización. Este ajuste solo funciona con el proveedor integrado `chunkfile`; los proveedores S3 y GCS no lo admiten. |
-
 ### Corroboración de arranque Genesis
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
@@ -257,7 +206,6 @@ Configura explícitamente el host cuando el proveedor deba aceptar conexiones UT
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
 | Host | `plugins.api.utxorpc.config.host` | — | — | `127.0.0.1` de forma predeterminada. El acceso remoto o desde fuera de loopback requiere un host explícito. |
-| Índice de datums | `plugins.api.utxorpc.config.datumIndex` | — | `DINGO_PLUGINS_API_UTXORPC_CONFIG_DATUM_INDEX` | `false`, desactivado. En modo core, `true` crea el índice de datums y ejecuta el backfill que utiliza `ReadData`; `ReadData` permanece no disponible hasta que termina el backfill. Con `false`, el proveedor lee los datums desde el conjunto UTxO vivo y no abre una base de datos de perfil. En modo API, `ReadData` utiliza siempre el `IndexerDB` completo. El proveedor UTxO RPC integrado selecciona siempre el backfill del historial de transacciones en modo core; `ReadTx` permanece no disponible hasta que termina. No existe una opción CLI dedicada. |
 
 ### Proveedor Blockfrost
 
@@ -299,7 +247,22 @@ El agente de usuario HTTP saliente compartido no tiene clave YAML ni opción CLI
 | Backend de artefactos Mithril | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2`; un valor vacío también selecciona `v2`. Dingo rechaza `v1` y sus rutas CLI. El backend v2 utiliza artefactos incrementales de bases de datos Cardano y requiere estado auxiliar del ledger y resúmenes de inmutables verificados durante el arranque. La estructura v2 es la referencia autoritativa. |
 | Resumen fijado de Mithril | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | Vacío de forma predeterminada. Si se configura para un arranque nuevo, debe identificar un artefacto v2 de base de datos Cardano. Dingo rechaza las fijaciones y resúmenes de instantáneas v1. |
 
-Las importaciones de estados del ledger admiten Conway y las eras posteriores. Dingo rechaza los estados de Shelley a Babbage antes de persistirlos y devuelve el error `ErrPreConwaySnapshotUnsupported`.
+Las importaciones de estados del ledger admiten Conway y las eras posteriores, además de instantáneas de Babbage que no tengan una actualización de parámetros de protocolo pendiente ni recompensas instantáneas o delegaciones de génesis pendientes, cuyo contenido pre-Conway sea legible y cuyos delegados de génesis registrados coincidan con el génesis de Shelley cuando esté disponible la configuración del nodo. Dingo rechaza los estados pre-Conway que no cumplen estas condiciones antes de realizar cualquier escritura parcial y devuelve `ErrPreConwaySnapshotUnsupported`. Para el procedimiento de reproducción de un estado rechazado durante un arranque nuevo de Mithril, consulta la guía de arranque y mantenimiento de datos.
+
+### Firmante Mithril
+
+`mithril.signer` agrupa los ajustes del firmante. `dingo serve` inicia el firmante cuando está habilitado; los comandos de una sola ejecución no lo inician, aunque compartan el archivo de configuración.
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
+| --- | --- | --- | --- | --- |
+| Activación del firmante | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false`, desactivada. |
+| Clave de firma KES | `mithril.signer.kesKey` | `--mithril-signer-kes-key` | `DINGO_MITHRIL_SIGNER_KES_KEY` | Vacía de forma predeterminada. Es obligatoria cuando el firmante está habilitado y debe identificar un archivo regular. Cuando se activa la producción de bloques, debe ser la clave `shelleyKesKey` de un pool productor del nodo. |
+| Certificado operativo | `mithril.signer.operationalCert` | `--mithril-signer-operational-cert` | `DINGO_MITHRIL_SIGNER_OPERATIONAL_CERT` | Vacío de forma predeterminada. Es obligatorio cuando el firmante está habilitado y debe identificar un archivo regular. Cuando se activa la producción de bloques, debe ser el certificado `shelleyOperationalCertificate` del mismo pool productor que la clave KES. |
+| Clave pública cold | `mithril.signer.coldVkey` | `--mithril-signer-cold-vkey` | `DINGO_MITHRIL_SIGNER_COLD_VKEY` | Vacía de forma predeterminada. Es obligatoria cuando el firmante está habilitado y debe identificar un archivo regular. |
+| Clave STM del firmante | `mithril.signer.stmKey` | `--mithril-signer-stm-key` | `DINGO_MITHRIL_SIGNER_STM_KEY` | Vacía de forma predeterminada y obligatoria cuando el firmante está habilitado. Dingo la crea durante el primer inicio del firmante; conserva el archivo porque el agregador registra su clave pública. |
+| Endpoint del agregador | `mithril.signer.aggregatorEndpoint` | `--mithril-signer-aggregator-endpoint` | `DINGO_MITHRIL_SIGNER_AGGREGATOR_ENDPOINT` | Vacío de forma predeterminada. Dingo utiliza este endpoint; si está vacío, utiliza `mithril.aggregatorUrl` y después el endpoint predeterminado de la red. Debe servir la API del agregador Mithril de referencia, no la del agregador propio de Dingo. Usa `https`; `http` solo es válido cuando `mithril.allowInsecureHttp` está activado. No puede incluir información de usuario, consulta ni fragmento. |
+
+Cuando `mithril.signer.enabled` está activado, Dingo requiere las cuatro rutas de `kesKey`, `operationalCert`, `coldVkey` y `stmKey`. La configuración del firmante debe situar esas rutas fuera de `databasePath`, porque una restauración de la base de datos puede eliminar ese directorio.
 
 ### Límite de descarga de Mithril
 
@@ -323,7 +286,7 @@ Los ajustes de `mithril.server` controlan `dingo mithril snapshot create` y `din
 | --- | --- | --- | --- | --- |
 | Puerto del servidor de artefactos | `mithril.server.port` | `--mithril-server-port` | `DINGO_MITHRIL_SERVER_PORT` | `8081`. `dingo mithril serve` escucha en este puerto y en el `bindAddr` raíz. |
 | Origen público de las instantáneas | `mithril.server.publicBaseUrl` | `--mithril-server-public-base-url` | `DINGO_MITHRIL_SERVER_PUBLIC_BASE_URL` | Obligatorio para `dingo mithril serve`. Acepta un origen absoluto HTTP o HTTPS sin credenciales, ruta, consulta ni fragmento. |
-| Almacén de artefactos | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | Vacío. Configura un directorio, `s3://bucket/prefix` o `gcs://bucket/prefix`. Los dos últimos requieren una compilación con `dingo_extra_plugins`. |
+| Almacén de artefactos | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | Vacío. Configura un directorio, `s3://bucket/prefix/` o `gcs://bucket/prefix/`. Los almacenes S3 y GCS requieren que todo prefijo no vacío termine en `/`. Los dos últimos requieren una compilación con `dingo_extra_plugins`. |
 | URL base de redirección | `mithril.server.redirectBaseUrl` | `--mithril-server-redirect-base-url` | `DINGO_MITHRIL_SERVER_REDIRECT_BASE_URL` | Vacía. Si se configura, las solicitudes de archivos se redirigen a esta URL base más la clave del objeto, en lugar de transmitir el objeto. Úsala solo si los objetos remotos son públicos. |
 | Retención de instantáneas | `mithril.server.keepSnapshots` | `--mithril-server-keep-snapshots` | `DINGO_MITHRIL_SERVER_KEEP_SNAPSHOTS` | `0` conserva todas las instantáneas producidas. Un valor positivo conserva esa cantidad de las más recientes. |
 | Clave de firma auxiliar | `mithril.server.ancillarySigningKeyFile` | `--mithril-server-ancillary-signing-key-file` | `DINGO_MITHRIL_SERVER_ANCILLARY_SIGNING_KEY_FILE` | Vacío. Configura la clave Ed25519 de Mithril en formato JSON hexadecimal que firma cada manifiesto auxiliar. |
@@ -340,34 +303,9 @@ Los ajustes de `mithril.server` controlan `dingo mithril snapshot create` y `din
 
 Cuando `plugins.storage.metadata.provider` es `sqlite`, o se omite y Dingo utiliza `sqlite` de forma predeterminada, la raíz `databasePath` no puede estar vacía. Dingo rechaza el inicio si está vacía en cualquiera de esos casos.
 
-### Memoria del almacenamiento de metadatos SQLite
-
-Configura estos ajustes YAML anidados bajo `plugins.storage.metadata.config` para el proveedor `sqlite`. Dingo interpreta todos los valores en `MiB`; estas claves no añaden una opción CLI ni una variable de entorno de nivel superior.
-
-| Configuración | Clave YAML del proveedor | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
-| --- | --- | --- | --- | --- |
-| Caché de escritura | `plugins.storage.metadata.config.writeCacheSizeMb` | — | — | `128` en los modos que no son API y `256` en modo API. Controla la caché de páginas de la conexión de escritura. Cero u omisión selecciona el valor predeterminado del modo de almacenamiento; un valor positivo lo sustituye. |
-| Caché de lectura | `plugins.storage.metadata.config.readCacheSizeMb` | — | — | `32`. Controla la caché de páginas de cada conexión de lectura. Cero u omisión selecciona el valor predeterminado; un valor positivo lo sustituye. |
-| Mapa de memoria | `plugins.storage.metadata.config.mmapSizeMb` | — | — | `256` en los modos que no son API y `1024` en modo API. Controla el tamaño del mapa de memoria usado por las conexiones. Cero u omisión selecciona el valor predeterminado del modo de almacenamiento; un valor positivo lo sustituye. |
-
-```yaml
-plugins:
-  storage:
-    metadata:
-      provider: sqlite
-      config:
-        writeCacheSizeMb: 256
-        readCacheSizeMb: 32
-        mmapSizeMb: 1024
-```
-
-Un `IndexerDB` de SQLite hereda estos ajustes y utiliza los valores predeterminados del modo API. Dingo rechaza cualquiera de los tres campos cuando supera `1.048.576` MiB al abrir el almacén.
-
 ### TLS de los metadatos SQL
 
 Las conexiones PostgreSQL generadas por el proveedor utilizan `sslMode: verify-full` de forma predeterminada para verificar el certificado y el nombre del servidor. Las conexiones MySQL generadas utilizan `tls=true` si no se establece `sslMode` y el host no es de loopback; `localhost`, `127.0.0.1` y `::1` están exentos. Un `dsn` explícito tiene prioridad y evita estos valores predeterminados generados.
-
-Debido a la versión del controlador incluido, el proveedor de metadatos MySQL requiere un servidor MySQL `8.0` o posterior o un servidor MariaDB `10.11` o posterior.
 
 Las operaciones de instantánea y restauración MySQL rechazan `tls=skip-verify` en lugar de degradar la conexión a TLS oportunista. Utiliza un modo explícito admitido, como `tls=false`, `tls=true` o `tls=preferred`, si la operación requiere otra configuración.
 
@@ -411,6 +349,15 @@ Dingo mantiene desactivada la recolección del registro de valores tanto en `loa
 | --- | --- | --- | --- | --- |
 | Directorio local de instantáneas | `databaseLifecycle.snapshotDir` | `--db-snapshot-dir` | — | Vacío de forma predeterminada. Cuando se configura, Dingo valida que el directorio sea propiedad del usuario que ejecuta el proceso o de root en Unix y que pueda escribirse; fija permisos privados `0700`. Las carpetas de instantáneas utilizan `0700` y sus archivos `0600`. En Windows, Dingo aplica una ACL protegida de propietario único. |
 
+### Destinos cloud de instantáneas de base de datos
+
+| Configuración | Clave YAML | Validación y comportamiento |
+| --- | --- | --- |
+| Destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestination` | Destino opcional de las copias de instantáneas en la nube. |
+| Prefijo del destino cloud de instantáneas | `databaseLifecycle.snapshotCloudDestinationPrefix` | Prefijo opcional de los objetos de las copias de instantáneas en la nube. Todo prefijo no vacío para objetos de S3 y GCS debe terminar en `/`. Los operadores deben renombrar los objetos heredados escritos con un prefijo sin `/` de `foo<clave-hexadecimal>` a `foo/<clave-hexadecimal>` antes de migrar o como parte de la migración. |
+
+En una implementación con varias cadenas, Dingo rechaza la configuración cuando dos cadenas usan el mismo bucket y uno de los prefijos de objeto es igual al otro o contiene al otro respetando un límite de segmento de ruta. Los prefijos que solo comparten el texto inicial, como `snapshots/a` y `snapshots/ab`, no se consideran solapados.
+
 ### Clave de confianza de las instantáneas de base de datos
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
@@ -423,29 +370,21 @@ Al activar la duplicación de instantáneas en la nube, proporciona una clave de
 
 Las restauraciones locales sin una clave de confianza requieren un directorio de instantáneas privado y de confianza en Unix, y un manifiesto autenticado en Windows. Consulta la guía de arranque y mantenimiento de datos para realizar las comprobaciones operativas necesarias.
 
-### Destino de nube de las instantáneas de base de datos
-
-| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y validación |
-| --- | --- | --- | --- | --- |
-| Destino de nube de las instantáneas | `databaseLifecycle.snapshotCloudDestination` | `--db-snapshot-cloud-destination` | `DINGO_DB_LIFECYCLE_SNAPSHOT_CLOUD_DESTINATION` | Vacío de forma predeterminada. Introduce una URI con esquema y host. Dingo requiere `databaseLifecycle.snapshotTrustKeyFile` para las operaciones remotas. Dingo acepta una URI externa cuando su esquema coincide con `plugins.storage.backup.provider`; los esquemas integrados `s3` y `gcs` siguen requiriendo una compilación con `dingo_extra_plugins`. Las operaciones `dingo database snapshot` y `dingo database restore` utilizan el proveedor seleccionado cuando la URI coincide con su esquema. |
-
-### Proveedor de copias de seguridad externas
-
-| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
-| --- | --- | --- | --- | --- |
-| Proveedor externo de copias de seguridad | `plugins.storage.backup.provider` | `--backup-provider` | `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER` | Sin configurar de forma predeterminada. Selecciona el proveedor externo que atiende el esquema de URI de `databaseLifecycle.snapshotCloudDestination`. Configura las opciones específicas del proveedor seleccionado en el mapa `plugins.storage.backup.config`. |
-
 ### Servicio remoto de ciclo de vida de Bark
 
 El servicio remoto de ciclo de vida de Bark está desactivado de forma predeterminada. Al activarlo, ofrece `Stop`, `Restart` y `GetStatus`. Bark escucha en `127.0.0.1` de forma predeterminada cuando se monta este servicio; configura `barkHost` para exponerlo en otra interfaz.
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y requisitos |
 | --- | --- | --- | --- | --- |
-| Activar el servicio de ciclo de vida | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`. Requiere `barkPort` distinto de cero. |
-| Certificados de operadores de ciclo de vida | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | Entrada heredada sin efecto. No configura autorización ni requiere huellas para el ciclo de vida. |
+| Activar el servicio de ciclo de vida | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`. Requiere `barkPort` distinto de cero. Los archivos de certificado y clave TLS son opcionales únicamente cuando no se configura una lista de huellas de certificados de ciclo de vida. |
+| Archivo de CA de cliente de Bark | `barkClientCaFilePath` | `--bark-client-ca-file-path` | `DINGO_BARK_CLIENT_CA_FILE_PATH` | Vacío. Paquete PEM de CA para los certificados de cliente de `DatabaseService` y `LifecycleService`. Dingo lo requiere junto con el par `tlsCertFilePath`/`tlsKeyFilePath` cuando una lista de huellas no vacía protege un servicio montado. El paquete debe contener al menos un bloque PEM `CERTIFICATE` que Dingo pueda analizar; Dingo rechaza cualquier bloque de otro tipo o que no pueda analizar. El paquete verifica certificados, pero no autoriza por sí solo a ningún llamador. |
+| Certificados de operador de `DatabaseService` | `barkOperatorCertificateFingerprints` | `--bark-operator-certificate-fingerprints` | `DINGO_BARK_OPERATOR_CERTIFICATE_FINGERPRINTS` | Lista vacía de forma predeterminada. Cuando la lista contiene valores, Dingo limita `DatabaseService` a certificados de cliente que la CA verifica y cuyas huellas aparecen en la lista; una lista vacía mantiene el acceso anónimo. Esta lista no autoriza llamadas a `LifecycleService`. |
+| Certificados de operadores de ciclo de vida | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | Lista vacía de forma predeterminada. Cuando la lista contiene valores, Dingo limita `LifecycleService` a certificados de cliente que la CA verifica y cuyas huellas aparecen en la lista; una lista vacía mantiene el acceso anónimo. Esta lista no autoriza llamadas a `DatabaseService`. |
+| Archivo de certificado TLS | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | Vacío. Certificado TLS de servidor compartido por Bark. Dingo lo requiere junto con `tlsKeyFilePath` cuando una lista de huellas no vacía protege `DatabaseService` o `LifecycleService`; en los demás casos, TLS es opcional. |
+| Archivo de clave TLS | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | Vacío. Clave privada TLS de servidor que corresponde a `tlsCertFilePath`. Dingo la requiere junto con `tlsCertFilePath` cuando una lista de huellas no vacía protege `DatabaseService` o `LifecycleService`; en los demás casos, TLS es opcional. |
 | Direcciones privadas o especiales para descargas | `barkBlockDownloadAllowPrivateAddresses` | `--bark-block-download-allow-private-addresses` | `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES` | `false`. Con `true`, permite direcciones resueltas privadas o de uso especial para las descargas de bloques Bark. Mantiene la lista de orígenes permitidos, HTTPS, la validación de redirecciones y la desactivación de proxies. Solo afecta a las descargas, no al tráfico RPC. |
 
-`GetStatus`, `Stop` y `Restart` aceptan solicitudes HTTP anónimas sin cifrar. Dingo ignora las entradas heredadas `barkClientCaFilePath`, `barkOperatorCertificateFingerprints` y `barkLifecycleOperatorCertificateFingerprints`; no requiere certificados de cliente, certificados ni claves de servidor, ni huellas de operadores para estas operaciones. `Restart` está disponible únicamente en Unix; las demás plataformas devuelven un error de operación no admitida.
+De forma predeterminada, `DatabaseService` y `LifecycleService` aceptan llamadores anónimos, y `GetStatus`, `Stop` y `Restart` aceptan solicitudes sin certificados ni listas de autorización; TLS es opcional. Cuando una lista de huellas no vacía protege un servicio montado, Dingo exige TLS mutuo con un certificado fijado para ese servicio: una lista para `DatabaseService` no autoriza `LifecycleService` y viceversa. `ArchiveService` y `EventService` siguen aceptando llamadores anónimos, incluso cuando el listener de Bark utiliza TLS. Cuando cualquiera de las dos listas no está vacía, Dingo exige al iniciar el par `tlsCertFilePath`/`tlsKeyFilePath` y `barkClientCaFilePath`; si falta un requisito o el contenido de la CA no es válido, el inicio falla. Las huellas son valores SHA-256 de los bytes DER del certificado de cliente; Dingo acepta hexadecimal en mayúsculas o minúsculas y con dos puntos opcionales, y rechaza valores mal formados o de tamaño incorrecto. El paquete de CA debe contener al menos un bloque PEM `CERTIFICATE` que Dingo pueda analizar; Dingo rechaza cualquier bloque de otro tipo o que no pueda analizar. El paquete verifica certificados, pero no autoriza a un llamador sin una huella coincidente. Configurar solo la CA sin TLS de servidor no restringe el acceso y Dingo la ignora con una advertencia. `barkLifecycleEnabled` sigue requiriendo un `barkPort` distinto de cero; TLS sigue siendo opcional cuando no se activa la fijación de ciclo de vida. Las credenciales de `DatabaseService` son independientes y no conceden acceso al ciclo de vida. `Restart` solo está disponible en Unix; las demás plataformas devuelven un error de operación no admitida.
 
 ### Presupuestos de consulta de archivos Bark
 
@@ -468,6 +407,10 @@ Las entradas desde archivos son alternativas a los valores literales. Se aplica 
 | Archivo de campo genérico de configuración de plugins | — | — | `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>_FILE` | Sustituye a `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>`. Dingo lee el archivo como una cadena de texto, sin interpretarlo como YAML. |
 | Archivo de clave API de `koios-parity` | — | `--api-key-file` | `KOIOS_API_KEY_FILE` | Sustituye a `--api-key` o `KOIOS_API_KEY`. Las opciones CLI tienen prioridad sobre las variables de entorno. |
 | Archivo de DSN de metadatos de `koios-parity` | — | `--metadata-dsn-file` | — | Sustituye a `--metadata-dsn`. Aporta la cadena de conexión como texto. |
+| Archivo de clave Koios de `node-parity from-genesis` | — | `--koios-api-key-file` | — | Sustituye a `--koios-api-key`. Aporta la clave API de la solicitud Koios. |
+| Tamaño de lote de transacciones de `node-parity from-genesis` | — | `--koios-tx-info-batch-size` | — | `40` de forma predeterminada. Solo `node-parity from-genesis` admite esta opción. Controla el número de hashes de transacción por solicitud `/tx_info` y acepta valores de `1` a `999`. El host público rechaza cuerpos de solicitud de más de `5120` bytes. |
+| Concurrencia de transacciones de `node-parity from-genesis` | — | `--koios-tx-info-concurrency` | — | `8` de forma predeterminada. Solo `node-parity from-genesis` admite esta opción. Controla el número de solicitudes `/tx_info` que Dingo mantiene simultáneamente y acepta valores de `1` a `64`. |
+| Directorio de captura de límites de `node-parity from-genesis` | — | `--boundary-capture-dir` | — | El operador puede indicar un directorio de capturas de límites para la comparación de UTxO desde génesis. |
 
 Cada valor respaldado por archivos debe cumplir estos requisitos:
 
@@ -511,6 +454,10 @@ Dingo v0.94.0 no admite `ForgePrimaryChainTipToleranceSlots` ni `forgePrimaryCha
 
 Configura opcionalmente `forgeAppliedTipStalenessSlots` en YAML, `--forge-applied-tip-staleness-slots` en CLI o `DINGO_FORGE_APPLIED_TIP_STALENESS_SLOTS` en el entorno. El valor predeterminado `0` desactiva el límite. Dingo solo lo evalúa cuando existe un objetivo de origen corroborado y lo ignora si el objetivo es desconocido.
 
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Límite de referencias de transacciones del bloque endorser | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | `0` en Dingo v0.102.0. `0` desactiva únicamente el límite de referencias impuesto por el operador. Los límites del protocolo y del tamaño codificado del bloque endorser siguen limitando la selección. Un valor positivo configurado puede imponer un límite inferior. |
+
 ### Pools de productores de bloques en YAML
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
@@ -531,7 +478,7 @@ La opción `--shelley-kes-agent-socket` admite rutas de sockets del sistema de a
 | --- | --- | --- | --- | --- |
 | Dirección del agente KES remoto | `shelleyKesAgentAddress` o `blockProducerPools[].shelleyKesAgentAddress` | `--shelley-kes-agent-address` | `SHELLEY_KES_AGENT_ADDRESS` | Sin configurar. Introduce una dirección `host:port` para firmar mediante un agente remoto. En cada entrada de `blockProducerPools`, esta clave es una de las fuentes KES mutuamente excluyentes. |
 | Direcciones del agente KES remoto | `shelleyKesAgentAddresses` o `blockProducerPools[].shelleyKesAgentAddresses` | `--shelley-kes-agent-addresses` | `SHELLEY_KES_AGENT_ADDRESSES` | Sin configurar. Introduce una lista ordenada de direcciones `host:port`; Dingo valida cada entrada y utiliza la lista para el cambio ordenado entre agentes. No combines este campo con `shelleyKesAgentAddress` en el mismo nivel. |
-| Perfil del agente KES remoto | `shelleyKesAgentProfile` o `blockProducerPools[].shelleyKesAgentProfile` | `--shelley-kes-agent-profile` | `SHELLEY_KES_AGENT_PROFILE` | El perfil puede quedar sin configurar cuando el agente solo sirve un perfil, porque Dingo puede seleccionar ese perfil con la clave pública KES local. Cuando el agente sirve varios perfiles, configura el nombre del perfil correspondiente mediante esta clave YAML, la opción CLI o la variable de entorno. Esta configuración también es necesaria para recuperar el nodo tras una rotación de la clave KES: cuando la clave antigua deja de seleccionar el perfil, Dingo reintenta la admisión sin la clave KES local; si el agente vuelve a rechazar la solicitud sin un perfil configurado, el error de admisión incluye `ErrRemoteProfileUnset` y el nodo no puede completar la entrega del certificado operativo rotado. Un perfil requiere `shelleyKesAgentAddress` o `shelleyKesAgentAddresses` del mismo nivel; los pools que comparten un listener remoto deben usar perfiles distintos. |
+| Perfil del agente KES remoto | `shelleyKesAgentProfile` o `blockProducerPools[].shelleyKesAgentProfile` | `--shelley-kes-agent-profile` | `SHELLEY_KES_AGENT_PROFILE` | Sin configurar. El perfil selecciona la sesión de firma del agente remoto. Un perfil requiere `shelleyKesAgentAddress` o `shelleyKesAgentAddresses` del mismo nivel; los pools que comparten un listener remoto deben usar perfiles distintos. |
 | Pin de la clave del servidor del agente KES remoto | `shelleyKesAgentServerSpkiSha256` o `blockProducerPools[].shelleyKesAgentServerSpkiSha256` | `--shelley-kes-agent-server-spki-sha256` | `SHELLEY_KES_AGENT_SERVER_SPKI_SHA256` | Sin configurar. Introduce el SHA-256 en hexadecimal del SubjectPublicKeyInfo del certificado TLS del agente, que el agente registra al arrancar como `server_spki_sha256`. Dingo elimina los espacios en blanco iniciales y finales y exige exactamente 64 caracteres hexadecimales. Si se configura, Dingo autentica el agente solo mediante este pin, no mediante una autoridad de certificación. Si no se configura, Dingo verifica el certificado del agente con x509 estándar frente a las raíces del sistema para el nombre de host de la dirección; en Unix, `SSL_CERT_FILE` y `SSL_CERT_DIR` seleccionan una CA privada. No se puede combinar con `shelleyKesAgentPlaintext`. |
 | Certificado de cliente del agente KES remoto | `shelleyKesAgentClientCertFile` o `blockProducerPools[].shelleyKesAgentClientCertFile` | `--shelley-kes-agent-client-cert-file` | `SHELLEY_KES_AGENT_CLIENT_CERT_FILE` | Sin configurar. Ruta al certificado de cliente TLS en formato PEM de este nodo para el agente remoto. Es opcional; configúralo junto con `shelleyKesAgentClientKeyFile` o deja ambos sin configurar. Con ambos configurados, Dingo presenta el certificado cuando el agente lo solicita, y el enlace usa TLS mutuo solo en ese caso; el agente decide si lo solicita, y Bursa lo solicita solo cuando `kes_agent.attested_client_ca_file` está configurado. Sin ellos, Dingo no envía certificado de cliente. No se puede combinar con `shelleyKesAgentPlaintext`. |
 | Clave de cliente del agente KES remoto | `shelleyKesAgentClientKeyFile` o `blockProducerPools[].shelleyKesAgentClientKeyFile` | `--shelley-kes-agent-client-key-file` | `SHELLEY_KES_AGENT_CLIENT_KEY_FILE` | Sin configurar. Ruta a la clave de cliente TLS en formato PEM de este nodo para el agente remoto. Dingo rechaza una clave de cliente sin certificado de cliente, y un certificado sin clave. |
@@ -545,14 +492,6 @@ El enlace con un agente remoto usa TLS 1.3 de forma predeterminada. Dingo autent
 ### Proveedor Kupo
 
 El proveedor Kupo opcional se configura bajo `plugins.api.kupo`. Utiliza `provider: "builtin"` para seleccionar el integrado. Kupo requiere `storageMode: api`; `--kupo-provider` selecciona el proveedor desde CLI. Un valor `0` en `plugins.api.kupo.config.port` desactiva el servicio.
-
-### Proveedor Ogmios
-
-| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
-| --- | --- | --- | --- | --- |
-| Proveedor Ogmios | `plugins.api.ogmios.provider` | `--ogmios-provider` | `DINGO_PLUGINS_API_OGMIOS_PROVIDER` | Dingo utiliza `builtin` de forma predeterminada. Selecciona el proveedor Ogmios mediante esta configuración. |
-| Puerto de Ogmios | `plugins.api.ogmios.config.port` | — | `DINGO_PLUGINS_API_OGMIOS_CONFIG_PORT` | `0` desactiva el inicio de forma predeterminada. Un puerto distinto de cero inicia el listener de Ogmios. Ogmios funciona con `storageMode: core` y `storageMode: api`. |
-| TLS de Ogmios | `plugins.api.ogmios.config.tls` | — | — | Dingo hereda la política TLS compartida de `api.tls`. Configura este bloque para sustituir la política compartida únicamente para Ogmios. |
 
 El ejemplo también contiene patrones de despliegue comentados para nodos relay, API/datos, productores, archivos, caducidad del historial y desarrollo. Revisa sus advertencias antes de activar ajustes que alteren el consenso, el forjado o la exposición a la red.
 

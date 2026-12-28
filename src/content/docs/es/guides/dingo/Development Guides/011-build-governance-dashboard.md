@@ -21,6 +21,10 @@ Edita el DSN de PostgreSQL de los valores copiados para indicar el propietario y
 helm upgrade --install dingo-governance oci://ghcr.io/blinklabs-io/helm-charts/charts/dingo --version 0.1.3 --namespace dingo-governance --create-namespace --values gov-lens-values.local.yaml
 ```
 
+Si un esquema derivado no existe, Dingo puede crearlo. Si ya existe, el esquema derivado de consenso o cualquier esquema de perfil cuyo nombre empiece por `dingo_indexer_` debe tener como propietario al rol utilizado en el DSN de Dingo o a un rol propietario al que ese rol llegue mediante membresía recursiva. También se acepta `pg_database_owner` cuando el rol de conexión sea el propietario de la base de datos o llegue a él mediante esa membresía. Los permisos concedidos al esquema no sustituyen esta condición, y el estado de superusuario por sí solo tampoco valida un propietario distinto.
+
+Si Dingo rechaza un esquema existente por esta comprobación, cambia su propietario al rol de conexión de Dingo o establece una relación recursiva de pertenencia con el rol propietario. Como alternativa, utiliza la administración de PostgreSQL para eliminar y volver a crear el esquema inválido con el rol de Dingo, y reinicia Dingo.
+
 Después de que Dingo cree el esquema, edita `sql/create-readonly-user.sql` para indicar la base de datos, el propietario de Dingo y la contraseña de la aplicación. Establece POSTGRES_ADMIN_DSN para la conexión de administrador y ejecuta:
 
 ```sh
@@ -70,3 +74,14 @@ go run .
 ```
 
 Esta aplicación consulta el esquema interno de metadatos de Dingo, que no es una API pública estable. Revisa el diseño de la base de datos de la versión de Dingo que despliegues y repite las pruebas después de actualizar. El historial puede estar incompleto durante la carga, y la retención y las opciones de funciones afectan a los registros disponibles. Mantén PostgreSQL privado, concede a la aplicación acceso de solo lectura y utiliza una aplicación de gobernanza compatible para firmar y enviar propuestas o votos. La documentación de la biblioteca Go está en [pkg.go.dev](https://pkg.go.dev/github.com/blinklabs-io/dingo).
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

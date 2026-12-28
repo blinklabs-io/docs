@@ -9,8 +9,30 @@ description: Notas de la versión de gOuroboros
 
 ☑️ La lista siguiente permite ver las notas de la versión completas.
 
+- Versión: v0.232.0 - *[Ver notas de la versión](../v0-232-0)*
+  - Añadió conversiones de `ledger/utxorpcv1` de datos de Conway y Dijkstra a tipos Cardano de utxorpc.v1.
+  - Mejoró la selección de líderes de Tachys al reducir las asignaciones y conservar el comportamiento de los límites de intervalo.
+  - Corrigió la negociación nodo a nodo de la versión 16 para usar cuatro campos de forma predeterminada, mantener Peras desactivado y comenzar a anunciar Peras en la versión 17.
+- Versión: v0.231.0 - *[Ver notas de la versión](../v0-231-0)*
+- Versión: v0.230.1 - *[Ver notas de la versión](../v0-230-1)*
+- Versión: v0.230.0 - *[Ver notas de la versión](../v0-230-0)*
+- Versión: v0.229.0 - *[Ver notas de la versión](../v0-229-0)*
+- Versión: v0.227.2 - *[Ver notas de la versión](../v0-227-2)*
+- Versión: v0.227.1 - *[Ver notas de la versión](../v0-227-1)*
+- Versión: v0.226.0 - *[Ver notas de la versión](../v0-226-0)*
+- Versión: v0.225.7 - *[Ver notas de la versión](../v0-225-7)*
+- Versión: v0.225.6 - *[Ver notas de la versión](../v0-225-6)*
+- Versión: v0.225.5 - *[Ver notas de la versión](../v0-225-5)*
+- Versión: v0.225.4 - *[Ver notas de la versión](../v0-225-4)*
+- Versión: v0.225.3 - *[Ver notas de la versión](../v0-225-3)*
 - Versión: v0.225.0 - *[Ver notas de la versión](../v0-225-0)*
 - Versión: v0.224.7 - *[Ver notas de la versión](../v0-224-7)*
+- Versión: v0.224.6 - *[Ver notas de la versión](../v0-224-6)*
+  - Añadió el callback de predecodificación para inspeccionar y rechazar bloques antes de la decodificación completa.
+  - Rechazó las consultas `LocalStateQuery` de Shelley retiradas antes del procesamiento en el protocolo.
+  - Limitó los metadatos enteros de UTxO RPC fuera de rango a `math.MaxInt64` o `math.MinInt64`.
+  - Corrigió el formato de los errores de Blake2b para imprimir cada hash una sola vez.
+
 - Versión: v0.224.4 - *[Ver notas de la versión](../v0-224-4)*
 - Versión: v0.223.1 - *[Ver notas de la versión](../v0-223-1)*
 - Versión: v0.222.0 - *[Ver notas de la versión](../v0-222-0)*

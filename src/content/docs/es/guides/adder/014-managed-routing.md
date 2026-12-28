@@ -43,6 +43,64 @@ La fuente puede conectarse a Dingo o a un par Cardano público. Todos los
 carriles de clientes comparten esta entrada; la configuración asigna cada
 evento coincidente a sus destinos.
 
+## Inscripción administrada en la nube
+
+Los trabajadores administrados en la nube requieren una red ChainSync con
+nombre. Establezca `network` en la entrada `chainsync` antes de iniciar un
+trabajador administrado en la nube. Si la configuración establece
+`network-magic`, debe coincidir con la red indicada. Adder registra los valores
+resueltos, por ejemplo `{"network":"preview","network_magic":2}`.
+Adder rechaza la configuración cuando la red nombrada y `network-magic` resuelven
+a redes diferentes.
+
+Actualice primero la API en un modo que solo use mainnet. Mantenga los campos
+originales de registro, latido y respuesta de configuración para los
+trabajadores existentes y para los registros sin cuerpo de solicitud, porque los
+trabajadores antiguos rechazan los campos desconocidos. Actualice todos los
+trabajadores antes de exigir la inscripción con una red nombrada o habilitar una
+segunda red. Use una credencial de inscripción diferente para cada red.
+
+El registro y cada respuesta de configuración deben devolver el `network`
+esperado como cadena. Una confirmación ausente, mal formada o no coincidente
+detiene el trabajador; después de corregir la configuración, reinicie el
+supervisor y vuelva a inscribir el trabajador. Los registros sin cuerpo de
+solicitud solo permanecen disponibles cuando la configuración omite ambos campos
+de red.
+
+Cuando la respuesta de inscripción incluye `X-Adder-Local-Matches: 1`, el
+trabajador publica también la coincidencia más reciente de cada cuenta y regla
+en `POST /worker/v1/{id}/matches`. El trabajador vacía este envío de mejor
+esfuerzo cada dos segundos, conserva como máximo `256` claves pendientes y resume los eventos
+cuya carga supera `64 KiB`. La capacidad acotada o el presupuesto de memoria
+pueden descartar la nueva captura e incrementar `local_dropped`.
+
+Al quitar o reemplazar una asignación, Adder descarta sus informes pendientes y
+cancela el informe activo. Los webhooks y los latidos continúan de forma
+independiente. Establezca `--managed-log-dir` explícitamente para conservar
+también el archivo de respaldo `local-log`.
+
+Los trabajadores anuncian la compatibilidad con límites de informes enviando
+`X-Adder-Local-Tests: 1` en `/worker/v1/register`. La respuesta puede incluir
+`local_tests` como un mapa de cuentas cuyos valores son mapas de filtros; cada
+límite debe estar entre `1` y `3`. Por ejemplo:
+
+```json
+{"alice":{"blocks":2}}
+```
+
+Si la respuesta omite `local_tests`, Adder conserva los informes locales
+heredados. Un objeto vacío `{}` o el valor JSON `null` desactiva los informes
+locales. Cada respuesta correcta consume una unidad del límite correspondiente;
+una respuesta HTTP `410 Gone` también consume la asignación y termina antes la
+prueba limitada.
+
+Adder conserva las asignaciones restantes durante las recargas de configuración,
+las reasignaciones y el reemplazo de un trabajador. Cuando una reasignación
+combina una asignación guardada con una entrante, Adder utiliza el menor de los
+dos límites restantes. Una recarga que mantiene la revisión conserva esos
+recuentos, salvo que `local_tests` se desactive. Cuando aumenta la revisión del
+cliente, Adder reinicia la prueba y aplica de nuevo su límite.
+
 ## Indicadores del operador y requisitos previos
 
 Los indicadores administrados son:
@@ -56,13 +114,16 @@ Los indicadores administrados son:
 | `--managed-address` | `127.0.0.1:8081` | Establece la dirección del servidor privado de la API administrada. Adder solo acepta una dirección de loopback literal. |
 | `--managed-allow-hosts` | Empty | Enumera los nombres de host de webhook aprobados por el operador. |
 | `--managed-allow-local-targets` | `false` | Permite receptores webhook de loopback para pruebas locales. |
+| `--shai-origin` | `ADDER_SHAI_ORIGIN` | Selecciona el origen de Shai para las alertas de mercado administradas. |
 
 El servidor de la API administrada solo acepta una dirección de loopback
 literal. El operador debe proporcionar el acceso remoto mediante un túnel seguro
 administrado por separado. El indicador `--managed-allow-local-targets` es una
 excepción explícita para los receptores webhook de loopback que se utilizan en
-pruebas locales. Los demás destinos webhook requieren HTTPS, un nombre de host
-aprobado y una dirección de destino pública.
+pruebas locales. Los destinos webhook basados en archivos y los formatos de
+proveedores requieren HTTPS, un nombre de host aprobado y una dirección de
+destino pública; los destinos JSON `format=adder` administrados en la nube siguen
+la política específica descrita en esta referencia.
 
 Guarde el token en un archivo normal restringido. Mantenga una sola línea con
 al menos 32 caracteres y no incluya el token en las URL. En Unix, los archivos
@@ -124,8 +185,9 @@ referencia.
 ### Reglas y destinos de clientes
 
 Un cliente necesita al menos un destino y una regla de filtro. Cada regla tiene
-un identificador, un tipo de evento de entrada canónico y `all` o un destino
-nombrado. Los tipos de evento canónicos admitidos son:
+un identificador, un tipo de evento de entrada canónico, un destino `all` o
+nombrado y, opcionalmente, un `name`. Los tipos de evento canónicos admitidos
+son:
 
 - `input.block`
 - `input.transaction`
@@ -134,6 +196,8 @@ nombrado. Los tipos de evento canónicos admitidos son:
 - `input.drep-registration`
 - `input.drep-update`
 - `input.drep-retirement`
+- `price.threshold_crossed`
+- `price.spread_crossed`
 
 `criteria` puede contener opcionalmente matrices llamadas `addresses`,
 `policies`, `asset_fingerprints`, `pool_ids` y `drep_ids`. El motor de
@@ -144,6 +208,77 @@ para reglas de bloque, todos los criterios para reglas de transacción,
 criterios de dirección, pool y DRep para reglas de gobernanza, criterios de
 DRep para reglas de certificados DRep y ningún criterio de Cardano para reglas
 de rollback.
+
+#### Configuración de reglas de mercado
+
+Las reglas de mercado utilizan `market` en lugar de criterios de Cardano:
+
+```json
+{
+  "id": "night-spread",
+  "name": "Night spread",
+  "event_type": "price.spread_crossed",
+  "market": {
+    "pair": "NIGHT/ADA",
+    "direction": "above",
+    "threshold": "0.5",
+    "input_ada": 1000
+  },
+  "destination": "alerts"
+}
+```
+
+Las reglas `price.threshold_crossed` admiten `ADA/USD`, `NIGHT/ADA`,
+`USDCx/ADA` y `STRIKE/ADA`. Pueden cruzar el umbral en dirección `above` o
+`below`, con un umbral positivo de hasta seis decimales. Las reglas
+`price.spread_crossed` admiten `NIGHT/ADA`, `USDCx/ADA` y `STRIKE/ADA`, solo
+usan la dirección `above` y requieren `input_ada` igual a `100`, `1000` o
+`5000`; el umbral no puede superar el `100%` y admite hasta seis decimales.
+Una regla de mercado requiere un feed Shai configurado, una entrada ChainSync en
+`mainnet` y no puede combinar
+criterios `addresses`, `policies`, `asset_fingerprints`, `pool_ids` ni
+`drep_ids`.
+
+`name` es opcional. Adder muestra su valor en las alertas y, cuando falta, la
+alerta utiliza el ID de la regla.
+
+Configure el feed con `--shai-origin` o `ADDER_SHAI_ORIGIN`. El valor debe ser
+un `origin` remoto `https` o `http` de una dirección de loopback literal para
+pruebas; no puede incluir una ruta, parámetros, fragmento ni credenciales. El
+feed Shai usa datos de mainnet. Adder rechaza las reglas de mercado cuando el
+trabajador usa otra red ChainSync o no configura el feed Shai.
+
+#### Resolver de inputs de ChainSync
+
+Para resolver los inputs de transacciones, establezca
+`--input-chainsync-blockfrost-url` o
+`plugins.input.chainsync.blockfrost-url`. La URL base debe terminar en
+`/api/v0`, no puede incluir credenciales, parámetros ni fragmento, y debe usar
+HTTPS salvo cuando el host sea una dirección de loopback literal con HTTP.
+`blockfrost-url` y `kupo-url` son mutuamente excluyentes. Cuando `KUPO_URL`
+está definido globalmente, establezca `kupo-url` como una cadena vacía en la
+configuración de ChainSync para anularlo antes de usar Blockfrost.
+
+Adder obtiene una vez cada transacción padre distinta referenciada por los
+inputs de gasto y selecciona las salidas que gasta la nueva transacción. Puede
+ejecutar hasta cuatro solicitudes de forma concurrente con un plazo compartido
+de tres segundos; cada respuesta tiene un límite de `4 MiB`. Adder conserva el
+orden de los inputs de gasto y solo acepta los datos resueltos cuando contienen
+todos los inputs solicitados. Si una búsqueda falla o la respuesta está
+incompleta, Adder emite la transacción sin inputs resueltos. Adder omite la
+resolución para transacciones phase-2 no válidas. La dirección queda sin
+clasificar en esos casos y pueden quedar ocultas las coincidencias que solo
+aparecen en inputs gastados.
+
+#### Alertas de transacciones
+
+Las alertas administradas para Slack, Discord y Telegram incluyen los nombres
+de los filtros coincidentes y, cuando Adder puede resolver los inputs, la
+dirección, el movimiento y el cambio. La comparación reconoce las `stake addresses`
+y solo clasifica un movimiento cuando los inputs de gasto están
+completos. Cada destino recibe una sola notificación por evento coincidente.
+La notificación muestra como máximo cinco nombres y utiliza `+N more` para el
+resto. El formato de evento `adder` conserva sin cambios el JSON del evento.
 
 Este cliente envía los bloques y rollbacks a todos los destinos, y las
 transacciones al destino `local`:
@@ -207,7 +342,7 @@ para la URL y los valores opcionales de autenticación básica:
     }
   },
   "limit_group": "alerts.example.com",
-  "interval_ms": 1000
+  "interval_ms": 2000
 }
 ```
 
@@ -222,6 +357,45 @@ versión de credencial y el valor:
 }
 ```
 
+#### Receptores JSON públicos en la nube
+
+En los trabajadores administrados en la nube, un destino `webhook` con
+`format: adder` puede usar un receptor JSON público sin incluir el nombre de
+host del cliente en `--managed-allow-hosts`. Los receptores JSON públicos de
+nube que no sean de loopback deben usar un nombre de host DNS público, HTTPS y
+el puerto `443`. La excepción explícita de
+`--managed-allow-local-targets` sigue rigiendo los destinos de prueba de
+loopback. Cuando `webhook`
+omite el formato, Adder utiliza `adder`; esta excepción solo aplica a los
+destinos JSON de nube con `format: adder`. Las rutas basadas en archivos siguen
+necesitando hosts aprobados y los formatos de proveedores conservan su política
+específica de formato.
+
+Adder valida el nombre de host y todas las direcciones resueltas antes de
+conectar. Rechaza direcciones de loopback, privadas, reservadas, internas u
+otras direcciones denegadas, y tampoco sigue las redirecciones. Los destinos
+JSON de la nube que no sean de loopback requieren un `interval_ms` de al menos
+`2000`.
+
+Adder realiza un único intento de entrega JSON por evento. Tras cinco
+respuestas no exitosas sin una respuesta exitosa, Adder pausa ese destino
+durante cinco minutos. Una respuesta HTTP `410` también pausa ese destino
+durante cinco minutos. HTTP `429` no incrementa el recuento de fallos, y la
+pausa del origen JSON compartido no supera un minuto.
+El siguiente evento elegible prueba la recuperación; Adder no vuelve a enviar
+los eventos perdidos.
+
+Configure la credencial de un destino `webhook` con `format` igual a
+`telegram` exactamente con la forma
+`https://api.telegram.org/bot<TOKEN>/sendMessage?chat_id=<CHAT_ID>` y debe
+contener un único `chat_id`. Telegram rechaza la omisión de la verificación
+TLS y la autenticación básica. Adder aplica un intervalo mínimo de tres
+segundos entre solicitudes, respeta `retry_after` de la respuesta del Bot API
+y solo confirma la entrega cuando la respuesta contiene `ok: true`.
+
+Los destinos `webhook` con `format=slack` requieren al menos `1000` ms entre
+solicitudes.
+
 Las referencias a credenciales pertenecen a una instancia, están confinadas
 al directorio de credenciales y los operadores no pueden compartirlas entre
 clientes. Adder no permite cambiar el contenido de una versión de referencia aplicada, aunque
@@ -229,12 +403,33 @@ aumente la revisión del cliente. Publique una versión nueva para rotar una
 credencial. El operador debe restringir los archivos de credenciales del mismo
 modo que el archivo de token del operador.
 
-Adder valida destinos webhook, vinculaciones de credenciales, formatos, hosts
-aprobados, excepciones de destinos locales, redirecciones y grupos de cuota del
-proveedor. Rechaza redirecciones, proxies del entorno, direcciones de destino
+Adder valida los destinos webhook, las vinculaciones de credenciales, los
+formatos, las excepciones de destinos locales, las redirecciones y los grupos
+de cuota del proveedor. Aplica la lista de nombres de host aprobados cuando
+corresponde. Rechaza redirecciones, proxies del entorno, direcciones de destino
 privadas o reservadas, cambios DNS hacia direcciones denegadas, `state-path`,
 la omisión de la verificación TLS y opciones no declaradas. `format=discord`
-requiere un intervalo de al menos dos segundos.
+requiere un intervalo de al menos dos segundos. `webhook` admite los formatos
+`adder`, `discord`, `slack` y `telegram`.
+
+#### Destinos JSON públicos administrados en la nube
+
+Los destinos webhook administrados en la nube con `format=adder` pueden usar
+un nombre de host HTTPS público en el puerto `443` sin añadirlo a
+`--managed-allow-hosts`. Adder valida el nombre de host y todas las direcciones
+que resuelve antes de conectarse; rechaza destinos de loopback, privados,
+reservados o internos. Los destinos basados en archivos y los formatos de
+proveedores de mensajería aún requieren un nombre de host aprobado. Para las pruebas con
+destinos de loopback, habilite la excepción explícita
+`--managed-allow-local-targets`.
+
+Los destinos JSON administrados en la nube que no usan loopback requieren un `interval_ms` mínimo
+de `2000`. Adder realiza un solo intento por evento. Cada destino entra en un
+período de enfriamiento de cinco minutos después de cinco fallos o de una
+respuesta HTTP `410`; las respuestas HTTP `429` no consumen el presupuesto de
+fallos. Adder limita a un minuto las pausas compartidas causadas por
+`Retry-After`, sondea la recuperación con el siguiente evento elegible y no
+reproduce los eventos perdidos durante la pausa.
 
 ## API de configuración autenticada
 
@@ -370,19 +565,21 @@ proveedor haya aceptado, almacenado o entregado el evento.
 
 Los resultados externos siguen siendo desconocidos, incluido un fallo de
 aceptación seguido de desconexión que puede causar un reintento y un envío
-duplicado. Los errores de escritura HTTP y de registro siguen siendo
-diagnósticos independientes. Un destino que falla o agota su presupuesto de
+duplicado en los destinos que admiten reintentos. Los errores de escritura HTTP
+y de registro siguen siendo diagnósticos independientes. Un destino que falla o agota su presupuesto de
 trabajo activo permanece degradado, mientras el destino de otro cliente sigue
 funcionando de forma independiente.
 
 Los intentos HTTP tienen un plazo de cinco segundos. El procesamiento de
 destinos administrados tiene un presupuesto de trabajo activo de 15 segundos,
-sin incluir el tiempo de espera de su cuota compartida. Los reintentos de
-webhook siguen acotados. Una respuesta `429` de un proveedor y su valor
+sin incluir el tiempo de espera de su cuota compartida. Los destinos webhook que
+admiten reintentos mantienen esos reintentos acotados. Los destinos JSON
+`format=adder` administrados en la nube siguen la política de un solo intento y
+enfriamiento descrita arriba. Una respuesta `429` de un proveedor y su valor
 `Retry-After` retrasan cada destino del grupo de límite compartido de la
 autoridad de destino canónica; otro origen avanza de forma independiente. El
-`interval_ms` configurado establece el espacio mínimo entre intentos, incluidos
-los reintentos. Todos los destinos de un grupo de autoridades deben usar el
+`interval_ms` configurado establece el espacio mínimo entre intentos para los
+destinos que admiten reintentos. Todos los destinos de un grupo de autoridades deben usar el
 mismo intervalo. Los retrasos pendientes del proveedor sobreviven a la
 eliminación de rutas y a los cambios de intervalo en el cambio de configuración.
 El piloto admite cuotas con alcance de autoridad; una salida que necesite cuotas
@@ -410,8 +607,8 @@ El modo administrado restringe los destinos a `log` y `webhook`:
 | Adaptador | Disposición administrada |
 | --- | --- |
 | `log` | Habilitado para archivos JSON locales de anexado de confianza cuyo nombre base comienza por el ID del cliente propietario seguido de un punto. |
-| `webhook` | Habilitado para un destino que utiliza el formato `adder` o `discord`, credenciales propias de la instancia, transporte confinado, cuota de autoridad y reintentos acotados. |
-| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | El modo administrado rechaza estos adaptadores porque el ciclo de vida del bot o servidor, el envío a varios destinos o las cuotas de cuentas de proveedores requieren un adaptador dedicado. |
+| `webhook` | Adder habilita un destino que utiliza el formato `adder`, `discord`, `slack` o `telegram`, credenciales propias de la instancia, transporte confinado, cuota de autoridad y reintentos acotados. |
+| `slack`, `telegram`, `discord`, `matrix`, `signal`, `push` | El modo administrado rechaza estos plugins independientes porque el ciclo de vida del bot o servidor, el envío a varios destinos o las cuotas de cuentas de proveedores requieren un adaptador dedicado. |
 | `sns`, `sqs`, `pubsub`, `s3`, `kafka`, `nats`, `mqtt`, `rabbitmq`, `redis`, `postgres`, `clickhouse`, `elasticsearch` | El modo administrado rechaza estos adaptadores porque los búferes de las bibliotecas o del servidor, los reintentos, el descubrimiento de destinos, las credenciales y los límites de cuota requieren un adaptador dedicado. |
 | `notify`, `notify-json` | El modo administrado rechaza estos adaptadores porque los efectos secundarios de escritorio y de archivos no están aislados por cliente. |
 

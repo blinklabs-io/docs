@@ -79,6 +79,51 @@ functions:
 `NewConfig` applies these defaults. A zero field or zero option argument selects
 the corresponding default; the zero value does not disable the safeguard.
 
+### Block decoding limits
+
+Dijkstra block bodies accept no more than `65,535` transactions. Decoding rejects
+a transaction array with more than that number, and encoding rejects a locally
+constructed block body containing more than `65,535` transactions.
+
+Leios endorser blocks carry from `1` through `65,535` transaction references.
+The encoded endorser block must also remain within the `600,000` byte ceiling.
+A reference count within the count limit does not override the byte ceiling.
+For received CBOR, validation checks the received encoding; for locally
+constructed blocks, validation checks the canonical encoding.
+
+When decoding rejects a value because it exceeds a CDDL bound, callers can use
+`errors.Is(err, common.ErrDecodeBoundExceeded)` to identify the validation
+result. The decoder has understood the block layout in this case, so Block Fetch
+retains the bound rejection as the validation verdict instead of routing the
+block to raw fallback as if its layout were unreadable.
+
+### Configure pre decode inspection
+
+Set `BlockPreDecodeFunc` to a callback with the type
+`BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`. The client first
+decodes the wrapped block envelope, then passes the wrapper block type and raw
+block CBOR to the callback before it performs typed era decoding or submits the
+block to the pipeline.
+
+If the callback returns an error, the client fails the enclosing Block Fetch
+request and does not perform typed decoding or deliver that block. The client invokes the
+callback for ordinary block deliveries and for every block that it expands
+from a compressed delivery.
+
+```go
+func newBlockFetchConfig() (blockfetch.Config, error) {
+	preDecode := blockfetch.BlockPreDecodeFunc(func(ctx blockfetch.CallbackContext, blockType uint, raw []byte) error {
+		log.Printf("block type %d, raw CBOR length %d", blockType, len(raw))
+		_ = ctx
+		return nil // Return an application error here to reject the request.
+	})
+
+	return blockfetch.NewConfig(
+		blockfetch.WithBlockPreDecodeFunc(preDecode),
+	)
+}
+```
+
 The client counts every complete encoded `MsgBlock` message in the range:
 
 - `MaxBlocksPerRange` counts the cumulative number of accepted blocks.
@@ -114,6 +159,14 @@ limit failure sends a protocol error and shuts down the affected Block Fetch
 protocol, so callers must also handle terminal errors for other requests on
 that protocol.
 
+### Range callback completion during shutdown
+
+`Connection.Close` and the applicable Block Fetch `Stop`/`Start` lifecycle
+operations wait for the `RangeDoneFunc` callback for an expired
+range to finish. Consequently, that callback does not continue after `Close`
+returns. The shutdown contract does not alter terminal range errors or request
+admission.
+
 ### Range limits and in-flight admission
 
 The range safeguards do not replace `RangeRequest.ExpectedBytes` or
@@ -130,3 +183,14 @@ each `bytes.Buffer` through delivery and compaction. Leftover capacity after a
 message is consumed therefore remains part of the accounting instead of being omitted.
 This behavior does not add a new option or require changes to unrelated
 configuration.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

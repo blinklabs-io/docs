@@ -157,7 +157,11 @@ databaseLifecycle:
   # Default: 0.
   snapshotRetention: 0
   # Optional cloud mirror for snapshots.
+  # Entre distintas cadenas, los destinos de instantáneas que usan el mismo bucket no pueden ser iguales ni anidarse:
+  # un prefijo de objetos no puede contener al otro en un límite de segmento de ruta.
   # snapshotCloudDestination: ""
+  # Los prefijos no vacíos de objetos S3/GCS deben terminar en `/`.
+  # Migra los objetos existentes del prefijo sin `/` al prefijo que termina en `/`; de lo contrario, el almacén puede abrirse vacío.
   # snapshotCloudDestinationPrefix: ""
   # Capture an automatic snapshot every N epoch closes.
   # CLI: --db-snapshot-every-n-epochs
@@ -173,9 +177,9 @@ EOF
 
 📝 `databaseLifecycle.snapshotEnabled` controla las instantáneas automáticas en los límites de época. Las instantáneas manuales mediante `dingo database snapshot` y `CreateSnapshot` de Bark siguen disponibles con `badger`, `s3` o `gcs` como proveedor principal de blobs. Si Bark también sirve restauraciones o truncados en vivo, configura `barkPort`, `databaseLifecycle.snapshotDir`, `barkClientCaFilePath` y `tlsCertFilePath`/`tlsKeyFilePath`.
 
-📝 Configura `databaseLifecycle.snapshotRetention` para conservar únicamente las instantáneas automáticas más recientes. `databaseLifecycle.snapshotCloudDestination` acepta un esquema URI cuando el operador selecciona el proveedor externo correspondiente con `plugins.storage.backup.provider`, `--backup-provider` o `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER`; el esquema del URI debe coincidir con el proveedor seleccionado. Los destinos integrados de S3 o GCS siguen requiriendo una compilación con `dingo_extra_plugins`. La replicación en la nube requiere una clave de confianza de instantáneas aceptable en `snapshotTrustKeyFile` y un manifiesto que Dingo ya autenticó con esa clave. Dingo rechaza las instantáneas heredadas sin firma y no las firma ni las replica automáticamente. Ese destino es independiente del proveedor principal de blobs.
+📝 Configura `databaseLifecycle.snapshotRetention` para conservar únicamente las instantáneas automáticas más recientes. `databaseLifecycle.snapshotCloudDestination` copia cada instantánea a S3 o GCS cuando Dingo se ejecuta con `dingo_extra_plugins`. La replicación en la nube requiere una clave de confianza de instantáneas aceptable en `snapshotTrustKeyFile` y un manifiesto que Dingo ya autenticó con esa clave. Dingo rechaza las instantáneas heredadas sin firma y no las firma ni las replica automáticamente. Ese destino es independiente del proveedor principal de blobs.
 
-📝 Usa `dingo database snapshot`, `dingo database restore <snapshot-uri>` y `dingo database truncate --slot <slot>`, `--hash <hash>` o `--block-number <n>` sobre un directorio de datos sin conexión. `restore` también acepta el mismo URI de nube que `snapshotCloudDestination` y lo descarga a un directorio temporal antes de restaurarlo. Para que `restore` resuelva un destino externo, configura `plugins.storage.backup.provider` o usa `--backup-provider` (también `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER`). Las operaciones remotas requieren `databaseLifecycle.snapshotTrustKeyFile`. No ejecutes estos comandos contra un directorio de datos que un proceso `dingo serve` tenga abierto.
+📝 Usa `dingo database snapshot`, `dingo database restore <snapshot-dir>` y `dingo database truncate --slot <slot>`, `--hash <hash>` o `--block-number <n>` sobre un directorio de datos sin conexión. `restore` también acepta el mismo URI de nube que `snapshotCloudDestination` y lo descarga a un directorio temporal antes de restaurarlo.
 
 📝 Cuando `barkPort` se ejecuta junto con `databaseLifecycle.snapshotDir`, Bark también expone acceso en vivo a `Restore` y `Truncate`.
 
@@ -213,7 +217,7 @@ midnight:
   authTokenAssetName: ""
 ```
 
-📝 Dingo inicia los servicios Blockfrost, Mesh y Kupo únicamente en modo de almacenamiento API. UTxO RPC y Ogmios pueden ejecutarse tanto en modo `core` como en modo `API`. El puerto de Ogmios vale `0` de forma predeterminada y desactiva Ogmios. El servicio `gRPC` de Midnight también requiere modo `API`, `midnight.serverEnabled: true` y un `midnight.port` distinto de cero. Un puerto `0` desactiva esa API.
+📝 Dingo inicia los servicios Blockfrost, Mesh y UTxO RPC únicamente en modo de almacenamiento API. El servicio `gRPC` de Midnight también requiere modo `API`, `midnight.serverEnabled: true` y un `midnight.port` distinto de cero. Un puerto `0` desactiva esa API.
 
 📝 De forma predeterminada, UTxO RPC escucha en `127.0.0.1`, aunque `bindAddr` tenga otro valor. Para habilitar el acceso remoto, configura explícitamente `plugins.api.utxorpc.config.host` con el host correspondiente.
 
@@ -240,6 +244,12 @@ network: dijkstra
 
 # Red principal de Prime
 network: prime-mainnet
+
+# Red principal de Vector
+network: vector-mainnet
+
+# Red de pruebas de Vector
+network: vector-testnet
 
 # Mainnet - NOT CURRENTLY RECOMMENDED
 network: mainnet

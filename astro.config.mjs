@@ -54,6 +54,55 @@ export default defineConfig({
 					tag: 'noscript',
 					content: '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">',
 				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image',
+						content: 'https://docs.blinklabs.io/blinklabs-share-image.jpg',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image:width',
+						content: '1200',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image:height',
+						content: '630',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image:alt',
+						content: 'Blink Labs UTxO blockchain engineering',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						name: 'twitter:card',
+						content: 'summary_large_image',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						name: 'twitter:image',
+						content: 'https://docs.blinklabs.io/blinklabs-share-image.jpg',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						name: 'twitter:image:alt',
+						content: 'Blink Labs UTxO blockchain engineering',
+					},
+				},
 			],
 			title: 'Blink Labs',
 			description: 'Guides and reference documentation for Blink Labs Cardano nodes, APIs, developer libraries, monitoring, and automation tools.',
@@ -200,6 +249,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Dingo', collapsed: true, items: [{ autogenerate: { directory: 'guides/dingo' } }] },
 						{ label: 'dingo-operator', collapsed: true, items: [{ autogenerate: { directory: 'guides/dingo-operator' } }] },
+						{ label: 'Handshake Node', collapsed: true, items: [{ autogenerate: { directory: 'guides/handshake-node' } }] },
 						{ label: 'cardano-up', collapsed: true, items: [{ autogenerate: { directory: 'guides/cardano-up' } }] },
 						{ label: 'Bursa', collapsed: true, items: [{ autogenerate: { directory: 'guides/bursa' } }] },
 						{ label: 'nview', collapsed: true, items: [{ autogenerate: { directory: 'guides/nview' } }] },

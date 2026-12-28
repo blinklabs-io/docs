@@ -115,11 +115,6 @@ plugins:
         # UTxO RPC remains on loopback by default. For remote access, set plugins.api.utxorpc.config.host explicitly.
         host: "127.0.0.1"
         port: 9090
-    ogmios:
-      provider: "builtin"
-      config:
-        # Ogmios is available in core and API storage modes. Port 0 disables the listener.
-        port: 0
 
 # Mithril
 mithril:
@@ -175,7 +170,7 @@ databaseLifecycle:
   # Windows: the current user or BUILTIN\\Administrators must own it; the process
   # must belong to Administrators when applicable, and the DACL must restrict access.
   # snapshotTrustKeyFile: "$HOME/dingo/snapshot-trust-key"
-  # Cloud mirroring and remote restore require the configured snapshot trust key and an already authenticated manifest.
+  # Cloud mirroring requires the configured snapshot trust key and an already authenticated manifest.
   # Dingo rejects unsigned legacy snapshots; it does not automatically sign or mirror them.
   # Keep only the most recent automatic snapshots.
   # Default: 0.
@@ -183,6 +178,9 @@ databaseLifecycle:
   # Optional cloud mirror for snapshots.
   # snapshotCloudDestination: ""
   # snapshotCloudDestinationPrefix: ""
+  # A non-empty S3 or GCS object prefix must end with "/".
+  # Rename bare-prefix objects to the slash form before starting the service.
+  # Warning: Across chains, same-bucket snapshot destinations cannot be equal or nested if one object prefix equals or contains the other on a path-segment boundary.
   # Capture an automatic snapshot every N epoch closes.
   # CLI: --db-snapshot-every-n-epochs
   snapshotEveryNEpochs: 1
@@ -197,9 +195,9 @@ EOF
 
 > 📝 The `databaseLifecycle.snapshotEnabled` setting controls automatic epoch boundary snapshots. Manual `dingo database snapshot` and Bark `CreateSnapshot` remain available with `badger`, `s3`, or `gcs` as the primary blob provider. When Bark also serves live restore or truncate operations, set `barkPort`, `databaseLifecycle.snapshotDir`, `barkClientCaFilePath`, and `tlsCertFilePath`/`tlsKeyFilePath`.
 
-> 📝 Set `databaseLifecycle.snapshotRetention` to keep only the most recent automatic snapshots. Select an external provider with `plugins.storage.backup.provider`, `--backup-provider`, or `DINGO_PLUGINS_STORAGE_BACKUP_PROVIDER`; `databaseLifecycle.snapshotCloudDestination` accepts a URI that uses the scheme that provider serves, and Dingo mirrors each snapshot through that provider. Built-in S3 or GCS destinations still require Dingo to run with `dingo_extra_plugins`. This mirror destination is separate from the primary blob provider.
+> 📝 Set `databaseLifecycle.snapshotRetention` to keep only the most recent automatic snapshots. Set `databaseLifecycle.snapshotCloudDestination` to mirror each snapshot to S3 or GCS when Dingo runs with `dingo_extra_plugins`. This mirror destination is separate from the primary blob provider.
 
-> 📝 Use `dingo database snapshot`, `dingo database restore <snapshot-dir>`, and `dingo database truncate --slot <slot>`, `--hash <hash>`, or `--block-number <n>` on an offline data directory. To restore an external snapshot, use `dingo database restore <snapshot-uri>` with `plugins.storage.backup.provider` configured, or select the provider with `--backup-provider`; `restore` downloads the cloud URI to a temporary directory before restoration.
+> 📝 Use `dingo database snapshot`, `dingo database restore <snapshot-dir>`, and `dingo database truncate --slot <slot>`, `--hash <hash>`, or `--block-number <n>` on an offline data directory. `restore` also accepts the same cloud URI that `snapshotCloudDestination` uses and downloads it to a temporary directory before restoration.
 
 > 📝 When `barkPort` runs together with `databaseLifecycle.snapshotDir`, Bark also exposes live `Restore` and `Truncate` access.
 
@@ -237,7 +235,7 @@ midnight:
   authTokenAssetName: ""
 ```
 
-> 📝 Dingo starts the Blockfrost, Kupo, and Mesh listeners only in API storage mode. Ogmios and UTxO RPC can run in either core or API storage mode; Ogmios uses port `0` by default, which disables its listener. Midnight `gRPC` serving also requires `API` storage mode, `midnight.serverEnabled: true`, and a nonzero `midnight.port`. Set any listener port to `0` to disable that API.
+> 📝 Dingo starts the Blockfrost, Mesh, and UTxO RPC listeners only in API storage mode. Midnight `gRPC` serving also requires `API` storage mode, `midnight.serverEnabled: true`, and a nonzero `midnight.port`. Set any listener port to `0` to disable that API.
 
 > 📝 `midnight.serverEnabled` explicitly controls the Midnight `gRPC` server and keeps it off when false. `midnight.enabled` controls indexing separately; the server can serve persisted Midnight rows without running the indexer. `midnight.reflectionEnabled` requires `midnight.serverEnabled`.
 
@@ -264,6 +262,12 @@ network: preprod
 
 # Prime mainnet
 network: prime-mainnet
+
+# Vector mainnet
+network: vector-mainnet
+
+# Vector testnet
+network: vector-testnet
 
 # Mainnet - NOT CURRENTLY RECOMMENDED
 network: mainnet
