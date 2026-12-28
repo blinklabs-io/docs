@@ -10,6 +10,7 @@ description: gOuroboros Release Notes
 ☑️ Select a version below to view the full release notes.
 
 - Version: v0.232.0 - *[View Release Notes](../v0-232-0)*
+  * Added `ledger/utxorpcv1` conversions from Conway and Dijkstra ledger data to utxorpc.v1 Cardano types.
   * Reduced allocations for each Tachys leader selection, lowering garbage collection pressure while preserving interval boundary behavior.
   * Corrected node to node version 16 handshakes so default proposals use four fields and keep Peras disabled. Version 16 peers can still send four or five fields, and Peras advertisement starts with version 17.
 - Version: v0.231.0 - *[View Release Notes](../v0-231-0)*

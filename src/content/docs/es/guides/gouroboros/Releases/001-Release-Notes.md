@@ -10,6 +10,7 @@ description: Notas de la versión de gOuroboros
 ☑️ La lista siguiente permite ver las notas de la versión completas.
 
 - Versión: v0.232.0 - *[Ver notas de la versión](../v0-232-0)*
+  - Añadió conversiones de `ledger/utxorpcv1` de datos de Conway y Dijkstra a tipos Cardano de utxorpc.v1.
   - Mejoró la selección de líderes de Tachys al reducir las asignaciones y conservar el comportamiento de los límites de intervalo.
   - Corrigió la negociación nodo a nodo de la versión 16 para usar cuatro campos de forma predeterminada, mantener Peras desactivado y comenzar a anunciar Peras en la versión 17.
 - Versión: v0.231.0 - *[Ver notas de la versión](../v0-231-0)*
