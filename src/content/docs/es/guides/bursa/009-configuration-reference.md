@@ -264,6 +264,16 @@ El daemon se configura bajo `kes_agent`; cada campo admite su variable `KESAGENT
 | `kes_agent.evolve_interval` | `KESAGENT_EVOLVE_INTERVAL` | `1m` | Intervalo del planificador como cadena de duración de Go. El valor predeterminado es `1m`. |
 | `kes_agent.guard_file` | `KESAGENT_GUARD_FILE` | `""` | Requerida sin un [almacén compartido](#almacén-compartido). La configuración debe indicar una ruta de archivo persistente y no vacía que el agente pueda abrir. |
 
+### Validación del modo `sign`
+
+Con `kes_agent.mode: sign`, Bursa acepta en `message` un cuerpo de encabezado `Praos` de las eras `Babbage` o `Conway` con exactamente 10 campos, o un cuerpo nativo `Dijkstra` con exactamente 12 campos. El cuerpo debe usar `CBOR` sin etiquetas, contener exactamente 10 o 12 campos de nivel superior y no incluir bytes finales.
+
+Bursa rechaza los cuerpos etiquetados, cualquier recuento distinto de 10 o 12 campos —incluidos los `arrays` sobredimensionados— y los cuerpos malformados. En un cuerpo `Dijkstra`, también rechaza el tamaño de `leios_announcement` cuando su tipo de cable `CBOR` no es un entero sin signo. Bursa aplica estos rechazos antes del enrutamiento del perfil y antes de ejecutar la lógica de guardia y autenticación; una solicitud rechazada no modifica el piso de periodo ni la guardia de slots firmados.
+
+El enrutamiento del perfil y la firma usan el mismo analizador estricto. Las comprobaciones normales del periodo, del emisor, del certificado operativo y del slot siguen siendo obligatorias. Una firma válida cubre exactamente los bytes originales de `message`.
+
+La [guía de línea de comandos](../003-commands) y el [protocolo de cable del agente KES](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md) amplían esta referencia.
+
 Sin [`kes_agent.profiles`](#perfiles), estos campos de un solo pool forman un perfil llamado `default`. La clave de verificación fría debe proceder entonces de `cold_vkey_file` o `cold_vkey_hex` y resolver a 32 bytes. Antes del inicio también se requieren `system_start` en RFC3339, `slot_length` positivo, `slots_per_kes_period` distinto de cero y, salvo que haya un [almacén compartido](#almacén-compartido), una ruta durable `guard_file`. `KESAGENT_NETWORK_MAGIC` establece el valor de `kes_agent.network_magic` para el perfil de ejecución `default`. Ese valor afecta a la identidad de duplicados y al ámbito del guardia y del almacén de claves compartidos, pero es opcional. El agente KES solo conserva la clave de verificación fría; la clave de firma fría no entra en el agente. El archivo de guardia conserva el periodo KES autorizado más alto, lo restaura después de un reinicio y rechaza una reducción del periodo. Sin almacén compartido, Bursa rechaza el inicio cuando `kes_agent.guard_file` está vacío y no usa una alternativa en memoria para este guardia.
 
 ```yaml

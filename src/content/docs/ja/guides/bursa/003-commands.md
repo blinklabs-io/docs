@@ -145,6 +145,12 @@ TLS証明書、TLS鍵、クライアントCAファイルを変更すると、Bur
 
 `kes_agent.mode` に `serve-key` または `sign` を設定します。`kes_agent` YAML のフィールドと環境変数、および必須のソケット、鍵、タイミング設定については[設定リファレンス](../009-configuration-reference)を参照してください。
 
+### `kes-agent` の `sign` モードで受け付けるヘッダーボディ
+
+`sign` モードは、`message` に `Praos`（`Babbage`/`Conway`）の10フィールドのヘッダーボディと、ネイティブ `Dijkstra` の12フィールドのヘッダーボディを指定できます。`message` には、タグのない CBOR ヘッダーボディを1つだけ含め、末尾バイトを追加しないでください。トップレベルのフィールド数が正確に10または12でないボディ、サイズ超過や形式不正のボディ、タグ付き CBOR をエージェントは拒否します。`Dijkstra` の `leios_announcement` のサイズ値には、符号なし整数の CBOR ワイヤー型を使用してください。
+
+エージェントは同じ厳密な検証をプロファイルのルーティングと署名に適用し、不正な入力を認証やガード処理に進む前に拒否します。拒否時は `period` フロアと署名済みスロットのガード状態を変更しません。署名に成功した場合、エージェントは再エンコードしたボディではなく、`message` に指定された元のバイト列に署名します。プロトコルの詳細は[Bursa KESエージェントワイヤープロトコル](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md)、設定項目は[設定リファレンス](../009-configuration-reference)を参照してください。
+
 ### `kes-agent` の準備状態を確認
 
 以下のコマンドはエージェントが準備完了の場合にのみ正常終了します。exec readiness probeとして利用できます。
