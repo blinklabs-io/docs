@@ -109,7 +109,7 @@ El comando termina correctamente solo cuando el agente está preparado. El coman
 
 ### Formatos de encabezado en modo `sign`
 
-En modo `sign`, `message` acepta un cuerpo de encabezado Praos (Babbage/Conway) con exactamente 10 campos o un cuerpo nativo Dijkstra con exactamente 12 campos. El cuerpo debe estar codificado en CBOR sin etiquetas y no puede incluir bytes finales; Bursa rechaza cuerpos sobredimensionados o malformados y cualquier cantidad de campos que no sea 10 ni 12. En un cuerpo Dijkstra, el tamaño de `leios_announcement` debe representarse en CBOR como un entero sin signo.
+En modo `sign`, `message` acepta un cuerpo de encabezado Praos (Babbage/Conway) con exactamente 10 campos o un cuerpo nativo Dijkstra con exactamente 12 campos. El cuerpo debe usar CBOR sin etiquetas y no puede incluir bytes finales; Bursa rechaza cuerpos sobredimensionados o malformados y cualquier cantidad de campos que no sea 10 ni 12. En un cuerpo Dijkstra, CBOR debe representar el tamaño de `leios_announcement` como un entero sin signo.
 
 Bursa aplica estas comprobaciones antes de enrutar el perfil, ejecutar las comprobaciones de autorización y protección o firmar el mensaje. Una solicitud rechazada no cambia el límite inferior del período ni el registro de la última ranura firmada. Cuando la solicitud es válida, la firma cubre los bytes originales de `message`. Consulte la [referencia de configuración](../009-configuration-reference) y el [protocolo de KES-agent](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md) para obtener más información.
 
