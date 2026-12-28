@@ -16,8 +16,8 @@ description: gOuroboros Release Notes
   * Optimized ledger transaction encoding by removing reflection-built shadow types and temporary Conway bodies, and added `EncodeTransactionBodyFromFieldMap` for direct field-map encoding. The decoder processes Conway bodies directly, preserves the receiver when decoding returns an error, and keeps CBOR output unchanged.
   * Replaced protocol polling waits with signaling and added context-bounded blockfetch `GetBlockContext` and `GetBlockRangeContext` and chainsync `ReintersectContext` APIs that honor caller cancellation. Busy gates stop when the caller context is canceled, and blockfetch hash buffers no longer share mutable storage unexpectedly.
 - Version: v0.233.2 - *[View Release Notes](../v0-233-2)*
-  * Reduced ledger block decoding allocation overhead by traversing existing encoded data directly, improving processing efficiency without changing decoded results or validation behavior.
-  * Preserved typed decoding, required-field and count checks, structural skipping, nesting-limit handling, and first-error ordering, with regression coverage for array nesting limits and invalid transaction bodies.
+  * Reduced ledger block decoding allocation overhead by traversing existing encoded data directly, improving processing efficiency while preserving decoded results and validation behavior.
+  * Preserved typed data decoding, required field and count checks, structural skipping, nesting limit handling, and first error ordering, with regression coverage for array nesting limits and invalid transaction bodies.
 - Version: v0.232.0 - *[View Release Notes](../v0-232-0)*
   * Added `ledger/utxorpcv1` conversions from Conway and Dijkstra ledger data to utxorpc.v1 Cardano types.
   * Reduced allocations for each Tachys leader selection, lowering garbage collection pressure while preserving interval boundary behavior.
