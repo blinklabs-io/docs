@@ -249,6 +249,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Dingo', collapsed: true, items: [{ autogenerate: { directory: 'guides/dingo' } }] },
 						{ label: 'dingo-operator', collapsed: true, items: [{ autogenerate: { directory: 'guides/dingo-operator' } }] },
+						{ label: 'Handshake Node', collapsed: true, items: [{ autogenerate: { directory: 'guides/handshake-node' } }] },
 						{ label: 'cardano-up', collapsed: true, items: [{ autogenerate: { directory: 'guides/cardano-up' } }] },
 						{ label: 'Bursa', collapsed: true, items: [{ autogenerate: { directory: 'guides/bursa' } }] },
 						{ label: 'nview', collapsed: true, items: [{ autogenerate: { directory: 'guides/nview' } }] },
