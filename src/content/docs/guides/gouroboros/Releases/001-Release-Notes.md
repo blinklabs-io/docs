@@ -13,6 +13,9 @@ description: gOuroboros Release Notes
   * Added `ledger/utxorpcv1` conversions from Conway and Dijkstra ledger data to utxorpc.v1 Cardano types.
   * Reduced allocations for each Tachys leader selection, lowering garbage collection pressure while preserving interval boundary behavior.
   * Corrected node to node version 16 handshakes so default proposals use four fields and keep Peras disabled. Version 16 peers can still send four or five fields, and Peras advertisement starts with version 17.
+- Version: v0.233.1 - *[View Release Notes](../v0-233-1)*
+  * Improved protocol shutdown handling so stopped senders release queued waits with delivery errors, replacement is serialized per role, and started multi-segment messages continue after a role stops through `Segment.SetContinuation` and `SetMoreFollows`. Sender completion is observable through `RegisterProtocolWithSenderDone`, and empty-message read-loop exits unregister receivers.
+  * Restored Conway transaction compilation for reference-script language checks by using decoded receiver fields without changing validation behavior.
 - Version: v0.231.0 - *[View Release Notes](../v0-231-0)*
   * Strengthened Leios request handling: the package exports `protocol.SendQueueSize` as `80`, caps outstanding `LeiosVotes` `Sync` requests at that capacity, refills `LeiosNotify` requests without waiting for reply consumption, and makes `Stop` non-blocking for reply delivery while discarding replies after shutdown begins.
   * Tightened Conway decoding compatibility: the decoder rejects misplaced CBOR tags, including tag `55799` and tags `2` and `3` bignums where it expects unsigned integers; rejects Plutus V4 reference scripts in Conway outputs and collateral returns; rejects reward key and reward script addresses as transaction outputs; wraps these refusals in `common.ErrDecodeNotAccepted`; and keeps BlockFetch raw fallback from bypassing refusals it can represent.
