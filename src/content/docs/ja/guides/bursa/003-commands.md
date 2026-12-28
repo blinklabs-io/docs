@@ -149,7 +149,7 @@ TLS証明書、TLS鍵、クライアントCAファイルを変更すると、Bur
 
 `sign` モードは、`message` に `Praos`（`Babbage`/`Conway`）の10フィールドのヘッダーボディと、ネイティブ `Dijkstra` の12フィールドのヘッダーボディを指定できます。`message` には、タグのない CBOR ヘッダーボディを1つだけ含め、末尾バイトを追加しないでください。トップレベルのフィールド数が正確に10または12でないボディ、サイズ超過や形式不正のボディ、タグ付き CBOR をエージェントは拒否します。`Dijkstra` の `leios_announcement` のサイズ値には、符号なし整数の CBOR ワイヤー型を使用してください。
 
-エージェントは、不正な入力をプロファイルのルーティング、認証、またはガード処理に進む前に拒否します。拒否時は `period` のフロアと署名済みスロットのガード状態を変更しません。署名に成功した場合、エージェントは再エンコードしたボディではなく、受信した `message` の元のバイト列に署名します。プロトコルの詳細は[Bursa KESエージェントワイヤープロトコル](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md)、設定項目は[設定リファレンス](../009-configuration-reference)を参照してください。
+エージェントは同じ厳密な検証をプロファイルのルーティングと署名に適用し、不正な入力を認証やガード処理に進む前に拒否します。拒否時は `period` フロアと署名済みスロットのガード状態を変更しません。署名に成功した場合、エージェントは再エンコードしたボディではなく、`message` に指定された元のバイト列に署名します。プロトコルの詳細は[Bursa KESエージェントワイヤープロトコル](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md)、設定項目は[設定リファレンス](../009-configuration-reference)を参照してください。
 
 ### `kes-agent` の準備状態を確認
 
