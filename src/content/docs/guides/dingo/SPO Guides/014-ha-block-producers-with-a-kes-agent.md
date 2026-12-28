@@ -127,10 +127,21 @@ On an ARM64 host, use `bursa-v0.30.0-linux-arm64.tar.gz`.
 ## Step 2 - Create the certificates
 
 The agent and the producers authenticate each other with TLS 1.3
-certificates. The agent admits a producer only when its client certificate
-chains to the agent's client CA **and** the SHA-256 digest of its public key is
-listed for the pool. Each producer, in turn, accepts the agent only when the
-digest of the agent's public key matches the pin it is configured with.
+certificates. The agent verifies a producer's client certificate against the
+agent's client CA and admits the producer when the SHA-256 digest of its public
+key appears in the pool's list. Each producer, in turn, accepts the agent only
+when the digest of the agent's public key matches its configured pin.
+
+With Bursa v0.33.0 or later, the agent checks the certificate, key and client CA
+files at every TLS handshake. New connections use changed complete files, while
+established connections continue. Publish each replacement as a complete file
+by renaming it over the old file or by swapping a complete Secret-volume
+revision; do not expose a partial write. The agent validates the client CA file
+as a whole and rejects truncated or incomplete PEM, unparsable certificates,
+non-certificate PEM blocks and trailing partial fragments. If a certificate,
+key or CA reload fails, the agent keeps the previous valid certificate and key
+or the previous valid CA pool. The listener keeps TLS 1.3 behavior while it
+reloads these files.
 
 ### Step 2.1 - Create a CA and the agent's server certificate
 
@@ -296,6 +307,18 @@ chmod 0600 $B/config.yaml
   runs an agent.
 - Leave `control_client_spki_sha256` unset, so key management stays on the
   agent host's local control socket.
+
+Optionally, authorize clients by the exact, non-empty CommonName in their
+CA-verified certificate with `sign_client_common_names`. Use the separate
+`control_client_common_names` list for remote control clients. Each list is
+role-specific, can complement its corresponding SPKI list, and does not admit a
+client without a certificate that the configured client CA verifies. Control
+authorization does not grant signing authority. Bursa trims surrounding spaces
+in entries and matches CommonNames exactly. The verified certificate subject
+must contain exactly one non-empty CommonName and no other subject attributes.
+See the [Bursa configuration
+reference](/guides/bursa/009-configuration-reference/#kes_agent) for the
+profile and environment-variable forms.
 
 See the [Bursa configuration reference](/guides/bursa/009-configuration-reference/#kes_agent)
 for every setting.
@@ -858,12 +881,23 @@ chmod 0644 shared.crt
 cp -p shared.crt shared.key $B/tls/
 ```
 
-The running agent keeps using its old server key until it restarts. Copy `config.yaml`,
+Bursa v0.33.0 or later applies the Step 2 handshake reload behavior to both
+agents. Publish each complete certificate, key, and client CA file by renaming
+it over the old file or swapping a complete Secret volume revision before copying `config.yaml`,
 `age-identity.txt`, `tls/shared.crt`, `tls/shared.key` and `tls/client-ca.crt`
-to the same paths on producer B, keeping mode `0600` on the keys. Producers pin one server key for every agent address,
-so both agents must present the same key. Compute the new server pin as in
-Step 2.3. If your user ID differs between the hosts, fix the socket paths in
-producer B's copy of `config.yaml`.
+to the same paths on producer B. Keep mode `0600` on the keys.
+
+Producers pin one server key for every agent address, so both agents must
+present the same key. If the server key changes, update every producer's
+configured SPKI pin before it opens a new session; established sessions can
+continue with the old key. Compute the new server pin as in Step 2.3. If your
+user ID differs between the hosts, fix the socket paths in producer B's copy of
+`config.yaml`.
+
+When the deployment does not configure `staged_key_attestation_key_file`,
+staged-key attestations use the active TLS listener key and follow TLS key
+rotations. A dedicated ML-DSA-65 attestation identity remains separate; pin its
+`attestation_spki_sha256` value instead of the TLS server pin.
 
 ⚠️ On both producers. In the agent's `config.yaml` from Step 3, set
 `attested_listen_address` to the host's own address and replace the SQLite
@@ -957,9 +991,21 @@ again: the old primary rejoins as `Sync Standby`.
 | --- | --- |
 | `forge check failed` with `a different header was already signed for this slot` | Another producer's header was signed first. Expected; see [What happens at a leader slot](#what-happens-at-a-leader-slot). |
 | `refusing unauthenticated KES peer` in the agent log | A connection without a valid client certificate. Check the producer's certificate and that it chains to the agent's CA. |
-| `dingo_kes_agent_connected` stays `0` | The producer cannot reach or admit to the agent. Check the address, the server pin and that the producer's client pin is in `sign_client_spki_sha256`. |
+| `TLS certificate reload failed` or `client CA reload failed` | The agent rejected a changed file and kept the last valid material. Publish a complete certificate and key pair or a complete, parseable CA bundle, then start a new connection. |
+| `dingo_kes_agent_connected` stays `0` | The producer cannot reach or admit to the agent. Check the address, the server pin, and the producer's `sign_client_spki_sha256` or `sign_client_common_names` authorization. After a server key change, update the pin on every producer before opening new sessions. |
 | Dingo exits at startup about the sign timeout | `shelleyKesAgentSignTimeout` must be positive and less than `1s`. |
 | `has_active_key: false` | The agent never received a key, or its store lost it. Repeat Step 5; see [If the agent restarts](#if-the-agent-restarts). |
 | `current_period` does not match the chain | The network values in the agent's profile are wrong. |
 
 #### Congratulations! Your pool now forges from several producers through one KES agent.
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

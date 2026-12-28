@@ -20,9 +20,9 @@
     "package:adder-examples": "node scripts/package-adder-examples.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.3.10",
-    "@astrojs/starlight": "^0.43.2",
-    "astro": "^7.4.14",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.2",
     "github-slugger": "^2.0.0",
     "sharp": "^0.35.6",
     "starlight-llms-txt": "^0.12.0"

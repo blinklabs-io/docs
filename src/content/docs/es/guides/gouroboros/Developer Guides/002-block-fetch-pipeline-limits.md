@@ -60,6 +60,26 @@ Block Fetch aplica tres límites acumulativos a cada rango inclusivo. Configura 
 
 `NewConfig` aplica estos valores predeterminados. Un campo con valor cero o un argumento cero de una opción selecciona el valor predeterminado correspondiente; el valor cero no desactiva la salvaguarda.
 
+### Límites de los bloques Dijkstra y Leios
+
+Los límites del protocolo para los bloques Dijkstra y Leios son los siguientes:
+
+- Los cuerpos de bloque Dijkstra pueden contener como máximo `65,535` transacciones. El decodificador y el codificador rechazan cualquier cantidad superior.
+- Los bloques endorser de Leios deben contener entre `1` y `65,535` referencias de transacciones, ambos valores incluidos. Su representación codificada tampoco puede superar `600,000` bytes.
+- Para un bloque endorser que el cliente recibe, la validación comprueba el límite de `600,000` bytes en el CBOR recibido. Para un bloque endorser que la aplicación construye localmente sin bytes recibidos, la validación y la codificación comprueban el límite en el tamaño de su representación canónica.
+
+### Rechazos por límites de decodificación
+
+Cuando el decodificador lee por completo la estructura del bloque y detecta que un valor supera un límite CDDL, la aplicación puede identificar el rechazo con `errors.Is` y `common.ErrDecodeBoundExceeded`:
+
+```go
+if errors.Is(err, common.ErrDecodeBoundExceeded) {
+	// Gestiona el rechazo por límite CDDL.
+}
+```
+
+Block Fetch conserva este rechazo como un resultado de validación y no envía a la ruta alternativa de datos sin procesar un bloque cuyo único problema sea superar un límite CDDL.
+
 ### Callback de predecodificación de bloques
 
 `Config.BlockPreDecodeFunc` configura un callback opcional del cliente. La firma del callback es `BlockPreDecodeFunc func(CallbackContext, uint, []byte) error`, y `WithBlockPreDecodeFunc` lo asigna a la configuración de Block Fetch:
@@ -115,6 +135,10 @@ if errors.Is(err, blockfetch.ErrRangeTimeout) {
 ```
 
 Para `Client.RequestRange`, el método devuelve directamente los fallos de admisión y `RangeDoneFunc` recibe cada fallo terminal del rango en su argumento `error`. Las API síncronas y las demás rutas de solicitud basadas en callbacks exponen el error correspondiente mediante su retorno normal o su callback de finalización. Un fallo de límite de rango envía un error de protocolo y cierra el protocolo de Block Fetch afectado, por lo que los consumidores también deben gestionar los errores terminales de las demás solicitudes de ese protocolo.
+
+### Finalización durante el cierre
+
+`Connection.Close` espera a que termine el `RangeDoneFunc` de un rango que ha alcanzado su plazo antes de devolver el control. Las operaciones `Stop` y `Start` aplicables al ciclo de vida de Block Fetch también esperan a que termine ese callback. Por tanto, el callback del rango vencido no sigue ejecutándose cuando `Close` ya ha finalizado.
 
 ### Límites de rango y admisión en curso
 

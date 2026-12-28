@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.98.0 設定リファレンス
-description: Dingo v0.98.0 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.103.3 設定リファレンス
+description: Dingo v0.103.3 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.98.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.98.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.98.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.98.0/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.103.3 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example)にあります。同じファイルは [Dingo v0.103.3 のソース](https://github.com/blinklabs-io/dingo/blob/v0.103.3/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -20,21 +20,18 @@ Cardano ノード設定ファイル（YAML または JSON）に記載する項�
 
 | 設定 | Cardano ノード設定キー | CLI フラグ | 環境変数 | 既定値、検証、動作 |
 | --- | --- | --- | --- | --- |
-| トランザクション送信ロジックのバージョン | `TxSubmissionLogicVersion` | — | — | 省略すると `TxSubmissionLogicV1` を使用します。Dingo は `TxSubmissionLogicV1` と `TxSubmissionLogicV2` を受け付け、組み込みの Musashi 設定は `TxSubmissionLogicV2` を使用します。不明な値は設定の読み込み時に拒否します。 |
-| エンドーサーブロックの最小オファー先行スロット数 | `LeiosMinOfferLead` | — | — | Cardano ノード設定ファイルのキーです。エンドーサーブロックをピアにオファーするには、ノードの immutable tip より何スロット先行している必要があるかを指定します。省略すると既定値は `3600` スロットです。 |
+| トランザクション送信ロジックのバージョン | `TxSubmissionLogicVersion`（従来） / `Configuration.Network.TxSubmissionLogic`（エンベロープ） | — | — | 省略すると `TxSubmissionLogicV1` を使用します。従来の `TxSubmissionLogicVersion` には `TxSubmissionLogicV1` または `TxSubmissionLogicV2` を指定できます。エンベロープの `Configuration.Network.TxSubmissionLogic` には、文字列の `V1` または `V2` オブジェクトを値に持つマッピングを指定します。組み込みの Musashi 設定は `TxSubmissionLogicV2` を使用します。不明な値は設定の読み込み時に拒否します。 |
 
-Dingo は、Cardano ノード設定に従来のフラット形式と cardano-node の Version 2 エンベロープ形式の両方を受け付けます。Version 2 形式では、トップレベルに整数の `Version: 2` を置き、`Configuration` の下に設定を配置します。
+Dingo は、Cardano ノード設定に従来のフラット形式と cardano-node の Version 2〜5 エンベロープ形式の両方を受け付けます。エンベロープ形式では、トップレベルに整数の `Version`（`2`〜`5`）を置き、`Configuration` の下に設定を配置します。
 
 ```json
 {
-  "Version": 2,
+  "Version": 5,
   "Configuration": {
     "Protocol": {
       "ByronGenesisFile": "byron-genesis.json",
       "ShelleyGenesisFile": "shelley-genesis.json",
-      "ShelleyGenesisHash": "<hash>"
-    },
-    "Testing": {
+      "ShelleyGenesisHash": "<hash>",
       "DijkstraGenesisFile": "dijkstra-genesis.json",
       "DijkstraGenesisHash": "<hash>"
     },
@@ -42,6 +39,7 @@ Dingo は、Cardano ノード設定に従来のフラット形式と cardano-nod
       "ConsensusMode": "GenesisMode"
     },
     "Network": {
+      "TxSubmissionLogic": "V1",
       "PeerSharing": false,
       "DeadlineTargetNumberOfRootPeers": 7,
       "DeadlineTargetNumberOfKnownPeers": 80,
@@ -52,14 +50,22 @@ Dingo は、Cardano ノード設定に従来のフラット形式と cardano-nod
 }
 ```
 
-Dingo は各セクションの設定を既存の Cardano ノード設定フィールドに反映します。`Protocol` はジェネシスファイル、ハッシュ、チェックポイントなどのプロトコル設定、`Testing` はテスト用ジェネシス設定とハードフォークのエポック設定、`Consensus` はコンセンサスモード、`Network` はピア共有とピア数の目標を指定します。Version 2 のネットワーク設定では、次のキーを既存のキーに対応付けます。
+Dingo は各セクションの設定を既存の Cardano ノード設定フィールドに反映します。`Protocol` はジェネシスファイル、ハッシュ、チェックポイントなどのプロトコル設定、`Testing` はテスト用ジェネシス設定とハードフォークのエポック設定、`Consensus` はコンセンサスモード、`Network` はトランザクション送信ロジック、ピア共有、ピア数の目標を指定します。エンベロープのネットワーク設定では、次のキーを既存のキーに対応付けます。
 
 - `DeadlineTargetNumberOfRootPeers` → `TargetNumberOfRootPeers`
 - `DeadlineTargetNumberOfKnownPeers` → `TargetNumberOfKnownPeers`
 - `DeadlineTargetNumberOfEstablishedPeers` → `TargetNumberOfEstablishedPeers`
 - `DeadlineTargetNumberOfActivePeers` → `TargetNumberOfActivePeers`
 
-Version 2 のエンベロープには、整数値の `Version: 2` とオブジェクトの `Configuration` が必要です。`Protocol`、`Testing`、`Consensus`、`Network` を指定する場合、それぞれをオブジェクトにします。Dingo は `Version` または `Configuration` の欠落や形式不正、未対応のバージョン、対応セクションのオブジェクト以外の値を拒否します。Dingo はルート、`Configuration`、セクション内の重複キーを拒否し、別のキーで同じ設定フィールドを指定する衝突も拒否します。従来のフラット形式は引き続き使用できます。Version 2 エンベロープでは、表に示す `TxSubmissionLogicVersion` の検証を適用し、`TxSubmissionLogicV2` を指定できます。
+Version 2〜5 のエンベロープには、`2`〜`5` の整数値を持つ `Version` とオブジェクトの `Configuration` が必要です。`Protocol`、`Testing`、`Consensus`、`Network` を指定する場合、それぞれをオブジェクトにします。Dingo は `Version` または `Configuration` の欠落や形式不正、`2`〜`5` 以外のバージョン、対応セクションのオブジェクト以外の値を拒否します。Dingo はルート、`Configuration`、セクション内の重複キーを拒否し、別のキーで同じ設定フィールドを指定する衝突も拒否します。`TxSubmissionLogicVersion` と `Configuration.Network.TxSubmissionLogic` は同じ設定に対応するため、両方を指定すると重複または競合する設定として拒否します。従来のフラット形式は引き続き使用できます。`Configuration.Network.TxSubmissionLogic` には文字列 `V1`、または `V2` オブジェクトを含むマッピングを指定できます。`V2` オブジェクト内の設定項目は Dingo では解析しません。Version 5 では、`Configuration.Protocol` に空でない文字列の `DijkstraGenesisFile` と `DijkstraGenesisHash` の両方が必要です。`Protocol` にこの 2 つのキーがどちらもない場合に限り、両方を `Configuration.Testing` から読み取りますが、両方の値は引き続き必須です。Version 2〜4 では従来の動作を維持し、Dijkstra ジェネシス設定は任意で、指定する場合は `Testing` に置きます。cardano-node 11.3.0 の Version 4 と 12.0.0 の Version 5 の出荷済み mainnet 設定を読み込めます。
+
+<a id="dingo-native-networking"></a>
+
+### Dingo 固有の TxSubmission 設定
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値、検証、動作 |
+| --- | --- | --- | --- | --- |
+| ピアごとの TxSubmission オファー受信上限 | `txSubmissionMaxPerSecond` | `--tx-submission-max-per-second` | `DINGO_TX_SUBMISSION_MAX_PER_SECOND` | 各ピアから受信する TxSubmission オファーの受け入れ数を毎秒制限します。値を省略すると既定値の `100` を使用します。`0` を設定すると制限を無効にします。負の値は設定検証で拒否します。 |
 
 <a id="configuration-areas"></a>
 
@@ -72,11 +78,13 @@ Version 2 のエンベロープには、整数値の `Version: 2` とオブジ�
 | ログと TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | ログ出力を選択し、対応する API または Bark リスナーを保護します。 |
 | ストレージと API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | 保存する履歴、ストレージプロバイダー、トランザクションの順序、アプリケーション API を選択します。 |
 | コンセンサスとプラグインの選択 | `plugins.consensus` | ノードで使用するコンセンサスプロバイダーを選択します。 |
-| ブートストラップと同期 | `mithril`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証を設定します。 |
-| ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシーを設定します。 |
-| ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作を設定します。 |
+| ブートストラップと同期 | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証、Mithril 署名者を設定します。 |
+| ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシー、ピアごとの TxSubmission オファー受信上限を設定します。 |
+| ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled`, `ledgerUtxoBlockCacheSize`, `ledgerUtxoMemTableSize` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作、ライブ UTxO セットの Badger ストレージを設定します。 |
 | アーカイブとデータベースのライフサイクル | `bark*`, `historyExpiry`, `databaseLifecycle` | アーカイブデータの配信や取得、ローカル履歴の期限切れ、スナップショットの管理を設定します。 |
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
+
+`targetNumberOfKnownPeers` は、cold、warm、hot の合計ピア数に対する目標です。合計が目標を超えると、Dingo は cold ピアだけを削除し、warm ピアと hot ピアは削除しません。
 
 ### リスナーと診断
 
@@ -112,7 +120,11 @@ Dingo は、選択したプロバイダーのデータベース識別子をデ�
 | 台帳行の一括処理 | `ledgerApplyRowBatchingEnabled` | `--ledger-apply-row-batching-enabled` | `DINGO_LEDGER_APPLY_ROW_BATCHING_ENABLED` | `false`（無効）。core ストレージモードでは、対象となる未検証のブロック差分に複数行の一括処理を適用します。`serve` と `dingo load` にこの設定を渡します。API モードは既に一括処理を使用します。コンセンサスには影響しません。 |
 | 台帳の先行読み取り | `ledgerPrefetchAheadEnabled` | `--ledger-prefetch-ahead-enabled` | `DINGO_LEDGER_PREFETCH_AHEAD_ENABLED` | `true`（有効）。検証済みブロックでは、現在のブロックの適用中に、読み取り専用トランザクションから次のブロックの入力 UTxO を先行読み取りします。無効にすると先行検証も無効になります。コンセンサスには影響しません。 |
 | 台帳の先行検証 | `ledgerValidateAheadEnabled` | `--ledger-validate-ahead-enabled` | `DINGO_LEDGER_VALIDATE_AHEAD_ENABLED` | `true`（有効）。検証済みブロックのウィットネス署名を、ブロック適用で使用する前に検証します。`ledgerPrefetchAheadEnabled` が必要であり、先行読み取りを無効にすると先行検証も無効になります。コンセンサスには影響しません。 |
+| ライブ UTxO セットの Badger ブロックキャッシュサイズ | `ledgerUtxoBlockCacheSize` | `--ledger-utxo-block-cache-size` | `DINGO_LEDGER_UTXO_BLOCK_CACHE_SIZE` | 単位は bytes です。既定値は `0` で、Badger の既定値 `256 MiB` を使用します。負数は設定検証で拒否します。 |
+| ライブ UTxO セットの Badger memtable サイズ | `ledgerUtxoMemTableSize` | `--ledger-utxo-mem-table-size` | `DINGO_LEDGER_UTXO_MEM_TABLE_SIZE` | 単位は bytes です。既定値は `0` で、Badger の既定値 `64 MiB` を使用します。負数は拒否します。`0` 以外の値は `6,990,507` bytes 以上でなければなりません。 |
 | Blockfetch の低水位開始 | `blockfetchLowWatermarkEnabled` | `--blockfetch-low-watermark-enabled` | `DINGO_BLOCKFETCH_LOW_WATERMARK_ENABLED` | `false`（無効）。ヘッダーがピアの先端から遠いときに有効にすると、4 つのヘッダー範囲がキューに入るのを待たず、1 つが入った時点で blockfetch を開始します。ヘッダーキューの容量は変わらず、コンセンサスにも影響しません。 |
+
+`ledgerUtxoBlockCacheSize` と `ledgerUtxoMemTableSize` は、ライブ UTxO セットの Badger ストレージ専用です。`plugins.storage.blob.config.blockCacheSize` と `plugins.storage.blob.config.memTableSize` で設定する別のストレージキャッシュには適用しません。
 
 <a id="metrics-listener"></a>
 
@@ -212,7 +224,7 @@ DMQ の起動時に、これら 6 つのピア設定を検証します。`dmq.n2
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | 過去ブロックの検証 | `validateHistorical` | `--validate-historical` | `CARDANO_VALIDATE_HISTORICAL` | `false` にしても、信頼済みリプレイまたは Mithril 認証済み履歴以外のピア由来の過去ブロックでは、ブロックエンベロープと運用証明書カウンターの検証を省略しません。完全な過去トランザクション検証だけを無効にします。 |
-| 台帳状態のインポート対応範囲 | — | — | — | 現在の台帳時代が `Conway` 以降の状態だけをインポートできます。`Shelley` から `Babbage` までの状態は `ErrPreConwaySnapshotUnsupported` を返し、状態を永続化する前に拒否します。 |
+| 台帳状態のインポート対応範囲 | — | — | — | 現在の台帳時代が `Conway` 以降の場合、または `Babbage` のスナップショットが保留中のプロトコルパラメーター更新、保留中の即時報酬、保留中のジェネシス委任を含まず、`Conway` より前の内容を読み取れ、ノード設定が利用可能な場合は記録されたジェネシス委任先が `Shelley` ジェネシスと一致するときに、台帳状態をインポートできます。Dingo は条件を満たさない pre-Conway 状態を、部分的な書き込みを行う前に `ErrPreConwaySnapshotUnsupported` を返して拒否します。新規 Mithril ブートストラップで拒否された状態をリプレイする手順は、ブートストラップとデータ保守ガイドを参照してください。 |
 
 <a id="genesis-bootstrap-corroboration"></a>
 
@@ -235,25 +247,6 @@ Musashi では、Cardano ノード設定の `ConsensusMode: PraosMode` が Genes
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
 | ホスト | `plugins.api.utxorpc.config.host` | — | — | 既定値は `127.0.0.1` です。リモートアクセスには、ホストを明示的に設定する必要があります。 |
-| リクエスト本文の最大サイズ | `plugins.api.utxorpc.config.maxRequestBody` | — | — | `8 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。上限を超える Connect リクエストは `RESOURCE_EXHAUSTED` で失敗します。`EvalTx` はトランザクションをデコードする前にサイズを検査します。 |
-
-<a id="mesh-provider"></a>
-
-### Mesh プロバイダー
-
-| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
-| --- | --- | --- | --- | --- |
-| リクエスト本文の最大サイズ | `plugins.api.mesh.config.maxRequestBodyBytes` | — | — | `16 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。上限を超えるリクエストは JSON のデコード前に拒否されます。`/construction/submit` には台帳のトランザクション最大サイズに基づく本文上限も適用されます。 |
-
-<a id="ogmios-provider"></a>
-
-### Ogmios プロバイダー
-
-| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
-| --- | --- | --- | --- | --- |
-| リクエスト本文またはメッセージの最大サイズ | `plugins.api.ogmios.config.maxRequestBytes` | — | — | `32 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。HTTP JSON-RPC 本文の上限超過には HTTP `413` を返します。WebSocket メッセージにも同じ上限を適用し、上限を超えるメッセージは読み取りエラーになります。 |
-| ミニプロトコルごとのキュー内リクエスト数上限 | `plugins.api.ogmios.config.maxQueuedRequests` | — | — | 接続内の各ミニプロトコルに適用します。`0` または未設定は無制限です。負の値はプロバイダー登録時に拒否されます。上限を超えると、Ogmios は WebSocket を close status `1008` で閉じます。 |
-| ミニプロトコルごとのキュー内バイト数上限 | `plugins.api.ogmios.config.maxQueuedBytes` | — | — | 接続内の各ミニプロトコルに適用します。`0` または未設定は無制限です。負の値はプロバイダー登録時に拒否されます。キューに既にリクエストがある場合に上限を適用し、超過すると WebSocket を close status `1008` で閉じます。空のキューにはこの上限を適用しないため、単独の大きなリクエストは既存の `maxRequestBytes` の範囲で受け付けます。 |
 
 <a id="blockfrost-provider"></a>
 
@@ -264,7 +257,6 @@ Musashi では、Cardano ノード設定の `ConsensusMode: PraosMode` が Genes
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | ホスト | `plugins.api.blockfrost.config.host` | — | — | 既定値は `127.0.0.1` です。明示的に空にするとルートの `bindAddr` を使用します。別のインターフェイスで公開するにはホストを設定します。 |
-| リクエスト本文の最大サイズ | `plugins.api.blockfrost.config.maxRequestBodyBytes` | — | — | `128 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。トランザクション送信と評価で上限を超える本文には HTTP `413` を返します。 |
 | 認証トークン | `plugins.api.blockfrost.config.authToken` | — | — | 既定では空です。設定しても従来互換のため受け付けますが、Dingo は認証に使用せず、効果を持ちません。トランザクションの送信と評価に必要ありません。 |
 | 変更操作全体の同時実行数 | `plugins.api.blockfrost.config.maxConcurrentMutations` | — | — | `0`（未設定も同じ）は無制限です。正の値を設定すると、プロバイダー全体のトランザクション送信と評価の同時実行数に上限を設けます。 |
 | クライアントごとの変更操作の同時実行数 | `plugins.api.blockfrost.config.maxConcurrentMutationsPerClient` | — | — | `0`（未設定も同じ）は無制限です。正の値を設定すると、1 つのリモートアドレスからの処理に上限を設けます。プロバイダー全体の上限が `0` でも、この上限だけを有効にできます。全体の上限が正の場合は、その値以下である必要があります。 |
@@ -304,6 +296,23 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | Mithril の固定ダイジェスト | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | 既定では空です。新規ブートストラップで設定する場合は、v2 Cardano データベースアーティファクトを識別する値が必要です。v1 スナップショットの固定値やダイジェストは拒否されます。 |
 | ロード後の Mithril チャンククリーンアップ | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true`（有効）。Dingo はブロックを blob ストアに永続的にコミットした後、抽出済み ImmutableDB チャンクのうち、保持する再開アンカーより前のチャンクを削除します。同期が中断すると、Dingo は内部の `mithril_immutable_retired_below` マーカーを使い、削除済みチャンクを再取得せずに保持された境界から再開します。このマーカーは内部の再開専用で、設定変更には使用しません。 |
 
+<a id="mithril-signer-configuration"></a>
+
+### Mithril 署名者
+
+`mithril.signer` は `dingo serve` で起動する署名者サービスを設定します。単発コマンドでは起動しません。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
+| --- | --- | --- | --- | --- |
+| 署名者サービスの有効化 | `mithril.signer.enabled` | `--mithril-signer-enabled` | `DINGO_MITHRIL_SIGNER_ENABLED` | `false`（無効）。`true` にすると、`dingo serve` が署名者サービスを起動します。`true` では `kesKey`、`operationalCert`、`coldVkey`、`stmKey` も必要です。 |
+| 署名者の KES 鍵 | `mithril.signer.kesKey` | `--mithril-signer-kes-key` | `DINGO_MITHRIL_SIGNER_KES_KEY` | 既定では空です。KES 署名鍵ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の運用証明書 | `mithril.signer.operationalCert` | `--mithril-signer-operational-cert` | `DINGO_MITHRIL_SIGNER_OPERATIONAL_CERT` | 既定では空です。運用証明書ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の cold 検証鍵 | `mithril.signer.coldVkey` | `--mithril-signer-cold-vkey` | `DINGO_MITHRIL_SIGNER_COLD_VKEY` | 既定では空です。cold 検証鍵ファイルを指定します。通常ファイルで、`databasePath` の外部に置く必要があります。 |
+| 署名者の STM 鍵 | `mithril.signer.stmKey` | `--mithril-signer-stm-key` | `DINGO_MITHRIL_SIGNER_STM_KEY` | 既定では空です。STM 鍵のパスを指定します。最初の起動時に Dingo が作成するため、アグリゲーターに登録された公開鍵を維持できるよう、このファイルを保持してください。`databasePath` の外部に置く必要があります。 |
+| 署名者のアグリゲーターエンドポイント | `mithril.signer.aggregatorEndpoint` | `--mithril-signer-aggregator-endpoint` | `DINGO_MITHRIL_SIGNER_AGGREGATOR_ENDPOINT` | 既定では空です。署名者が登録と署名送信に使用する、参照 Mithril アグリゲーター API の URL を指定します。空の場合は `mithril.aggregatorUrl`、次にネットワークの既定値へフォールバックします。 |
+
+ブロック生成も有効な場合、`kesKey` と `operationalCert` はいずれかのブロックプロデューサープールの `shelleyKesKey` と `shelleyOperationalCertificate` に一致する必要があります。URL に userinfo、query、fragment は使用できません。HTTPS を使用し、HTTP を使用する場合だけ `mithril.allowInsecureHttp` を有効にします。
+
 <a id="mithril-download-limit"></a>
 
 ### Mithril のダウンロード制限
@@ -330,7 +339,7 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | --- | --- | --- | --- | --- |
 | アーティファクトサーバーのポート | `mithril.server.port` | `--mithril-server-port` | `DINGO_MITHRIL_SERVER_PORT` | `8081`。`dingo mithril serve` はこのポートとルートの `bindAddr` で待ち受けます。 |
 | スナップショットの公開オリジン | `mithril.server.publicBaseUrl` | `--mithril-server-public-base-url` | `DINGO_MITHRIL_SERVER_PUBLIC_BASE_URL` | `dingo mithril serve` で必須です。認証情報、パス、クエリ、フラグメントを含まない絶対 HTTP または HTTPS オリジンを指定します。パスは空または `/` にできます。 |
-| アーティファクトストア | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | 空です。ファイルシステムのディレクトリ、`s3://bucket/prefix`、`gcs://bucket/prefix` を指定します。後者 2 つには `dingo_extra_plugins` を有効にしたビルドが必要です。 |
+| アーティファクトストア | `mithril.server.artifactStore` | `--mithril-server-artifact-store` | `DINGO_MITHRIL_SERVER_ARTIFACT_STORE` | 空です。ファイルシステムのディレクトリ、`s3://bucket/prefix/`、`gcs://bucket/prefix/` を指定します。S3 または GCS の空でないオブジェクトプレフィックスは `/` で終わる必要があります。後者 2 つには `dingo_extra_plugins` を有効にしたビルドが必要です。 |
 | リダイレクト先の基底 URL | `mithril.server.redirectBaseUrl` | `--mithril-server-redirect-base-url` | `DINGO_MITHRIL_SERVER_REDIRECT_BASE_URL` | 空です。設定すると、アーカイブリクエストはオブジェクトをストリーム配信せず、この URL にオブジェクトキーを加えた場所へリダイレクトします。リモートオブジェクトが公開読み取り可能な場合のみ使用します。 |
 | スナップショットの保持数 | `mithril.server.keepSnapshots` | `--mithril-server-keep-snapshots` | `DINGO_MITHRIL_SERVER_KEEP_SNAPSHOTS` | `0` は生成したすべてのスナップショットを保持します。正の値は、最新のスナップショットをその件数だけ保持します。 |
 | 付属データの署名鍵 | `mithril.server.ancillarySigningKeyFile` | `--mithril-server-ancillary-signing-key-file` | `DINGO_MITHRIL_SERVER_ANCILLARY_SIGNING_KEY_FILE` | 空です。各付属マニフェストに署名する Ed25519 Mithril JSON hex 鍵を設定します。 |
@@ -342,7 +351,6 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | STM 当選確率 | `mithril.server.aggregator.phiF` | `--mithril-aggregator-phi-f` | `DINGO_MITHRIL_AGGREGATOR_PHI_F` | 設定されるまでは `0` です。`0` より大きく `1` 以下の値を指定します。 |
 | アグリゲーターのジェネシス署名鍵 | `mithril.server.aggregator.genesisSigningKeyFile` | `--mithril-aggregator-genesis-signing-key-file` | `DINGO_MITHRIL_AGGREGATOR_GENESIS_SIGNING_KEY_FILE` | アグリゲーターを有効にする場合は必須です。Ed25519 Mithril JSON hex 鍵を指定します。 |
 | アグリゲーターのオペレータートークン | `mithril.server.aggregator.operatorTokenFile` | `--mithril-aggregator-operator-token-file` | `DINGO_MITHRIL_AGGREGATOR_OPERATOR_TOKEN_FILE` | 既定では空です。アグリゲーターを有効にする場合も不要です。設定しても従来互換のため受け付けますが、Dingo は認証に使用せず、効果を持ちません。 |
-| 登録終了に必要なステーク割合 | `mithril.server.aggregator.closeStakeFraction` | `--mithril-aggregator-close-stake-fraction` | `DINGO_MITHRIL_AGGREGATOR_CLOSE_STAKE_FRACTION` | `0` または未設定では既定値 `2/3` を使用します。`0` 以上 `1` 以下の値を指定し、範囲外の値は設定検証で拒否されます。登録済み署名者のステークが総ステークの割合以上（境界値を含む）になるまで、`POST /close-registrations` は HTTP `409` で拒否され、登録を継続します。 |
 
 <a id="sqlite-metadata-storage-validation"></a>
 
@@ -413,7 +421,9 @@ Badger プロバイダーで `plugins.storage.blob.config.gc` を `true` に設�
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
 | --- | --- | --- | --- | --- |
 | スナップショットのクラウド保存先 | `databaseLifecycle.snapshotCloudDestination` | — | — | クラウドスナップショットの保存先を指定します。 |
-| スナップショットのクラウド保存先プレフィックス | `databaseLifecycle.snapshotCloudDestinationPrefix` | — | — | その保存先で使用するオブジェクトプレフィックスを指定します。 |
+| スナップショットのクラウド保存先プレフィックス | `databaseLifecycle.snapshotCloudDestinationPrefix` | — | — | その保存先で使用するオブジェクトプレフィックスを指定します。空でないプレフィックスは `/` で終わる必要があります。 |
+
+S3 または GCS で末尾に `/` がないプレフィックスを使用して保存したオブジェクトがある場合は、移行前または移行時に `foo<16進キー>` から `foo/<16進キー>` へ名前を変更します。
 
 複数チェーン構成では、異なるチェーンの保存先が同じバケットにあり、一方のオブジェクトプレフィックスが他方と等しいか、パスセグメント境界に沿って他方を含む場合、Dingo は設定を拒否します。単なる文字列の接頭辞が一致するだけの兄弟名は、パスセグメント境界がなければ重複とはみなしません。
 
@@ -444,12 +454,6 @@ Bark のリモートライフサイクルサービスは既定で無効です。
 | TLS 証明書ファイル | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | 空。Bark リスナーの共有 TLS 証明書ファイルを指定します。証明書フィンガープリントを設定する場合は、`tlsKeyFilePath` とともに必要です。 |
 | TLS 秘密鍵ファイル | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | 空。Bark リスナーの共有 TLS 秘密鍵ファイルを指定します。証明書フィンガープリントを設定する場合は、`tlsCertFilePath` とともに必要です。 |
 | ブロックダウンロードのプライベートまたは特殊用途アドレス | `barkBlockDownloadAllowPrivateAddresses` | `--bark-block-download-allow-private-addresses` | `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES` | `false`。`true` にすると、Bark のブロックダウンロード先で、名前解決後のプライベートまたは特殊用途アドレスを許可します。オリジン許可リスト、HTTPS 要件、リダイレクト検証、プロキシ無効化は維持されます。ブロックダウンロードにのみ影響し、Bark RPC 通信には影響しません。 |
-
-### Bark のリクエストサイズ制限
-
-| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
-| --- | --- | --- | --- | --- |
-| リクエストの最大サイズ | `barkMaxRequestBytes` | `--bark-max-request-bytes` | `DINGO_BARK_MAX_REQUEST_BYTES` | `16 MiB`。`0` または未設定は無制限です。負の値は起動時に拒否されます。上限を超える Bark Connect メッセージは `RESOURCE_EXHAUSTED` で失敗します。 |
 
 Bark の各サービスは既定で匿名アクセスを受け付けます。`barkOperatorCertificateFingerprints` に空でないリストを設定すると、DatabaseService は CA が検証した証明書のうち、対応するリストに一致するクライアント証明書だけを受け付けます。`barkLifecycleOperatorCertificateFingerprints` に空でないリストを設定すると、ライフサイクルサービスも同じ規則をそのサービス専用のリストに適用します。一方のサービスのリストは、もう一方のサービスを認可しません。`ArchiveService` と `EventService` は、Bark リスナーが TLS を使用していても匿名アクセスを受け付けます。いずれかのリストを設定する場合は、共有の `tlsCertFilePath`、`tlsKeyFilePath`、`barkClientCaFilePath` を設定します。これらの前提条件が不足している場合、または CA の内容が不正な場合、Dingo は起動に失敗します。フィンガープリントはクライアント証明書の DER バイト列の SHA-256 値で、大文字と小文字を区別せず、コロンを任意で使用できます。形式不正または 32 バイトに対応しない値は起動時に拒否されます。クライアント CA ファイルには、解析可能な PEM `CERTIFICATE` ブロックを少なくとも 1 つ含めます。CA だけでは証明書を認可しません。TLS なしで CA を設定しても呼び出し元を制限せず、Dingo は警告を出してその設定を無視します。`barkLifecycleEnabled` には 0 以外の `barkPort` が必要で、ライフサイクルの証明書固定を有効にしない場合は TLS も任意です。DatabaseService のオペレーター認証情報は独立しており、ライフサイクルアクセスを認可しません。`Restart` は Unix で使用でき、それ以外では未対応操作のエラーを返します。
 
@@ -532,6 +536,10 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 
 任意の `forgeAppliedTipStalenessSlots` は、YAML、CLI フラグ `--forge-applied-tip-staleness-slots`、環境変数 `DINGO_FORGE_APPLIED_TIP_STALENESS_SLOTS` で設定します。既定値の `0` は上限を無効にします。裏付け確認済みの上流ターゲットがある場合のみ評価し、ターゲットが不明な場合は無視します。
 
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
+| --- | --- | --- | --- | --- |
+| Leios エンダーブロックのトランザクション参照数上限 | `forgeEbMaxTxRefs` | `--forge-eb-max-tx-refs` | `DINGO_FORGE_EB_MAX_TX_REFS` | v0.102.0 の既定値は `0` です。`0` はオペレーターが設定する参照数上限だけを無効にします。プロトコル上限とエンコードサイズ上限は引き続き適用されます。正の値を設定すると、その値がプロトコルまたはエンコードサイズから決まる上限より低い場合、その値を選択上限として適用します。 |
+
 #### 複数プールのブロック生成
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
@@ -570,16 +578,6 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 ### Kupo プロバイダー
 
 任意の Kupo プロバイダーは `plugins.api.kupo` の下に設定します。組み込みプロバイダーには `provider: "builtin"` を使用します。Kupo には `storageMode: api` が必要です。CLI では `--kupo-provider` でプロバイダーを選択します。`plugins.api.kupo.config.port` を `0` にすると Kupo リスナーを無効にします。
-
-| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証 |
-| --- | --- | --- | --- | --- |
-| リクエスト本文の最大サイズ | `plugins.api.kupo.config.maxRequestBodyBytes` | — | — | `4 MiB`。`0` または未設定は無制限です。負の値は設定検証で拒否されます。Kupo は上限を超える HTTP リクエスト本文を拒否します。 |
-
-<a id="history-expiry"></a>
-
-### 履歴期限切れ
-
-履歴期限切れを有効にすると、1 回の処理ラウンドで期限切れにするブロック数を最大 `64` 件に制限します。保持中のブロックを再確認して期限切れにした件数も、この上限に含めます。上限に達し、期限切れ対象が残っている場合は、次のラウンドを `min(10s, historyExpiry.frequency)` 後に実行します。ラウンドが通常完了した場合、またはエラーで終了した場合は、設定した `historyExpiry.frequency` の間隔で次のラウンドを実行します。
 
 サンプルには、リレー、API/データ、ブロックプロデューサー、アーカイブ、履歴期限切れ、開発用ノードの構成例もコメントとして含まれます。コンセンサス、ブロック生成、ネットワーク公開範囲を変更する設定を有効にする前に、各構成例の注意事項を確認してください。
 
