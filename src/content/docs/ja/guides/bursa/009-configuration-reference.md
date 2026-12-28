@@ -345,6 +345,21 @@ opcert の `SignRequest` には、`bursa kes-agent control gen-staged-key --atte
 | `kes_agent.staged_key_attestation_key_file` | `KESAGENT_STAGED_KEY_ATTESTATION_KEY_FILE` | `sign` モードでステージ済み鍵の attestation に使用する ML-DSA-65 の 32 バイト seed ファイルです。 | 省略可能です。64 文字の 16 進数を含む所有者専用ファイルを指定します。`sign` モードでのみ使用できます。設定すると、署名者は `attestation_spki_sha256` をピン留めします。 |
 | `kes_agent.require_staged_key_attestation_key` | `KESAGENT_REQUIRE_STAGED_KEY_ATTESTATION_KEY` | ステージ済み鍵の attestation に ML-DSA-65 seed ファイルを必須にします。 | 既定値は `false` です。`sign` モードでファイルがない場合は `kes_agent.require_staged_key_attestation_key requires kes_agent.staged_key_attestation_key_file` で起動を拒否し、`serve-key` モードでは `kes_agent.require_staged_key_attestation_key requires sign mode` で拒否します。 |
 
+<a id="sign-mode-header-validation"></a>
+
+### `sign` モードのヘッダー本文
+
+`kes_agent.mode: sign` は、`message` として次の CBOR ヘッダー本文を受け付けます。
+
+- Praos（Babbage/Conway）形式: トップレベルに正確に 10 フィールド
+- ネイティブ Dijkstra 形式: トップレベルに正確に 12 フィールド
+
+`message` はタグなしの CBOR で、本文全体を 1 つだけ含み、末尾に追加バイトを含めない必要があります。トップレベルのフィールド数が 10 または 12 以外の場合（サイズの大きい配列を含む）、タグ付き CBOR の場合、本文が不正な場合、または Dijkstra の `leios_announcement` に含まれる announcement size の CBOR ワイヤー型が符号なし整数でない場合、エージェントは要求を拒否します。これらの拒否は、プロファイルへのルーティング、ガード処理、認証処理より前に行われます。
+
+拒否された要求は、KES 期間の下限も署名済みスロットのガードも変更しません。エージェントはプロファイルのルーティングにも署名時と同じ厳密な検証を適用します。要求が受け入れられた場合、署名は再エンコードした本文ではなく、元の要求に含まれる `message` のバイト列を対象にします。厳密な本文検証の後も、通常の期間、issuer、運用証明書、スロットのチェックを適用します。
+
+ソケットの接続方法とコマンドについては、[CLI ガイドの `kes-agent` セクション](../003-commands#kes-agent)を参照してください。ワイヤープロトコルの詳細は、[KES エージェントのプロトコル仕様（英語）](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md)を参照してください。
+
 サービスソケットと制御ソケットには異なるパスが必要です。8 進数の権限モードを指定でき、両方の既定値は所有者のみの `0600` です。異なるユーザー ID で動くプロデューサーのため、サービスソケットにはグループアクセスを許可できますが、その他のユーザーに書き込みは許可できません。制御ソケットは KES 鍵のインストールや削除を受け付けるため、書き込みは所有者のみに制限する必要があります。
 
 [`kes_agent.profiles`](#profiles) を設定しない場合、これらの単一プール用フィールドは `default` という名前の 1 つのプロファイルになります。このとき `cold_vkey_file` または `cold_vkey_hex` のいずれかから、32 バイトのコールド検証鍵が必要です。`network_magic` は省略可能で、実行時の `default` プロファイルを識別し、共有ガードおよび共有鍵ストアのスコープを決定します。`KESAGENT_NETWORK_MAGIC` はこの単一プールの `default` プロファイルに対応します。起動には、RFC3339 形式の `system_start`、正の `slot_length`、0 以外の `slots_per_kes_period`、および[共有ストア](#shared-store)を設定しない場合は永続的な `guard_file` のパスも必要です。
