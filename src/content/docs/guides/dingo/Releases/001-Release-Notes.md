@@ -26,6 +26,7 @@ description: Dingo Release Notes
 - Version: v0.96.2 - *[View Release Notes](../v0-96-2)*
 - Version: v0.96.1 - *[View Release Notes](../v0-96-1)*
 - Version: v0.96.0 - *[View Release Notes](../v0-96-0)*
+- Version: v0.95.0 - *[View Release Notes](../v0-95-0)*
 - Version: v0.94.2 - *[View Release Notes](../v0-94-2)*
 - Version: v0.94.1 - *[View Release Notes](../v0-94-1)*
 - Version: v0.94.0 - *[View Release Notes](../v0-94-0)*

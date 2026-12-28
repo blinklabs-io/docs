@@ -23,6 +23,7 @@ Cada versión enlaza a las notas completas. La versión más reciente aparece pr
 - Versión: v0.96.2 - *[Ver notas de la versión](../v0-96-2)*
 - Versión: v0.96.1 - *[Ver notas de la versión](../v0-96-1)*
 - Versión: v0.96.0 - *[Ver notas de la versión](../v0-96-0)*
+- Versión: v0.95.0 - *[Ver notas de la versión](../v0-95-0)*
 - Versión: v0.94.2 - *[Ver notas de la versión](../v0-94-2)*
 - Versión: v0.92.4 - *[Ver notas de la versión](../v0-92-4)*
 - Versión: v0.92.3 - *[Ver notas de la versión](../v0-92-3)*
