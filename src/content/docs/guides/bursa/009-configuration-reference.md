@@ -319,7 +319,7 @@ Set `kes_agent.mode: sign` when a producer sends header bodies for signing. Burs
 
 The producer must encode the complete `message` body as untagged CBOR with no trailing bytes. Bursa rejects every other top-level field count, including oversized arrays, malformed bodies, and tagged bodies, before it selects a profile or evaluates guard and authentication rules. For a 12-field Dijkstra body, the `leios_announcement` announcement size must use an unsigned CBOR wire type; Bursa rejects non-unsigned encodings.
 
-A rejected body leaves the period-floor and signed-slot guard state unchanged. Profile routing uses the same strict parser as signing, and a successful signature covers the exact original request bytes rather than a re-encoded body. After the body passes this validation boundary, the existing period, issuer, operational-certificate, and slot protections remain authoritative.
+A rejected body does not advance or mutate the period-floor or signed-slot guard state. Profile routing uses the same strict parser as signing, and a successful signature covers the exact original request bytes rather than a re-encoded body. Normal period, issuer, operational-certificate, and slot checks still apply after this validation boundary.
 
 For the request and response exchange, see the [KES agent section of the CLI guide](../003-commands#kes-agent) and the [KES agent wire protocol](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md).
 
