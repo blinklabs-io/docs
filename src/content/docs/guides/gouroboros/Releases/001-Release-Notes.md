@@ -9,6 +9,12 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.233.1 - *[View Release Notes](../v0-233-1)*
+  * Improved protocol shutdown handling: stopped senders now return delivery errors to queued operations, and each protocol role replaces its sender one at a time. Messages already in progress across multiple segments continue after a role stops through `Segment.SetContinuation` and `SetMoreFollows`. `RegisterProtocolWithSenderDone` lets callers observe sender completion, and read loops unregister receivers after empty messages.
+  * Restored Conway transaction compilation by using decoded receiver fields for reference-script language checks without changing validation behavior.
+  * Added per-connection handshake version maps for versions and encodings and validated custom maps during connection creation. Query mode now requires actual query replies, and `PerasVotes` uses only negotiated versions 17 and later.
+  * Optimized ledger transaction encoding by removing reflection-built shadow types and temporary Conway bodies, and added `EncodeTransactionBodyFromFieldMap` for direct field-map encoding. The decoder processes Conway bodies directly, preserves the receiver when decoding returns an error, and keeps CBOR output unchanged.
+  * Replaced protocol polling waits with signaling and added context-bounded blockfetch `GetBlockContext` and `GetBlockRangeContext` and chainsync `ReintersectContext` APIs that honor caller cancellation. Busy gates stop when the caller context is canceled, and blockfetch hash buffers no longer share mutable storage unexpectedly.
 - Version: v0.232.0 - *[View Release Notes](../v0-232-0)*
   * Added `ledger/utxorpcv1` conversions from Conway and Dijkstra ledger data to utxorpc.v1 Cardano types.
   * Reduced allocations for each Tachys leader selection, lowering garbage collection pressure while preserving interval boundary behavior.
