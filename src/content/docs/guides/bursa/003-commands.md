@@ -105,6 +105,10 @@ Check KES agent readiness without starting the daemon:
 
 The command exits successfully only when the KES agent is ready and exits with a failure status otherwise. Use it as an `exec` readiness probe.
 
+### Sign mode header bodies
+
+In `sign` mode, send an untagged CBOR header body with no trailing bytes in the `message` field. Bursa accepts either a Praos (Babbage or Conway) body with exactly 10 top-level fields or a native Dijkstra body with exactly 12 top-level fields. Bursa rejects tagged bodies, malformed bodies, top-level arrays with any other field count (including oversized arrays), and Dijkstra `leios_announcement` values whose size does not use an unsigned CBOR wire type. These checks run before profile routing and before Bursa changes period-floor or signed-slot guard state. A refusal leaves both guards unchanged; a successful signature covers the original `message` bytes, not a re-encoded or truncated body. Existing period, issuer, operational-certificate, and one-header-per-slot checks still apply. See the [configuration reference](../009-configuration-reference) and the [KES agent wire protocol](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md) for details.
+
 ### Control the KES agent
 
 Use `bursa kes-agent control` to send a command to a running local KES agent through its control socket:
