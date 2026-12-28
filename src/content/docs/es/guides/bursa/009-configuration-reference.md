@@ -266,11 +266,11 @@ El daemon se configura bajo `kes_agent`; cada campo admite su variable `KESAGENT
 
 ### Validación del modo `sign`
 
-Con `kes_agent.mode: sign`, Bursa acepta en `message` un cuerpo de encabezado `Praos` de `Babbage` o `Conway` con exactamente 10 campos, o un cuerpo nativo `Dijkstra` con exactamente 12 campos. El cuerpo debe usar `CBOR` sin etiquetas, contener exactamente 10 o 12 campos de nivel superior y no incluir bytes finales.
+Con `kes_agent.mode: sign`, Bursa acepta en `message` un cuerpo de encabezado `Praos` de las eras `Babbage` o `Conway` con exactamente 10 campos, o un cuerpo nativo `Dijkstra` con exactamente 12 campos. El cuerpo debe usar `CBOR` sin etiquetas, contener exactamente 10 o 12 campos de nivel superior y no incluir bytes finales.
 
-Bursa rechaza los cuerpos etiquetados, cualquier otro número de campos —incluidos los arrays sobredimensionados— y los cuerpos malformados. En un cuerpo `Dijkstra`, también rechaza el tamaño de `leios_announcement` cuando su tipo de cable `CBOR` no es un entero sin signo. Bursa aplica estos rechazos antes del enrutamiento del perfil y antes de ejecutar la lógica de guardia y autenticación; una solicitud rechazada no modifica el piso de periodo ni la guardia de slots firmados.
+Bursa rechaza los cuerpos etiquetados, cualquier recuento distinto de 10 o 12 campos —incluidos los `arrays` sobredimensionados— y los cuerpos malformados. En un cuerpo `Dijkstra`, también rechaza el tamaño de `leios_announcement` cuando su tipo de cable `CBOR` no es un entero sin signo. Bursa aplica estos rechazos antes del enrutamiento del perfil y antes de ejecutar la lógica de guardia y autenticación; una solicitud rechazada no modifica el piso de periodo ni la guardia de slots firmados.
 
-El enrutamiento del perfil y la firma usan el mismo analizador estricto. Las comprobaciones normales de periodo, emisor, certificado operativo y slot siguen siendo obligatorias. Una firma válida cubre exactamente los bytes originales de `message`.
+El enrutamiento del perfil y la firma usan el mismo analizador estricto. Las comprobaciones normales del periodo, del emisor, del certificado operativo y del slot siguen siendo obligatorias. Una firma válida cubre exactamente los bytes originales de `message`.
 
 Consulte la [guía de línea de comandos](../003-commands) y el [protocolo de cable del agente KES](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md) para obtener información relacionada.
 
