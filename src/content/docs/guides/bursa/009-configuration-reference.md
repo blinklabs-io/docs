@@ -312,9 +312,12 @@ Configure the daemon under the `kes_agent` YAML key. Each single-pool field also
 
 ### Sign mode header body validation
 
-When `kes_agent.mode` is `sign`, Bursa accepts either a Praos (`Babbage` or `Conway`) header body with exactly 10 top-level CBOR fields or a native Dijkstra header body with exactly 12 top-level CBOR fields.
+Set `kes_agent.mode: sign` when a producer sends header bodies for signing. Bursa accepts two forms:
 
-The `message` body must be untagged CBOR, contain no trailing bytes, and represent the complete header body. Bursa rejects every other top-level field count, including oversized arrays, malformed bodies, and tagged bodies, before it selects a profile or evaluates guard and authentication rules. For a 12-field Dijkstra body, the `leios_announcement` announcement size must use an unsigned CBOR wire type; Bursa rejects non-unsigned encodings.
+- A Praos (`Babbage` or `Conway`) header body with exactly 10 top-level CBOR fields.
+- A native Dijkstra header body with exactly 12 top-level CBOR fields.
+
+The producer must encode the complete `message` body as untagged CBOR with no trailing bytes. Bursa rejects every other top-level field count, including oversized arrays, malformed bodies, and tagged bodies, before it selects a profile or evaluates guard and authentication rules. For a 12-field Dijkstra body, the `leios_announcement` announcement size must use an unsigned CBOR wire type; Bursa rejects non-unsigned encodings.
 
 A rejected body leaves the period-floor and signed-slot guard state unchanged. Profile routing uses the same strict parser as signing, and a successful signature covers the exact original request bytes rather than a re-encoded body. After the body passes this validation boundary, the existing period, issuer, operational-certificate, and slot protections remain authoritative.
 
