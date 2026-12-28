@@ -310,6 +310,16 @@ Configure the daemon under the `kes_agent` YAML key. Each single-pool field also
 | `kes_agent.evolve_interval` | `KESAGENT_EVOLVE_INTERVAL` | Set the scheduler interval as a Go duration, such as `1m`. | Bursa uses `1m` by default; set a Go duration. |
 | `kes_agent.guard_file` | `KESAGENT_GUARD_FILE` | Store the monotonic KES period guard at this durable path. | Set a durable path; leave unset with a [shared store](#shared-store). |
 
+### Sign mode header body validation
+
+When `kes_agent.mode` is `sign`, Bursa accepts either a Praos (`Babbage` or `Conway`) header body with exactly 10 top-level CBOR fields or a native Dijkstra header body with exactly 12 top-level CBOR fields.
+
+The `message` body must be untagged CBOR, contain no trailing bytes, and represent the complete header body. Bursa rejects every other top-level field count, including oversized arrays, malformed bodies, and tagged bodies, before it selects a profile or evaluates guard and authentication rules. For a 12-field Dijkstra body, the `leios_announcement` announcement size must use an unsigned CBOR wire type; Bursa rejects non-unsigned encodings.
+
+A rejected body leaves the period-floor and signed-slot guard state unchanged. Profile routing uses the same strict parser as signing, and a successful signature covers the exact original request bytes rather than a re-encoded body. After the body passes this validation boundary, the existing period, issuer, operational-certificate, and slot protections remain authoritative.
+
+For the request and response exchange, see the [KES agent section of the CLI guide](../003-commands#kes-agent) and the [KES agent wire protocol](https://github.com/blinklabs-io/bursa/blob/main/docs/signer/kes-agent-protocol.md).
+
 The daemon requires different service and control socket paths. It accepts octal socket modes and defaults both modes to owner-only `0600` access. A service socket can grant group access when the producer needs a different user ID, but it cannot grant write access to other users. The control socket must remain owner-only for write access because it accepts commands that can install or remove KES keys.
 
 Without [`kes_agent.profiles`](#profiles), these single-pool fields form one profile named `default`. Bursa copies `kes_agent.network_magic` into the runtime `default` profile. The value affects duplicate identity and shared guard and key-store scopes; `0` or an unset value retains the legacy scope. The daemon then requires one cold verification key from `cold_vkey_file` or `cold_vkey_hex`. The key must resolve to 32 bytes. It requires `system_start` in RFC3339 format, a positive `slot_length`, a nonzero `slots_per_kes_period`, and, unless a [shared store](#shared-store) is configured, a durable `guard_file` path before startup can continue.
