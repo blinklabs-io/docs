@@ -10,6 +10,12 @@ description: Notas de la versión de gOuroboros
 ☑️ La lista siguiente permite ver las notas de la versión completas.
 
 - Versión: v0.233.2 - *[Ver notas de la versión](../v0-233-2)*
+- Versión: v0.234.0 - *[Ver notas de la versión](../v0-234-0)*
+  - Mejoró la decodificación de transacciones de Dijkstra al reutilizar los campos del cuerpo decodificados, reduciendo los nuevos escaneos y las asignaciones mientras conserva el rechazo de claves de 32 bits no compatibles.
+  - Redujo la sobrecarga de la validación de límites de bloques sin colecciones temporales de testigos; la iteración de un redeemer único de Conway se detiene después del primer elemento aunque un callback cambie el mapa.
+  - Cambió el manejo de nil del ledger para normalizar valores de estado typed-nil y usar comprobaciones directas y `IsNilGovAction`; las llamadas directas y los wrappers typed-nil pueden recibir un rechazo diferente o provocar un panic.
+  - Añadió las interfaces y builders de conversión `UtxorpcV1` y `UtxorpcV1Beta`, conservó la compatibilidad obsoleta de v1alpha y devuelve `ErrScriptNotRepresentable` para scripts nativos require-guard en V1 beta.
+  - Rechazó cadenas de bytes CBOR de longitud indefinida en los campos afectados de Dijkstra, pero continúa aceptando arrays, mapas y cadenas de bytes en Plutus data y metadata.
   - Mejoró la eficiencia del procesamiento al reducir las asignaciones durante la decodificación de bloques del libro mayor y conservar los resultados decodificados y el comportamiento de validación.
   - Conservó la decodificación tipada, las comprobaciones de campos obligatorios y cantidades, el salto estructural, los límites de anidación y el orden del primer error. Las pruebas de regresión protegen los límites de anidación de arrays y el primer error de cuerpos de transacción no válidos.
 - Versión: v0.232.0 - *[Ver notas de la versión](../v0-232-0)*
