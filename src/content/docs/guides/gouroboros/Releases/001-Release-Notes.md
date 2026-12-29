@@ -9,13 +9,13 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
-- Version: v0.233.2 - *[View Release Notes](../v0-233-2)*
 - Version: v0.234.0 - *[View Release Notes](../v0-234-0)*
   * Improved Dijkstra transaction decoding by reusing decoded body fields, reducing rescans and allocations while preserving rejection of unsupported 32-bit keys.
   * Reduced block limit validation overhead without temporary witness collections; singleton Conway redeemer iteration stops after its first yield even if a callback changes the map.
   * Changed ledger nil handling to normalize typed-nil state values and use direct rule checks and `IsNilGovAction`; direct callers and typed-nil wrappers may see a different rejection result or a panic.
   * Added `UtxorpcV1` and `UtxorpcV1Beta` conversion interfaces and builders while retaining deprecated v1alpha compatibility and returning `ErrScriptNotRepresentable` for require-guard native scripts in V1 beta.
   * Rejected indefinite-length CBOR byte strings in affected Dijkstra fields while continuing to accept arrays, maps, and byte strings in Plutus data and metadata.
+- Version: v0.233.2 - *[View Release Notes](../v0-233-2)*
   * Reduced ledger block decoding allocation overhead by traversing existing encoded data directly, improving processing efficiency while preserving decoded results and validation behavior.
   * Preserved typed data decoding, required field and count checks, structural skipping, nesting limit handling, and first error ordering, with regression coverage for array nesting limits and invalid transaction bodies.
 - Version: v0.233.1 - *[View Release Notes](../v0-233-1)*
