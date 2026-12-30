@@ -152,6 +152,25 @@ reject an unmarked nonempty database; selecting Tachys for a Praos-identified
 database also fails. An empty database can adopt the selected provider identity
 before chain data import.
 
+### External plugin store
+
+The plugin store manages signed external plugins installed with `dingo plugin`.
+The node uses `plugins.lock` to select the installed plugin and verify its files
+before startup.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Plugin directory | `pluginStore.dir` | `--plugin-dir` | `DINGO_PLUGIN_STORE_DIR` | `.dingo-plugins`. Stores installed plugins under `<dir>/<name>/<digest>/`. |
+| Plugin lock file | `pluginStore.lockFile` | `--plugin-lock-file` | `DINGO_PLUGIN_STORE_LOCK_FILE` | `<dir>/plugins.lock`. Pins each installed plugin's repository reference, release version, signed index digest, installed executable and `manifest.json` SHA-256 hashes, platform, and granted permissions. |
+| Allow development plugins | `pluginStore.allowDev` | `--plugin-allow-dev` | `DINGO_PLUGIN_STORE_ALLOW_DEV` | `false`. Allows `file://` providers and unlocked hand-configured external providers for development. |
+| Sigstore trusted root | `pluginStore.trust.trustedRoot` | `--plugin-trusted-root` | `DINGO_PLUGIN_STORE_TRUSTED_ROOT` | The public-good root fetched over TUF. Set a local `trusted_root.json` for offline signature verification. |
+| Trusted plugin identities | `pluginStore.trust.identities` | YAML only | — | Blink Labs release workflow by default. Each identity supplies an issuer and a certificate subject pattern that must match in full. |
+
+At startup, Dingo rejects an external plugin when its lock entry is missing, its
+files or hashes do not match the lock, its store path is unsafe, or its granted
+selection is not pinned. Set `pluginStore.allowDev` explicitly to permit
+development providers that do not use the signed lock-based installation flow.
+
 ### Mempool capacity
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
