@@ -167,7 +167,7 @@ and LifecycleService use separate authorization lists; configuring access for
 one service does not authorize the other. `Restart` is unsupported on non-Unix
 platforms.
 
-Common-name grants require the configured client CA to verify a certificate
+For a common-name grant, the configured client CA must verify a certificate
 whose subject contains only the listed common name and whose extended key usage
 explicitly includes client authentication.
 
@@ -178,7 +178,8 @@ requires a complete server certificate/key pair and a client CA bundle.
 
 EventService `Publish` and `PublishBatch` have separate authorization lists:
 `barkEventPublishOperatorCertificateFingerprints` and
-`barkEventPublishOperatorClientCommonNames`. When an operator configures either list,
+`barkEventPublishOperatorClientCommonNames`. When an operator configures either
+list,
 those operations require a matching client certificate. EventService reads,
 subscriptions, and schema calls remain outside this restriction.
 
