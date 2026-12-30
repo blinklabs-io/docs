@@ -202,7 +202,7 @@ these byte settings.
 | Metrics port | `metricsPort` | `--metrics-port` | — | `12798` by default. Set it to `0` to disable the Prometheus listener. |
 | Leader schedule endpoint | `leaderScheduleEndpoint` | `--leader-schedule-endpoint` | `DINGO_LEADER_SCHEDULE_ENDPOINT` | `false` by default. Enabling this setting registers `GET /leader/schedule` on the metrics HTTP listener. |
 
-When `leaderScheduleEndpoint` is enabled, `GET /leader/schedule` returns persisted leader schedules for local producer pools as `{"schedules":[...]}`. Dingo uses the current ledger epoch when the request omits `epoch`; use `?epoch=N` to select a specific epoch. When the setting is disabled, Dingo does not register the route, so requests return HTTP `404`. Dingo returns HTTP `400` for malformed or repeated `epoch` parameters, HTTP `503` when runtime or lifecycle sources are unavailable, HTTP `404` when no persisted schedule exists for the selected epoch, and HTTP `500` for storage failures.
+When `leaderScheduleEndpoint` is enabled, `GET /leader/schedule` returns persisted leader schedules for local producer pools as `{"schedules":[...]}`. Dingo uses the current ledger epoch when `epoch` is omitted; use `?epoch=N` to select a specific epoch. When the setting is disabled, Dingo does not register the route, so requests return HTTP `404`. Dingo returns HTTP `400` for malformed or repeated `epoch` parameters, HTTP `503` when runtime or lifecycle sources are unavailable, HTTP `404` when no persisted schedule exists for the selected epoch, and HTTP `500` for storage failures.
 
 ### Tracing
 
