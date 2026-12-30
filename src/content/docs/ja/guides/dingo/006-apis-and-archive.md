@@ -114,7 +114,7 @@ EventService の `Publish` と `PublishBatch` には、`barkEventPublishOperator
 
 リモートの `Stop` と `Restart` は、要求期限を過ぎても durable storage の close が完了するまで処理を継続します。`Restart` は停止処理が完全に完了してから再起動します。スーパーバイザーは、設定した `shutdownTimeout` に durable store の close に要する時間を加えた猶予を許可してください。Dingo は close 中の進捗と期限超過をログに記録します。close を強制的に放棄する必要がある場合は、`SIGKILL` でプロセスを割り込みます。
 
-TLS の設定がない場合、LifecycleService は平文 HTTP で利用できます。外部に公開する場合は、ネットワーク層のアクセス制御で保護してください。Bark は TLS のキーペアとクライアント CA バンドルを新しいハンドシェイク用に再読み込みするため、ノードを再起動せずに証明書を更新できます。読み込みに失敗する無効または不完全な更新が発生した場合、Dingo は直前の正常なキーペアと CA バンドルを使い続けます。
+TLS の設定がない場合、LifecycleService は平文 HTTP で利用できます。外部に公開する場合は、ネットワーク層のアクセス制御で保護してください。Bark はキーペアとクライアント CA バンドルを新しい TLS ハンドシェイクに反映するために再読み込みするため、ノードを再起動せずに更新できます。無効または不完全なファイル更新を読み込めない場合、Dingo は最後に正常に読み込んだキーペアと CA バンドルを使い続けます。
 
 Bark が署名付きブロックダウンロード URL を受け入れるのは、正規化された HTTPS オリジンが、設定済みの正規化された HTTPS オリジンまたは明示的に許可されたダウンロードオリジンと一致する場合のみです。正規化されたオリジンには、スキーム、小文字化したホスト、有効なポートが含まれます。リダイレクト先にも同じポリシーを適用します。既定の `barkBlockDownloadAllowPrivateAddresses` は `false` であり、名前解決後のアドレスがプライベートまたは特殊用途のブロックダウンロード先は拒否されます。ブロックダウンロード先に限りこれらのアドレスを許可するには、`barkBlockDownloadAllowPrivateAddresses` を `true` にするか、`--bark-block-download-allow-private-addresses` または `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES=true` を使用します。このオプションを有効にしても、設定されたオリジン許可リスト、HTTPS の要件、リダイレクトの検証は維持されます。ブロックダウンロードリクエストでは、Bark は環境の HTTP プロキシ設定や呼び出し元が提供するダイヤラーを使用しません。これらの規則はブロックダウンロードにのみ適用され、別途設定された Bark RPC クライアントが引き続きアーカイブ RPC 呼び出しを処理します。
 
