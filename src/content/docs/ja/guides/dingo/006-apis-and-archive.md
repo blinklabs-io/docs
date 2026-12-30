@@ -74,7 +74,7 @@ Blockfrost の pool-list ルートには、変更リクエストとは別に任�
 
 外部からの変更アクセスを意図的に公開する場合は、ネットワーク層のアクセス制御を設定してください。意図しない公開を避けるため、既定のループバックホストを維持してください。
 
-このサイトでは、完全な v0.103.3 設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example) を参照できます。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
+このサイトでは、完全な v0.104.0 設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example) を参照できます。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
 
 <a id="secure-api-access"></a>
 
@@ -106,11 +106,15 @@ Bark は、ノードのライフサイクル操作用にリモートの `Lifecyc
 - `--bark-port` または `DINGO_BARK_PORT` で `barkPort` を 0 以外のポートに設定します。
 - `barkHost` が空の場合はループバックにバインドします。別のインターフェイスで公開するには、`barkHost`、`--bark-host`、`DINGO_BARK_HOST` のいずれかを設定します。
 
-すべての LifecycleService RPC は認証なしで利用でき、クライアント証明書やオペレーター許可リストは必要ありません。`GetStatus` は読み取り専用です。`Stop` は正常な停止を要求し、`Restart` は正常な停止に続く再起動を要求します。Unix 以外のプラットフォームでは `Restart` はサポートされません。
+LifecycleService は既定ではすべての RPC を匿名で利用できます。必要に応じて TLS を有効にし、`barkClientCaFilePath` で指定したクライアント CA バンドルによる mTLS を要求できます。`barkLifecycleOperatorCertificateFingerprints` または `barkLifecycleOperatorClientCommonNames` を設定すると、LifecycleService に対応するクライアント証明書の許可リストが有効になります。`barkOperatorCertificateFingerprints` と `barkOperatorClientCommonNames` は DatabaseService 用であり、DatabaseService と LifecycleService の許可リストは別々に管理されます。
+
+TLS には Bark 専用の `barkTlsCertFilePath` と `barkTlsKeyFilePath` のペアを設定できます。専用ペアを設定しない場合、Bark は共有の `tlsCertFilePath` と `tlsKeyFilePath` を使用します。クライアントの共通名による許可では、クライアント CA が検証した証明書のサブジェクトが共通名だけ（`O`、`OU`、その他の属性を含まない）であり、拡張キー使用法にクライアント認証が明示的に含まれている必要があります。
+
+EventService の `Publish` と `PublishBatch` には、`barkEventPublishOperatorCertificateFingerprints` または `barkEventPublishOperatorClientCommonNames` で専用のフィンガープリントまたは共通名の許可リストを設定できます。EventService の読み取りと購読は匿名のままです。`GetStatus` は読み取り専用です。`Stop` は正常な停止を要求し、`Restart` は正常な停止に続く再起動を要求します。Unix 以外のプラットフォームでは `Restart` はサポートされません。
 
 リモートの `Stop` と `Restart` は、要求期限を過ぎても durable storage の close が完了するまで処理を継続します。`Restart` は停止処理が完全に完了してから再起動します。スーパーバイザーは、設定した `shutdownTimeout` に durable store の close に要する時間を加えた猶予を許可してください。Dingo は close 中の進捗と期限超過をログに記録します。close を強制的に放棄する必要がある場合は、`SIGKILL` でプロセスを割り込みます。
 
-LifecycleService は平文 HTTP で利用できます。外部に公開する場合は、ネットワーク層のアクセス制御で保護してください。
+TLS の設定がない場合、LifecycleService は平文 HTTP で利用できます。外部に公開する場合は、ネットワーク層のアクセス制御で保護してください。Bark は TLS のキーペアとクライアント CA バンドルを新しいハンドシェイク用に再読み込みするため、ノードを再起動せずに証明書を更新できます。読み込みに失敗する無効または不完全な更新が発生した場合、Dingo は直前の正常なキーペアと CA バンドルを使い続けます。
 
 Bark が署名付きブロックダウンロード URL を受け入れるのは、正規化された HTTPS オリジンが、設定済みの正規化された HTTPS オリジンまたは明示的に許可されたダウンロードオリジンと一致する場合のみです。正規化されたオリジンには、スキーム、小文字化したホスト、有効なポートが含まれます。リダイレクト先にも同じポリシーを適用します。既定の `barkBlockDownloadAllowPrivateAddresses` は `false` であり、名前解決後のアドレスがプライベートまたは特殊用途のブロックダウンロード先は拒否されます。ブロックダウンロード先に限りこれらのアドレスを許可するには、`barkBlockDownloadAllowPrivateAddresses` を `true` にするか、`--bark-block-download-allow-private-addresses` または `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES=true` を使用します。このオプションを有効にしても、設定されたオリジン許可リスト、HTTPS の要件、リダイレクトの検証は維持されます。ブロックダウンロードリクエストでは、Bark は環境の HTTP プロキシ設定や呼び出し元が提供するダイヤラーを使用しません。これらの規則はブロックダウンロードにのみ適用され、別途設定された Bark RPC クライアントが引き続きアーカイブ RPC 呼び出しを処理します。
 
