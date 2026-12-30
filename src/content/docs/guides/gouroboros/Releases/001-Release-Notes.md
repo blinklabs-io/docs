@@ -10,6 +10,7 @@ description: gOuroboros Release Notes
 ☑️ Select a version below to view the full release notes.
 
 - Version: v0.234.1 - *[View Release Notes](../v0-234-1)*
+  * Reduced Dijkstra block decoding allocations by staging transactions as pointers and sizing the returned value slice from the decoded count. A 1,000-transaction benchmark measures the improvement.
   * Improved `DijkstraTransaction.Consumed()` by returning the top-level input slice directly for valid transactions without subtransactions, returning `nil` for empty input sets, and retaining concatenation and ordering when subtransactions are present. Benchmarks and allocation regression tests target reductions in allocation count and bytes for multi-input transactions.
   * Expanded `CCVotingRestrictionError` by retaining `VoterId` and adding `Voter` with `common.Voter` data for the credential type and hash. Validation now populates this information for nil action IDs and prohibited committee votes, allowing callers to reconstruct `DisallowedVoters` encoding.
   * Optimized `DijkstraTransaction.Produced()` by iterating top-level and subtransaction outputs directly, skipping nil outputs, preserving consecutive `OutputIndex` values for each output list, and avoiding an intermediate filtered list. Benchmarks plus allocation and semantic regression tests cover the new behavior.
