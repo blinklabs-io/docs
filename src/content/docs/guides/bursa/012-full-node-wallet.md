@@ -82,7 +82,7 @@ The wallet persists settings configured in its interface after the first run. Af
 
 ## Build from source
 
-Install Go `1.26` or later and Node `22`. Run the build commands from the repository root.
+Install Go `1.26` or later and Node.js matching `^22.22.2 || ^24.15.0 || >=26.0.0`. Node.js versions 23 through 25 are not supported. Run the build commands from the repository root.
 
 ### Build the headless wallet
 
