@@ -103,3 +103,14 @@ plugins:
 - **`fetch Sigstore trusted root`**: TUFルートを取得できませんでした。オフラインで使用するには`trustedRoot`を設定します。
 - **`does not match the plugin lock`**: インストール後にファイルが変更されたか、リリースディレクトリがないか、ファイルがグループまたは全ユーザーに対して書き込み可能です。`dingo plugin verify <name>`を実行し、修復するには`dingo plugin install`で再インストールします。
 - **`plugin has no build for <os/arch>`**: リリースが対象プラットフォームを公開していません。`--platform`で別のプラットフォームをインストールできますが、このホストでは実行できません。
+
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

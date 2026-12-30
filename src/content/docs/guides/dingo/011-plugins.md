@@ -162,3 +162,13 @@ The following settings control the plugin store and its trust policy:
 | `pluginStore.trust.identities` | YAML only |  | Blink Labs release workflow |
 
 The `pluginStore.trust.identities` setting has no command line flag or environment variable. See `dingo.yaml.example` for the complete YAML block.
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>

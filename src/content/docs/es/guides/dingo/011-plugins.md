@@ -101,3 +101,13 @@ El bloque completo figura en `dingo.yaml.example`.
 - **`fetch Sigstore trusted root`**: Dingo no pudo descargar la raíz de TUF. La configuración de `trustedRoot` permite trabajar sin conexión.
 - **`does not match the plugin lock`**: un archivo cambió después de la instalación, falta el directorio de la versión o los archivos permiten escritura al grupo o a cualquier usuario. `dingo plugin verify <name>` muestra el estado; la reinstalación con `dingo plugin install` lo corrige.
 - **`plugin has no build for <os/arch>`**: la versión no publica una compilación para esa plataforma. `--platform` instala otra, pero Dingo no ejecuta esa compilación en la plataforma actual.
+
+---
+
+<!-- doc-holiday-watermark -->
+<p align="center">
+  <a href="https://doc.holiday">
+    <img alt="Doc Holiday logo" src="https://doc.holiday/assets/docs-by-doc-holiday.png" width="200">
+  </a>
+</p>
+<p align="center">Docs authored by <a href="https://doc.holiday">Doc Holiday</a></p>
