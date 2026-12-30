@@ -9,6 +9,8 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.234.2 - *[View Release Notes](../v0-234-2)*
+  * Aligned pre-Conway protocol-parameter encoding with the reference node, strengthened Plutus V4 validation for overlapping inputs, and streamlined shared CBOR encoding paths while preserving compatibility with legacy parameter encodings.
 - Version: v0.234.1 - *[View Release Notes](../v0-234-1)*
   * Reduced Dijkstra block decoding allocations by staging transactions as pointers and sizing the returned value slice from the decoded count. A 1,000-transaction benchmark measures the improvement.
   * Improved `DijkstraTransaction.Consumed()` by returning the top-level input slice directly for valid transactions without subtransactions, returning `nil` for empty input sets, and retaining concatenation and ordering when subtransactions are present. Benchmarks and allocation regression tests target reductions in allocation count and bytes for multi-input transactions.
