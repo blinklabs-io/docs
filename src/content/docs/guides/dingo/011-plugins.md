@@ -3,7 +3,7 @@ title: Dingo plugin distribution and management
 description: Install, inspect, verify, update, and remove signed external Dingo plugins.
 ---
 
-This guide describes the supported workflow for managing external Dingo plugins. Plugins are separate executables distributed as signed OCI artifacts. The `dingo plugin` commands install and manage them, and `plugins.lock` records exactly what the node may run.
+This guide describes the supported workflow for managing external Dingo plugins. Dingo distributes these separate executables as signed OCI artifacts. The `dingo plugin` commands install and manage them, and `plugins.lock` records exactly what the node may run.
 
 ## Install a plugin
 
@@ -34,7 +34,7 @@ dingo plugin install ghcr.io/blinklabs-io/dingo-plugin-<name>:v0.1.0 --platform 
 
 The selected release must publish a build for the requested platform. A plugin installed for another platform does not run on the current host.
 
-Registries are accessed anonymously. Private registries are not supported.
+Dingo accesses registries anonymously. Dingo does not support private registries.
 
 ## List installed plugins
 
@@ -89,11 +89,9 @@ By default, Dingo accepts only the Blink Labs release signing identity:
 - Tag: `vX.Y.Z`
 - Certificate issuer: GitHub Actions OIDC
 
-Third party signers are not supported before version `1.0`. Configure `pluginStore.trust` to accept a different release workflow, such as one used by a fork. Each configured identity specifies an issuer and a pattern that the certificate subject must match in full.
+Before version `1.0`, Dingo does not support third party signers. Configure `pluginStore.trust` to accept a different release workflow, such as one used by a fork. Each configured identity specifies an issuer and a pattern that the certificate subject must match in full.
 
 Signature checks require the Sigstore trusted root. Dingo fetches the public good root over TUF by default, which requires network access. Set `pluginStore.trust.trustedRoot` to a local `trusted_root.json` file for offline signature verification.
-
-An unsigned release or a release signed by an identity outside the trust policy is refused.
 
 ## Understand `plugins.lock`
 
@@ -106,16 +104,16 @@ An unsigned release or a release signed by an identity outside the trust policy 
 - The SHA 256 hash of `manifest.json`
 - The permissions granted to the plugin
 
-The file is safe to commit. Commands that change it hold an exclusive lock on `plugins.lock.guard` beside the lock file, so concurrent installs cannot overwrite each other's entries.
+Commit the file safely. Commands that change it hold an exclusive lock on `plugins.lock.guard` beside the lock file, so concurrent installs cannot overwrite each other's entries.
 
 The node resolves each plugin executable only from the lock. During startup, and during `dingo plugin verify`, the node checks all of the following before it runs a plugin:
 
-- The plugin has an entry in the lock.
-- `<dir>/<name>/<digest>/` exists and contains regular files rather than symlinks.
+- The lock contains the plugin.
+- The path `<dir>/<name>/<digest>/` exists and contains regular files rather than symlinks.
 - The executable and `manifest.json` hashes match the lock.
-- Files are not writable by the group or other users.
-- Every directory from the release directory to the filesystem root belongs to the current user or `root` and is not writable by the group or other users unless it has the sticky bit on Unix systems.
-- A symlinked store directory passes checks for both directory chains.
+- The files are not writable by the group or other users.
+- Every directory from the release directory to the filesystem root belongs to the current user or `root`, and the group or other users cannot write to it unless it has the sticky bit on Unix systems.
+- The checks cover both directory chains when the store directory uses a symlink.
 
 These checks prevent another user from swapping the verified executable. A failed check stops the node before the plugin runs. An unreadable or unrecognised lock is an error; Dingo does not treat it as an empty lock.
 
@@ -147,7 +145,7 @@ plugins:
       provider: file:///home/me/src/my-plugin/dingo-plugin-myplugin
 ```
 
-A `file://` provider runs a local executable without installation, signature verification, or a lock entry. It works only when `pluginStore.allowDev` or `--plugin-allow-dev` is enabled, and Dingo logs a warning at startup. Dingo derives the plugin name from the file name after removing the `dingo-plugin-` prefix. For example, the executable above uses `myplugin` as its name and a backup destination URI uses the `myplugin://bucket/prefix` scheme.
+A `file://` provider runs a local executable without installation, signature verification, or a lock entry. Dingo enables it only when `pluginStore.allowDev` or `--plugin-allow-dev` is enabled, and Dingo logs a warning at startup. Dingo derives the plugin name from the file name after removing the `dingo-plugin-` prefix. For example, the executable above uses `myplugin` as its name and a backup destination URI uses the `myplugin://bucket/prefix` scheme.
 
 Do not enable development providers in production.
 
