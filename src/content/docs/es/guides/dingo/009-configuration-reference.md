@@ -84,7 +84,7 @@ Praos es el proveedor predeterminado. Por compatibilidad con las bases de datos 
 
 ### Almacén de plugins externos
 
-Dingo instala los plugins externos firmados como artefactos OCI y registra en `plugins.lock` la versión exacta que el nodo puede ejecutar. Configura los siguientes ajustes bajo `pluginStore`:
+Los editores distribuyen los plugins externos como artefactos OCI firmados; Dingo los instala y registra en `plugins.lock` la versión exacta que el nodo puede ejecutar. Configura los siguientes ajustes bajo `pluginStore`:
 
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
