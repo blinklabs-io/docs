@@ -156,7 +156,7 @@ Dingo は、選択したプロバイダーのデータベース識別子をデ�
 | メトリクスポート | `metricsPort` | `--metrics-port` | — | 既定値は `12798` です。`0` にすると Prometheus リスナーが無効になります。 |
 | リーダースケジュールエンドポイント | `leaderScheduleEndpoint` | `--leader-schedule-endpoint` | `DINGO_LEADER_SCHEDULE_ENDPOINT` | 既定値は `false` です。この設定を有効にすると、メトリクス HTTP リスナーに `GET /leader/schedule` を登録します。 |
 
-`leaderScheduleEndpoint` を有効にすると、`GET /leader/schedule` はローカルのブロックプロデューサープールに保存されたリーダースケジュールを `{"schedules":[...]}` 形式で返します。リクエストに `epoch` がない場合は現在の台帳エポックを使用し、`?epoch=N` で特定のエポックを選択できます。設定が無効な場合、Dingo はルートを登録しないため、リクエストは HTTP `404` になります。Dingo は形式不正または複数の `epoch` パラメーターに HTTP `400`、利用できない実行時またはライフサイクルのソースに HTTP `503`、選択したエポックに保存済みスケジュールがない場合に HTTP `404`、ストレージエラーに HTTP `500` を返します。
+`leaderScheduleEndpoint` を有効にすると、`GET /leader/schedule` はローカルのブロックプロデューサープールに保存されたリーダースケジュールを `{"schedules":[...]}` 形式で返します。`epoch` を省略すると現在の台帳エポックを使用し、`?epoch=N` で特定のエポックを選択できます。設定が無効な場合、Dingo はルートを登録しないため、リクエストは HTTP `404` になります。Dingo は形式不正または複数の `epoch` パラメーターに HTTP `400`、利用できない実行時またはライフサイクルのソースに HTTP `503`、選択したエポックに保存済みスケジュールがない場合に HTTP `404`、ストレージエラーに HTTP `500` を返します。
 
 ノードと Mithril のメトリクスエンドポイントは認証なしでアクセスできます。
 
