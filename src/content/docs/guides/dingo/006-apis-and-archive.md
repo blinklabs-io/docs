@@ -163,7 +163,7 @@ LifecycleService fingerprint or common-name allowlist with
 `barkLifecycleOperatorCertificateFingerprints` or
 `barkLifecycleOperatorClientCommonNames`. The client CA verifies the incoming
 certificate, and the service-specific allowlist authorizes it. DatabaseService
-and LifecycleService use separate authorization lists; access configured for
+and LifecycleService use separate authorization lists; configuring access for
 one service does not authorize the other. `Restart` is unsupported on non-Unix
 platforms.
 
@@ -178,13 +178,13 @@ requires a complete server certificate/key pair and a client CA bundle.
 
 EventService `Publish` and `PublishBatch` have separate authorization lists:
 `barkEventPublishOperatorCertificateFingerprints` and
-`barkEventPublishOperatorClientCommonNames`. When either list is configured,
+`barkEventPublishOperatorClientCommonNames`. When an operator configures either list,
 those operations require a matching client certificate. EventService reads,
 subscriptions, and schema calls remain outside this restriction.
 
 Bark reloads its server keypair and client CA bundle when the files change, and
 new TLS handshakes use the reloaded material without restarting Dingo. If a
-reload fails or a file is only partially written, Dingo keeps the last-good
+reload fails or a file is only partially written, Dingo keeps the last good
 certificate, key, or CA bundle in use.
 
 Remote `Stop` and `Restart` may outlast the request deadline while Dingo closes
