@@ -154,6 +154,9 @@ Dingo は、選択したプロバイダーのデータベース識別子をデ�
 | メトリクスのバインドアドレス | `metricsBindAddr` | `--metrics-bind-addr` | `DINGO_METRICS_BIND_ADDR` | `127.0.0.1`。`bindAddr` とは独立しており、既定ではループバックです。スクレーパーがコンテナまたはホストの外で動作する場合は、ワイルドカードまたはリモートから到達できるアドレスを明示的に設定します。 |
 | メトリクスの認証トークン | `metricsAuthToken` | — | `DINGO_METRICS_AUTH_TOKEN` | 既定では空です。プロセス引数が他のユーザーに見える可能性があるため、CLI フラグはありません。Dingo は設定値を認証に使用せず、効果を持ちません。 |
 | メトリクスポート | `metricsPort` | `--metrics-port` | — | 既定値は `12798` です。`0` にすると Prometheus リスナーが無効になります。 |
+| リーダースケジュールエンドポイント | `leaderScheduleEndpoint` | `--leader-schedule-endpoint` | `DINGO_LEADER_SCHEDULE_ENDPOINT` | 既定値は `false` です。有効にすると、メトリクス HTTP リスナーに `GET /leader/schedule` を登録します。 |
+
+`leaderScheduleEndpoint` を有効にすると、`GET /leader/schedule` はローカルのブロックプロデューサープールに保存されたリーダースケジュールを `{"schedules":[...]}` 形式で返します。`epoch` クエリパラメーターを指定しない場合は現在の台帳エポックを使用し、`?epoch=N` で特定のエポックを選択できます。設定が無効な場合、Dingo はルートを登録せず、リクエストは HTTP `404` になります。形式不正または複数の `epoch` パラメーターは HTTP `400`、利用できない実行時またはライフサイクルのソースは HTTP `503`、選択したエポックに保存済みスケジュールがない場合は HTTP `404`、ストレージエラーは HTTP `500` を返します。
 
 ノードと Mithril のメトリクスエンドポイントは認証なしでアクセスできます。
 
