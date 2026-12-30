@@ -200,6 +200,9 @@ these byte settings.
 | Metrics bind address | `metricsBindAddr` | `--metrics-bind-addr` | `DINGO_METRICS_BIND_ADDR` | `127.0.0.1`. This address is independent of `bindAddr` and defaults to loopback. Set it explicitly to a wildcard or remotely reachable address when a scraper runs outside the container or host. |
 | Metrics authentication token | `metricsAuthToken` | — | `DINGO_METRICS_AUTH_TOKEN` | Dingo accepts the legacy value for compatibility but ignores it; it has no effect. Metrics endpoints accept anonymous requests. Dingo provides no CLI flag because process arguments can be visible to other users. |
 | Metrics port | `metricsPort` | `--metrics-port` | — | `12798` by default. Set it to `0` to disable the Prometheus listener. |
+| Leader schedule endpoint | `leaderScheduleEndpoint` | `--leader-schedule-endpoint` | `DINGO_LEADER_SCHEDULE_ENDPOINT` | `false` by default. When enabled, registers `GET /leader/schedule` on the metrics HTTP listener. |
+
+When `leaderScheduleEndpoint` is enabled, `GET /leader/schedule` returns persisted leader schedules for local producer pools in the form `{"schedules":[...]}`. Without an `epoch` query parameter, Dingo uses the current ledger epoch; use `?epoch=N` to select a specific epoch. When the setting is disabled, Dingo does not register the route and requests return HTTP `404`. Malformed or repeated `epoch` parameters return HTTP `400`, unavailable runtime or lifecycle sources return HTTP `503`, no persisted schedule for the selected epoch returns HTTP `404`, and storage failures return HTTP `500`.
 
 ### Tracing
 
