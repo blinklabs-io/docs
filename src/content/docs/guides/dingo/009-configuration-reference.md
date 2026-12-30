@@ -167,8 +167,8 @@ before startup.
 | Trusted plugin identities | `pluginStore.trust.identities` | YAML only | — | Blink Labs release workflow by default. Each identity supplies an issuer and a certificate subject pattern that must match in full. |
 
 At startup, Dingo rejects an external plugin when its lock entry is missing, its
-files or hashes do not match the lock, its store path is unsafe, or its granted
-selection is not pinned. Set `pluginStore.allowDev` explicitly to permit
+files or hashes do not match the lock, its store path is unsafe, or its selection
+is unpinned. Set `pluginStore.allowDev` explicitly to permit
 development providers that do not use the signed lock-based installation flow.
 
 ### Mempool capacity
