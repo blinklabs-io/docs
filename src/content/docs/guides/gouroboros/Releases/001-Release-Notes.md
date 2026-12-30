@@ -10,9 +10,9 @@ description: gOuroboros Release Notes
 ☑️ Select a version below to view the full release notes.
 
 - Version: v0.234.1 - *[View Release Notes](../v0-234-1)*
-  * Improved `DijkstraTransaction.Consumed()` by returning top-level inputs directly for valid transactions without subtransactions, returning `nil` for empty input sets, and retaining concatenation and ordering when subtransactions are present. Benchmarks and allocation regression tests target fewer allocations and bytes for multi-input transactions.
-  * Expanded `CCVotingRestrictionError` to retain `VoterId` and add `Voter` as `common.Voter`, including credential type and hash information. Validation now populates this information for nil action IDs and prohibited committee votes, allowing callers to reconstruct `DisallowedVoters` encoding.
-  * Optimized `DijkstraTransaction.Produced()` by iterating top-level and subtransaction outputs directly, skipping nil outputs, preserving consecutive `OutputIndex` values within each output list, and avoiding an intermediate filtered list. Benchmarks plus allocation and semantic regression tests cover this behavior.
+  * Improved `DijkstraTransaction.Consumed()` by returning the top-level input slice directly for valid transactions without subtransactions, returning `nil` for empty input sets, and retaining concatenation and ordering when subtransactions are present. Benchmarks and allocation regression tests target reductions in allocation count and bytes for multi-input transactions.
+  * Expanded `CCVotingRestrictionError` by retaining `VoterId` and adding `Voter` with `common.Voter` data for the credential type and hash. Validation now populates this information for nil action IDs and prohibited committee votes, allowing callers to reconstruct `DisallowedVoters` encoding.
+  * Optimized `DijkstraTransaction.Produced()` by iterating top-level and subtransaction outputs directly, skipping nil outputs, preserving consecutive `OutputIndex` values for each output list, and avoiding an intermediate filtered list. Benchmarks plus allocation and semantic regression tests cover the new behavior.
 - Version: v0.234.0 - *[View Release Notes](../v0-234-0)*
   * Improved Dijkstra transaction decoding by reusing decoded body fields, reducing rescans and allocations while preserving rejection of unsupported 32-bit keys.
   * Reduced block limit validation overhead without temporary witness collections; singleton Conway redeemer iteration stops after its first yield even if a callback changes the map.
