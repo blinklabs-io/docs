@@ -1,13 +1,13 @@
 ---
-title: Dingo v0.103.3 Configuration Reference
-description: Complete, release-specific Dingo v0.103.3 configuration reference and example.
+title: Dingo v0.104.0 Configuration Reference
+description: Complete, release-specific Dingo v0.104.0 configuration reference and example.
 ---
 
-This page covers the configuration shipped with Dingo v0.103.3. The complete
+This page covers the configuration shipped with Dingo v0.104.0. The complete
 field reference, including descriptions, defaults, environment variables,
 command-line flags, provider settings, and deployment patterns, is in the
-release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example).
-The same file is available in the [Dingo v0.103.3 source](https://github.com/blinklabs-io/dingo/blob/v0.103.3/dingo.yaml.example).
+release-matched [`dingo.yaml.example` file](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example).
+The same file is available in the [Dingo v0.104.0 source](https://github.com/blinklabs-io/dingo/blob/v0.104.0/dingo.yaml.example).
 
 The example has no active settings. Leave values commented to use Dingo's
 built-in defaults; uncomment a setting only when you want to override its
@@ -32,7 +32,8 @@ for the main runtime choices.
 | Logging and TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | Select log output and secure supported API or Bark listeners. |
 | Storage and APIs | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Choose stored history, storage providers, transaction ordering, and application APIs. |
 | Consensus and plugin selection | `plugins.consensus` | Select the consensus provider used by the node. |
-| Bootstrap and synchronization | `mithril`, `mithril.downloadMaxBytes`, `mithril.signer`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.chainSyncJumping`, `genesisBootstrap.controlGroups`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configure snapshot or genesis bootstrap, synchronization, and historical validation. |
+| Plugin store and trust | `pluginStore`, `pluginStore.trust` | Install, validate, and authorize external plugins. |
+| Bootstrap and synchronization | `mithril`, `mithril.downloadMaxBytes`, `mithril.windowChunks`, `mithril.downloadWorkers`, `mithril.signer`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.chainSyncJumping`, `genesisBootstrap.controlGroups`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configure snapshot or genesis bootstrap, synchronization, and historical validation. |
 | Peer management | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | Set peer targets, source quotas, inbound peer policy, and transaction submission limits. |
 | Block production and ledger rules | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configure forging keys, multiple pool identities, safety thresholds, and optional ledger behaviors. |
 | Archives and database lifecycle | `bark*`, `historyExpiry`, `databaseLifecycle` | Serve or consume archive data, expire local history, and manage snapshots. |
@@ -151,6 +152,25 @@ reject an unmarked nonempty database; selecting Tachys for a Praos-identified
 database also fails. An empty database can adopt the selected provider identity
 before chain data import.
 
+### External plugin store
+
+The plugin store manages signed external plugins installed with `dingo plugin`.
+The node uses `plugins.lock` to select the installed plugin and verify its files
+before startup.
+
+| Setting | YAML key | CLI flag | Environment variable | Default and behavior |
+| --- | --- | --- | --- | --- |
+| Plugin directory | `pluginStore.dir` | `--plugin-dir` | `DINGO_PLUGIN_STORE_DIR` | `.dingo-plugins`. Stores installed plugins under `<dir>/<name>/<digest>/`. |
+| Plugin lock file | `pluginStore.lockFile` | `--plugin-lock-file` | `DINGO_PLUGIN_STORE_LOCK_FILE` | `<dir>/plugins.lock`. Pins each installed plugin's repository reference, release version, signed index digest, installed executable and `manifest.json` SHA-256 hashes, platform, and granted permissions. |
+| Allow development plugins | `pluginStore.allowDev` | `--plugin-allow-dev` | `DINGO_PLUGIN_STORE_ALLOW_DEV` | `false`. Allows `file://` providers and unlocked hand-configured external providers for development. |
+| Sigstore trusted root | `pluginStore.trust.trustedRoot` | `--plugin-trusted-root` | `DINGO_PLUGIN_STORE_TRUSTED_ROOT` | The public-good root fetched over TUF. Set a local `trusted_root.json` for offline signature verification. |
+| Trusted plugin identities | `pluginStore.trust.identities` | YAML only | — | Blink Labs release workflow by default. Each identity supplies an issuer and a certificate subject pattern that must match in full. |
+
+At startup, Dingo rejects an external plugin when its lock entry is missing, its
+files or hashes do not match the lock, its store path is unsafe, or its selection
+is unpinned. Set `pluginStore.allowDev` explicitly to permit
+development providers that do not use the signed lock-based installation flow.
+
 ### Mempool capacity
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
@@ -180,6 +200,9 @@ these byte settings.
 | Metrics bind address | `metricsBindAddr` | `--metrics-bind-addr` | `DINGO_METRICS_BIND_ADDR` | `127.0.0.1`. This address is independent of `bindAddr` and defaults to loopback. Set it explicitly to a wildcard or remotely reachable address when a scraper runs outside the container or host. |
 | Metrics authentication token | `metricsAuthToken` | — | `DINGO_METRICS_AUTH_TOKEN` | Dingo accepts the legacy value for compatibility but ignores it; it has no effect. Metrics endpoints accept anonymous requests. Dingo provides no CLI flag because process arguments can be visible to other users. |
 | Metrics port | `metricsPort` | `--metrics-port` | — | `12798` by default. Set it to `0` to disable the Prometheus listener. |
+| Leader schedule endpoint | `leaderScheduleEndpoint` | `--leader-schedule-endpoint` | `DINGO_LEADER_SCHEDULE_ENDPOINT` | `false` by default. Enabling this setting registers `GET /leader/schedule` on the metrics HTTP listener. |
+
+When `leaderScheduleEndpoint` is enabled, `GET /leader/schedule` returns persisted leader schedules for local producer pools as `{"schedules":[...]}`. Dingo uses the current ledger epoch when `epoch` is omitted; use `?epoch=N` to select a specific epoch. When the setting is disabled, Dingo does not register the route, so requests return HTTP `404`. Dingo returns HTTP `400` for malformed or repeated `epoch` parameters, HTTP `503` when runtime or lifecycle sources are unavailable, HTTP `404` when no persisted schedule exists for the selected epoch, and HTTP `500` for storage failures.
 
 ### Tracing
 
@@ -370,7 +393,9 @@ The shared outbound HTTP user agent has no YAML key or CLI flag.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
-| Managed Mithril synchronization | `mithril.enabled` | `--mithril-enabled` | `DINGO_MITHRIL_ENABLED` | `false` (off). In `serve` with core storage, Dingo can synchronize from a certified Mithril v2 tip and falls back to Ouroboros synchronization when managed Mithril synchronization fails. Manual Mithril synchronization commands work regardless of this setting. |
+| Managed Mithril synchronization | `mithril.enabled` | `--mithril-enabled` | `DINGO_MITHRIL_ENABLED` | `false` (off). In `serve` with core storage, Dingo can synchronize from a certified Mithril v2 tip and falls back to Ouroboros synchronization when managed Mithril synchronization fails. The one-shot `dingo mithril sync` command works regardless of this setting. |
+| Immutable chunk window | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | `64` by default; `0` also selects `64`. Limits the number of immutable chunk files that Dingo keeps on disk while it reads certified files to restore imported output bytes during node-managed Mithril synchronization, when `dingo mithril sync` catches up, and during ledger-state re-import. |
+| Concurrent immutable chunk downloads | `mithril.downloadWorkers` | `--mithril-download-workers` | `DINGO_MITHRIL_DOWNLOAD_WORKERS` | `16` by default. Sets the number of concurrent immutable chunk downloads for node-managed Mithril synchronization, when `dingo mithril sync` catches up, and during ledger-state re-import. The value must be at least `1`. |
 | Mithril artifact backend | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2` (empty also selects `v2`). Dingo rejects `v1` and v1 CLI paths. The v2 backend uses incremental Cardano database artifacts, requires verified ancillary ledger state and immutable digests during bootstrap, and treats the v2 artifact layout as authoritative. |
 | Mithril pinned digest | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | Empty by default. When configuration sets this value for a fresh bootstrap, the value must identify a v2 Cardano database artifact. Dingo rejects v1 snapshot pins and digests. |
 | Cleanup after Mithril load | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true` by default. When enabled, Dingo retires extracted immutable chunks incrementally after committing their blocks. If a load stops before completion, Dingo reads the internal `mithril_immutable_retired_below` resume marker and starts the next run after the chunks it already retired. |
@@ -550,31 +575,43 @@ expose it on another interface.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and requirements |
 | --- | --- | --- | --- | --- |
-| Enable lifecycle service | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`. Enabling it requires a nonzero `barkPort`. TLS certificate and key files are optional unless `barkLifecycleOperatorCertificateFingerprints` is nonempty. |
-| Bark client CA bundle | `barkClientCaFilePath` | `--bark-client-ca-file-path` | `DINGO_BARK_CLIENT_CA_FILE_PATH` | Empty by default. Set a PEM bundle containing one or more parseable `CERTIFICATE` blocks. A nonempty fingerprint list for a mounted DatabaseService or LifecycleService also requires this setting and the shared TLS certificate and key settings; the CA verifies certificates but does not authorize them. |
-| Database operator certificates | `barkOperatorCertificateFingerprints` | `--bark-operator-certificate-fingerprints` | `DINGO_BARK_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default, so a mounted DatabaseService accepts anonymous callers. A nonempty list pins the client certificates allowed to call DatabaseService and requires the shared TLS certificate, key, and client CA settings. Values must be SHA-256 fingerprints of client certificate DER bytes. |
-| Lifecycle operator certificates | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default, so a mounted LifecycleService accepts anonymous callers. A nonempty list pins the client certificates allowed to call LifecycleService and requires the shared TLS certificate, key, and client CA settings. Values must be SHA-256 fingerprints of client certificate DER bytes. |
-| TLS certificate file path | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | Empty by default. Shared Bark server certificate path; Bark enables TLS when this setting and `tlsKeyFilePath` are both set. Either nonempty Bark fingerprint list requires a complete pair. |
-| TLS private key file path | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | Empty by default. Shared Bark server private key path paired with `tlsCertFilePath`. Either nonempty Bark fingerprint list requires a complete pair. |
+| Enable lifecycle service | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`. Enabling it requires a nonzero `barkPort`. TLS certificate and key files are optional unless `barkLifecycleOperatorCertificateFingerprints` or `barkLifecycleOperatorClientCommonNames` is nonempty. |
+| Bark client CA bundle | `barkClientCaFilePath` | `--bark-client-ca-file-path` | `DINGO_BARK_CLIENT_CA_FILE_PATH` | Empty by default. Set a PEM bundle containing one or more parseable `CERTIFICATE` blocks. A nonempty fingerprint or common-name list for a mounted DatabaseService or LifecycleService also requires this setting and an effective Bark TLS certificate and key pair; the CA verifies certificates but does not authorize them. |
+| Bark TLS certificate file path | `barkTlsCertFilePath` | `--bark-tls-cert-file-path` | `DINGO_BARK_TLS_CERT_FILE_PATH` | Empty by default. Set with `barkTlsKeyFilePath` to give Bark its own server certificate pair. The dedicated pair overrides `tlsCertFilePath` and `tlsKeyFilePath` for Bark. |
+| Bark TLS private key file path | `barkTlsKeyFilePath` | `--bark-tls-key-file-path` | `DINGO_BARK_TLS_KEY_FILE_PATH` | Empty by default. Set with `barkTlsCertFilePath` to give Bark its own server certificate pair. |
+| Database operator certificates | `barkOperatorCertificateFingerprints` | `--bark-operator-certificate-fingerprints` | `DINGO_BARK_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default, so a mounted DatabaseService accepts anonymous callers. A nonempty list pins the client certificates allowed to call DatabaseService and requires the effective Bark TLS certificate, key, and client CA settings. Values must be SHA-256 fingerprints of client certificate DER bytes. |
+| Lifecycle operator certificates | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default, so a mounted LifecycleService accepts anonymous callers. A nonempty list pins the client certificates allowed to call LifecycleService and requires the effective Bark TLS certificate, key, and client CA settings. Values must be SHA-256 fingerprints of client certificate DER bytes. |
+| Database operator common names | `barkOperatorClientCommonNames` | `--bark-operator-client-common-names` | `DINGO_BARK_OPERATOR_CLIENT_COMMON_NAMES` | Empty by default. A listed common name authorizes a CA-verified client certificate only when its subject contains that common name alone and its extended key usage explicitly includes client authentication. |
+| Lifecycle operator common names | `barkLifecycleOperatorClientCommonNames` | `--bark-lifecycle-operator-client-common-names` | `DINGO_BARK_LIFECYCLE_OPERATOR_CLIENT_COMMON_NAMES` | Empty by default. A listed common name authorizes a CA-verified client certificate only when its subject contains that common name alone and its extended key usage explicitly includes client authentication. |
+| Event publish operator certificates | `barkEventPublishOperatorCertificateFingerprints` | `--bark-event-publish-operator-certificate-fingerprints` | `DINGO_BARK_EVENT_PUBLISH_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default. A nonempty list restricts `EventService.Publish` and `EventService.PublishBatch` to the listed client certificate fingerprints; subscriptions and schema calls remain anonymous. |
+| Event publish operator common names | `barkEventPublishOperatorClientCommonNames` | `--bark-event-publish-operator-client-common-names` | `DINGO_BARK_EVENT_PUBLISH_OPERATOR_CLIENT_COMMON_NAMES` | Empty by default. A nonempty list restricts `EventService.Publish` and `EventService.PublishBatch` to CA-verified client certificates with the listed CN-only subjects and explicit client-auth EKU; subscriptions and schema calls remain anonymous. |
+| TLS certificate file path | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | Empty by default. Shared Bark server certificate path when dedicated Bark TLS paths are unset. Bark enables TLS when this setting and `tlsKeyFilePath` are both set. |
+| TLS private key file path | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | Empty by default. Shared Bark server private key path paired with `tlsCertFilePath` when dedicated Bark TLS paths are unset. |
 | Private or special-use addresses for block downloads | `barkBlockDownloadAllowPrivateAddresses` | `--bark-block-download-allow-private-addresses` | `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES` | `false`. When `true`, Dingo permits private or special-use resolved addresses for Bark block-download destinations. Dingo still checks the origin allowlist, requires HTTPS, validates redirects, and disables proxy use. This setting affects block downloads only, not Bark RPC traffic. |
 
-Each nonempty fingerprint list opts its mounted service into client-certificate
-pinning independently. With no fingerprint list, mounted `DatabaseService` and
-`LifecycleService` accept anonymous callers. `ArchiveService` and `EventService`
-remain anonymous, including when Bark uses TLS. When either list is nonempty for
-its mounted service, Bark requires both shared TLS files and
-`barkClientCaFilePath` before startup. The CA bundle must contain at least one
-parseable PEM `CERTIFICATE` block; empty, malformed, or non-certificate bundles
-fail startup. The CA verifies a presented certificate but does not authorize it:
-add the certificate fingerprint to the corresponding list. Fingerprints use the
-SHA-256 digest of the client certificate DER bytes; hexadecimal values accept
-either letter case and optional colons, while malformed or incorrectly sized
-values fail validation. Bark fails startup when a pinned mounted service lacks a
-TLS certificate, TLS key, or client CA bundle, and warns that the client CA is
-ignored when no complete server certificate and key pair enables TLS. Bark
-rejects a call without a client certificate as `Unauthenticated` and rejects a
-verified certificate that the corresponding list does not contain as
-`PermissionDenied`.
+Each nonempty fingerprint or common-name list opts its mounted service into
+client-certificate authorization independently. With no fingerprint or
+common-name list, mounted `DatabaseService` and `LifecycleService` accept
+anonymous callers. `ArchiveService` remains anonymous, and `EventService`
+subscriptions and schema calls remain anonymous. `EventService.Publish` and
+`EventService.PublishBatch` remain anonymous when both event publish lists are
+empty; either list restricts those procedures to the listed client identities.
+When an authorization list is nonempty for its service, Bark requires an
+effective TLS certificate and key pair and `barkClientCaFilePath` before
+startup. Dedicated Bark TLS paths override the shared pair for Bark. The CA
+bundle must contain at least one parseable PEM `CERTIFICATE` block; empty,
+malformed, or non-certificate bundles fail startup. The CA verifies a presented
+ certificate but does not authorize it. Common-name authorization additionally
+ requires a CA-verified leaf whose subject has one non-empty common name and no
+ other subject attributes, and whose extended key usage explicitly includes
+ client authentication.
+Fingerprint values use the SHA-256 digest of the client certificate DER bytes;
+hexadecimal values accept either letter case and optional colons, while
+malformed or incorrectly sized values fail validation. Bark reloads server
+keypairs and client CA bundles for new TLS handshakes without a restart. A
+failed or partial PEM reload keeps the last-good material in use. Bark rejects a
+call without a client certificate as `Unauthenticated` and rejects a verified
+certificate that the corresponding list does not contain as `PermissionDenied`.
 DatabaseService credentials remain separate and do not grant LifecycleService
 access. `Restart` is available on Unix platforms; other platforms return an
 unsupported operation error.
@@ -734,19 +771,20 @@ pool. The CLI and environment bindings apply only to the top-level pool.
 The link to a remote agent is TLS 1.3 by default. Dingo authenticates the agent
 by the server key pin when one is set, and otherwise by standard x509
 verification. Each setting in this table except the addresses applies to every
-address in `shelleyKesAgentAddresses`. The pin, client certificate, client key,
-plain-TCP switch, and profile all require `shelleyKesAgentAddress` or
-`shelleyKesAgentAddresses`; Dingo rejects any of them without an address.
+address in `shelleyKesAgentAddresses`. The pin, CA bundle, client certificate,
+client key, plain-TCP switch, and profile all require `shelleyKesAgentAddress`
+or `shelleyKesAgentAddresses`; Dingo rejects any of them without an address.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and validation |
 | --- | --- | --- | --- | --- |
 | Single remote KES agent address | `shelleyKesAgentAddress` or `blockProducerPools[].shelleyKesAgentAddress` | `--shelley-kes-agent-address` | `SHELLEY_KES_AGENT_ADDRESS` | Empty. Use a `host:port` address for a remote signing listener; the setting selects sign mode. Use either this field or `shelleyKesAgentAddresses`, not both. |
 | Ordered remote KES agent addresses | `shelleyKesAgentAddresses` or `blockProducerPools[].shelleyKesAgentAddresses` | `--shelley-kes-agent-addresses` | `SHELLEY_KES_AGENT_ADDRESSES` | Empty. Enter an ordered list of `host:port` addresses. Dingo uses the list order for remote signing and validates every address. |
 | Remote KES agent profile | `shelleyKesAgentProfile` or `blockProducerPools[].shelleyKesAgentProfile` | `--shelley-kes-agent-profile` | `SHELLEY_KES_AGENT_PROFILE` | Empty. A profile requires a remote agent address. Shared remote listener addresses require a distinct profile for each pool; missing or duplicate profiles are invalid. |
-| Remote KES agent server key pin | `shelleyKesAgentServerSpkiSha256` or `blockProducerPools[].shelleyKesAgentServerSpkiSha256` | `--shelley-kes-agent-server-spki-sha256` | `SHELLEY_KES_AGENT_SERVER_SPKI_SHA256` | Empty. Enter the hex SHA-256 of the agent's TLS certificate SubjectPublicKeyInfo, which the agent logs at startup as `server_spki_sha256`. Dingo trims surrounding whitespace and requires exactly 64 hex characters. When set, Dingo authenticates the agent by this pin alone, not by a certificate authority. When empty, Dingo verifies the agent's certificate with standard x509 against the system roots for the address's host name; on Unix, `SSL_CERT_FILE` and `SSL_CERT_DIR` select a private CA. Cannot be combined with `shelleyKesAgentPlaintext`. |
+| Remote KES agent server key pin | `shelleyKesAgentServerSpkiSha256` or `blockProducerPools[].shelleyKesAgentServerSpkiSha256` | `--shelley-kes-agent-server-spki-sha256` | `SHELLEY_KES_AGENT_SERVER_SPKI_SHA256` | Empty. Enter the hex SHA-256 of the agent's TLS certificate SubjectPublicKeyInfo, which the agent logs at startup as `server_spki_sha256`. Dingo trims surrounding whitespace and requires exactly 64 hex characters. When set without a CA bundle, Dingo authenticates the agent by this pin instead of a certificate authority. When empty, Dingo verifies the agent's certificate with standard x509 against the system roots for the address's host name; on Unix, `SSL_CERT_FILE` and `SSL_CERT_DIR` select a private CA. When both this pin and `shelleyKesAgentCaFile` are set, both checks must pass. Cannot be combined with `shelleyKesAgentPlaintext`. |
+| Remote KES agent server CA bundle | `shelleyKesAgentCaFile` or `blockProducerPools[].shelleyKesAgentCaFile` | `--shelley-kes-agent-ca-file` | `SHELLEY_KES_AGENT_CA_FILE` | Empty. Set a private CA bundle for verifying the remote agent's server certificate in place of the system roots. Dingo reloads the CA bundle for new sessions without a restart. When `shelleyKesAgentServerSpkiSha256` is also set, both the CA verification and SPKI pin must pass. Cannot be combined with `shelleyKesAgentPlaintext`. |
 | Remote KES agent client certificate | `shelleyKesAgentClientCertFile` or `blockProducerPools[].shelleyKesAgentClientCertFile` | `--shelley-kes-agent-client-cert-file` | `SHELLEY_KES_AGENT_CLIENT_CERT_FILE` | Empty. Path to this node's PEM TLS client certificate for the remote agent. Optional; set it together with `shelleyKesAgentClientKeyFile` or leave both empty. With both set, Dingo presents the certificate when the agent requests one, and the link uses mutual TLS only in that case; the agent decides whether to request it, and Bursa requests one only when `kes_agent.attested_client_ca_file` is set. Without them, Dingo sends no client certificate. Cannot be combined with `shelleyKesAgentPlaintext`. |
 | Remote KES agent client key | `shelleyKesAgentClientKeyFile` or `blockProducerPools[].shelleyKesAgentClientKeyFile` | `--shelley-kes-agent-client-key-file` | `SHELLEY_KES_AGENT_CLIENT_KEY_FILE` | Empty. Path to this node's PEM TLS client key for the remote agent. Dingo rejects a client key without a client certificate, and a certificate without a key. |
-| Remote KES agent plain TCP | `shelleyKesAgentPlaintext` or `blockProducerPools[].shelleyKesAgentPlaintext` | `--shelley-kes-agent-plaintext` | `SHELLEY_KES_AGENT_PLAINTEXT` | `false`. Set `true` to run the remote agent link over plain TCP instead of TLS, for deployments where something else secures the link, such as a service mesh sidecar. The agent's counterpart setting is `kes_agent.attested_plaintext`. A server key pin and a client certificate need TLS, so Dingo rejects this setting together with `shelleyKesAgentServerSpkiSha256`, `shelleyKesAgentClientCertFile`, or `shelleyKesAgentClientKeyFile`. |
+| Remote KES agent plain TCP | `shelleyKesAgentPlaintext` or `blockProducerPools[].shelleyKesAgentPlaintext` | `--shelley-kes-agent-plaintext` | `SHELLEY_KES_AGENT_PLAINTEXT` | `false`. Set `true` to run the remote agent link over plain TCP instead of TLS, for deployments where something else secures the link, such as a service mesh sidecar. The agent's counterpart setting is `kes_agent.attested_plaintext`. A server key pin, CA bundle, and client certificate need TLS, so Dingo rejects this setting together with `shelleyKesAgentServerSpkiSha256`, `shelleyKesAgentCaFile`, `shelleyKesAgentClientCertFile`, or `shelleyKesAgentClientKeyFile`. |
 | KES agent sign timeout | `shelleyKesAgentSignTimeout` | `--shelley-kes-agent-sign-timeout` | `SHELLEY_KES_AGENT_SIGN_TIMEOUT` | `0`, which uses the client default of `500ms`. Bounds one sign-mode round trip to the KES agent. Set a positive duration less than `1s`; Dingo rejects a negative value or a value of `1s` or more during configuration validation. Block production calls the signer synchronously on the slot-aligned loop, so the timeout must stay below one slot. Top-level only; it applies to every pool. |
 
 ### Kupo provider

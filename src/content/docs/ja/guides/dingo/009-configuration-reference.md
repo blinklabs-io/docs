@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.103.3 設定リファレンス
-description: Dingo v0.103.3 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.104.0 設定リファレンス
+description: Dingo v0.104.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.103.3 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example)にあります。同じファイルは [Dingo v0.103.3 のソース](https://github.com/blinklabs-io/dingo/blob/v0.103.3/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.104.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.104.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.104.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -78,13 +78,32 @@ Version 2〜5 のエンベロープには、`2`〜`5` の整数値を持つ `Ver
 | ログと TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | ログ出力を選択し、対応する API または Bark リスナーを保護します。 |
 | ストレージと API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | 保存する履歴、ストレージプロバイダー、トランザクションの順序、アプリケーション API を選択します。 |
 | コンセンサスとプラグインの選択 | `plugins.consensus` | ノードで使用するコンセンサスプロバイダーを選択します。 |
-| ブートストラップと同期 | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証、Mithril 署名者を設定します。 |
+| プラグインストア | `pluginStore`, `pluginStore.trust` | 外部プラグインの保存先、ロック、署名の信頼、開発用プロバイダーを設定します。 |
+| ブートストラップと同期 | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.windowChunks`, `mithril.downloadWorkers`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証、Mithril 署名者を設定します。 |
 | ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシー、ピアごとの TxSubmission オファー受信上限を設定します。 |
 | ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled`, `ledgerUtxoBlockCacheSize`, `ledgerUtxoMemTableSize` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作、ライブ UTxO セットの Badger ストレージを設定します。 |
 | アーカイブとデータベースのライフサイクル | `bark*`, `historyExpiry`, `databaseLifecycle` | アーカイブデータの配信や取得、ローカル履歴の期限切れ、スナップショットの管理を設定します。 |
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
 
 `targetNumberOfKnownPeers` は、cold、warm、hot の合計ピア数に対する目標です。合計が目標を超えると、Dingo は cold ピアだけを削除し、warm ピアと hot ピアは削除しません。
+
+<a id="plugin-store"></a>
+
+### プラグインストア
+
+外部プラグインは `dingo plugin install` でインストールし、`plugins.lock` で実行するリリースを固定します。署名検証には既定で Sigstore の公開信頼ルートを使用します。`pluginStore.trust.identities` を YAML で指定すると、発行者と証明書の subject パターンで信頼する署名者を変更できます。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証、動作 |
+| --- | --- | --- | --- | --- |
+| プラグインストアのディレクトリ | `pluginStore.dir` | `--plugin-dir` | `DINGO_PLUGIN_STORE_DIR` | 既定値は `.dingo-plugins` です。インストールしたプラグインを `<dir>/<name>/<digest>/` に保存します。 |
+| プラグインロックファイル | `pluginStore.lockFile` | `--plugin-lock-file` | `DINGO_PLUGIN_STORE_LOCK_FILE` | 既定値は `<dir>/plugins.lock` です。インストールしたプラグインのリポジトリ、バージョン、プラットフォーム、署名済みインデックスのダイジェスト、実行ファイルと `manifest.json` の SHA-256、許可した権限を記録します。 |
+| 開発用プラグインの許可 | `pluginStore.allowDev` | `--plugin-allow-dev` | `DINGO_PLUGIN_STORE_ALLOW_DEV` | 既定値は `false` です。`true` にすると、署名検証やロックを使わない `file://` プロバイダーと、ロックされていない手動設定の `command` / `permissions` を使用できます。開発用途に限り使用します。 |
+| Sigstore 信頼ルート | `pluginStore.trust.trustedRoot` | `--plugin-trusted-root` | `DINGO_PLUGIN_STORE_TRUSTED_ROOT` | 既定では TUF 経由で public-good の信頼ルートを取得します。ローカルの `trusted_root.json` を指定すると、オフラインで署名を検証できます。空の既定値ではネットワークアクセスが必要です。 |
+| 信頼する署名者 | `pluginStore.trust.identities` | YAML のみ | — | 既定では Blink Labs のリリースワークフローを信頼します。YAML では `issuer` と、証明書の subject 全体に一致する `subject` パターンを指定します。 |
+
+ノードは各プラグインの実行ファイルをロックファイルからのみ解決します。起動時にロックエントリ、`<dir>/<name>/<digest>/` の通常ファイル、実行ファイルと `manifest.json` のハッシュ、ディレクトリの所有者と書き込み権限を検証します。ロックがない、読み取れない、認識できない、ファイルが見つからない、シンボリックリンクがある、ハッシュが一致しない、または安全なパス要件を満たさない場合、Dingo はプラグインを実行せず起動を拒否します。
+
+`file://` プロバイダーと、ロックにない `command` / `permissions` の手動設定は、`pluginStore.allowDev` が `true` の場合に限り使用できます。`file://` プロバイダーはローカル実行ファイルをインストール、署名検証、ロックなしで実行し、起動時に警告を記録します。
 
 ### リスナーと診断
 
@@ -135,6 +154,9 @@ Dingo は、選択したプロバイダーのデータベース識別子をデ�
 | メトリクスのバインドアドレス | `metricsBindAddr` | `--metrics-bind-addr` | `DINGO_METRICS_BIND_ADDR` | `127.0.0.1`。`bindAddr` とは独立しており、既定ではループバックです。スクレーパーがコンテナまたはホストの外で動作する場合は、ワイルドカードまたはリモートから到達できるアドレスを明示的に設定します。 |
 | メトリクスの認証トークン | `metricsAuthToken` | — | `DINGO_METRICS_AUTH_TOKEN` | 既定では空です。プロセス引数が他のユーザーに見える可能性があるため、CLI フラグはありません。Dingo は設定値を認証に使用せず、効果を持ちません。 |
 | メトリクスポート | `metricsPort` | `--metrics-port` | — | 既定値は `12798` です。`0` にすると Prometheus リスナーが無効になります。 |
+| リーダースケジュールエンドポイント | `leaderScheduleEndpoint` | `--leader-schedule-endpoint` | `DINGO_LEADER_SCHEDULE_ENDPOINT` | 既定値は `false` です。この設定を有効にすると、メトリクス HTTP リスナーに `GET /leader/schedule` を登録します。 |
+
+`leaderScheduleEndpoint` を有効にすると、`GET /leader/schedule` はローカルのブロックプロデューサープールに保存されたリーダースケジュールを `{"schedules":[...]}` 形式で返します。`epoch` を省略すると現在の台帳エポックを使用し、`?epoch=N` で特定のエポックを選択できます。設定が無効な場合、Dingo はルートを登録しないため、リクエストは HTTP `404` になります。Dingo は形式不正または複数の `epoch` パラメーターに HTTP `400`、利用できない実行時またはライフサイクルのソースに HTTP `503`、選択したエポックに保存済みスケジュールがない場合に HTTP `404`、ストレージエラーに HTTP `500` を返します。
 
 ノードと Mithril のメトリクスエンドポイントは認証なしでアクセスできます。
 
@@ -291,7 +313,9 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
-| 自動管理の Mithril 同期 | `mithril.enabled` | `--mithril-enabled` | `DINGO_MITHRIL_ENABLED` | `false`（無効）。core ストレージでの `serve` では、認証済み Mithril v2 の先端から同期でき、自動管理の Mithril 同期が失敗すると Ouroboros 同期に切り替えます。手動の Mithril 同期コマンドはこの設定に関係なく使用できます。 |
+| 自動管理の Mithril 同期 | `mithril.enabled` | `--mithril-enabled` | `DINGO_MITHRIL_ENABLED` | `false`（無効）。core ストレージでの `serve` では、認証済み Mithril v2 の先端から同期でき、自動管理の Mithril 同期が失敗すると Ouroboros 同期に切り替えます。単発の `dingo mithril sync` コマンドは、この設定に関係なく使用できます。 |
+| Immutable チャンクの保持数 | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | 既定値は `64` で、`0` も `64` を選択します。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで、インポートした出力のチェーンバイトを復元する際にディスク上に保持する Immutable チャンクファイル数を制限します。 |
+| Immutable チャンクの同時ダウンロード数 | `mithril.downloadWorkers` | `--mithril-download-workers` | `DINGO_MITHRIL_DOWNLOAD_WORKERS` | 既定値は `16` です。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで同時にダウンロードする Immutable チャンク数を設定します。`1` 以上が必要です。 |
 | Mithril アーティファクトのバックエンド | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2`（空の場合も `v2`）。`v1` と v1 CLI パスは拒否されます。v2 は増分 Cardano データベースアーティファクトを使用し、ブートストラップ時に検証済みの付属台帳状態と immutable ダイジェストを要求します。v2 アーティファクトの配置を正とします。 |
 | Mithril の固定ダイジェスト | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | 既定では空です。新規ブートストラップで設定する場合は、v2 Cardano データベースアーティファクトを識別する値が必要です。v1 スナップショットの固定値やダイジェストは拒否されます。 |
 | ロード後の Mithril チャンククリーンアップ | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true`（有効）。Dingo はブロックを blob ストアに永続的にコミットした後、抽出済み ImmutableDB チャンクのうち、保持する再開アンカーより前のチャンクを削除します。同期が中断すると、Dingo は内部の `mithril_immutable_retired_below` マーカーを使い、削除済みチャンクを再取得せずに保持された境界から再開します。このマーカーは内部の再開専用で、設定変更には使用しません。 |
@@ -447,15 +471,21 @@ Bark のリモートライフサイクルサービスは既定で無効です。
 
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と要件 |
 | --- | --- | --- | --- | --- |
-| ライフサイクルサービスの有効化 | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`。有効にするには、0 以外の `barkPort` が必要です。`barkLifecycleOperatorCertificateFingerprints` が空の場合に限り、TLS 証明書と鍵は任意です。ライフサイクルの証明書固定を有効にする場合は、`barkClientCaFilePath`、`tlsCertFilePath`、`tlsKeyFilePath` も必要です。 |
-| Bark クライアント CA ファイル | `barkClientCaFilePath` | `--bark-client-ca-file-path` | `DINGO_BARK_CLIENT_CA_FILE_PATH` | 空。Bark の DatabaseService とライフサイクルサービスのクライアント証明書を検証する PEM CA バンドルを指定します。いずれかの証明書フィンガープリントリストを設定する場合に必要です。 |
-| DatabaseService オペレーター証明書 | `barkOperatorCertificateFingerprints` | `--bark-operator-certificate-fingerprints` | `DINGO_BARK_OPERATOR_CERTIFICATE_FINGERPRINTS` | 空のリスト（既定）。DatabaseService に許可するクライアント証明書のフィンガープリントを指定します。空のリストは匿名アクセスを維持します。 |
-| ライフサイクルオペレーターの証明書 | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | 空のリスト（既定）。ライフサイクルサービスに許可するクライアント証明書のフィンガープリントを指定します。空のリストは匿名アクセスを維持します。 |
-| TLS 証明書ファイル | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | 空。Bark リスナーの共有 TLS 証明書ファイルを指定します。証明書フィンガープリントを設定する場合は、`tlsKeyFilePath` とともに必要です。 |
-| TLS 秘密鍵ファイル | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | 空。Bark リスナーの共有 TLS 秘密鍵ファイルを指定します。証明書フィンガープリントを設定する場合は、`tlsCertFilePath` とともに必要です。 |
+| ライフサイクルサービスの有効化 | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`。有効にするには、0 以外の `barkPort` が必要です。`barkLifecycleOperatorCertificateFingerprints` と `barkLifecycleOperatorClientCommonNames` がともに空の場合に限り、TLS 証明書と鍵は任意です。ライフサイクルの証明書固定または共通名認可を有効にする場合は、`barkClientCaFilePath` と、共有または Bark 専用の TLS 証明書と鍵が必要です。 |
+| Bark クライアント CA ファイル | `barkClientCaFilePath` | `--bark-client-ca-file-path` | `DINGO_BARK_CLIENT_CA_FILE_PATH` | 空。Bark の DatabaseService とライフサイクルサービスのクライアント証明書を検証する PEM CA バンドルを指定します。いずれかの証明書フィンガープリントまたは共通名リストを設定する場合に必要です。 |
+| DatabaseService オペレーター証明書 | `barkOperatorCertificateFingerprints` | `--bark-operator-certificate-fingerprints` | `DINGO_BARK_OPERATOR_CERTIFICATE_FINGERPRINTS` | 空のリスト（既定）。DatabaseService に許可するクライアント証明書のフィンガープリントを指定します。このリストと `barkOperatorClientCommonNames` がともに空の場合、匿名アクセスを維持します。 |
+| DatabaseService オペレーター共通名 | `barkOperatorClientCommonNames` | `--bark-operator-client-common-names` | `DINGO_BARK_OPERATOR_CLIENT_COMMON_NAMES` | 空のリスト（既定）。DatabaseService に許可するクライアント証明書の共通名を指定します。`barkClientCaFilePath` が検証した証明書で、subject が単一の空でない CN だけで構成され、クライアント認証の EKU を明示的に含む必要があります。 |
+| ライフサイクルオペレーターの証明書 | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | 空のリスト（既定）。ライフサイクルサービスに許可するクライアント証明書のフィンガープリントを指定します。このリストと `barkLifecycleOperatorClientCommonNames` がともに空の場合、匿名アクセスを維持します。 |
+| ライフサイクルオペレーターの共通名 | `barkLifecycleOperatorClientCommonNames` | `--bark-lifecycle-operator-client-common-names` | `DINGO_BARK_LIFECYCLE_OPERATOR_CLIENT_COMMON_NAMES` | 空のリスト（既定）。ライフサイクルサービスに許可するクライアント証明書の共通名を指定します。`barkClientCaFilePath` が検証した証明書で、subject が単一の空でない CN だけで構成され、クライアント認証の EKU を明示的に含む必要があります。 |
+| TLS 証明書ファイル | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | 空。Bark リスナーの共有 TLS 証明書ファイルを指定します。対応する証明書フィンガープリントまたは共通名リストを設定する場合は、`tlsKeyFilePath` とともに必要です。 |
+| TLS 秘密鍵ファイル | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | 空。Bark リスナーの共有 TLS 秘密鍵ファイルを指定します。対応する証明書フィンガープリントまたは共通名リストを設定する場合は、`tlsCertFilePath` とともに必要です。 |
+| Bark 専用 TLS 証明書ファイル | `barkTlsCertFilePath` | `--bark-tls-cert-file-path` | `DINGO_BARK_TLS_CERT_FILE_PATH` | 空。Bark リスナー専用の TLS 証明書ファイルを指定します。`barkTlsKeyFilePath` と組で設定する必要があります。両方を設定すると、共有の `tlsCertFilePath` / `tlsKeyFilePath` より優先します。 |
+| Bark 専用 TLS 秘密鍵ファイル | `barkTlsKeyFilePath` | `--bark-tls-key-file-path` | `DINGO_BARK_TLS_KEY_FILE_PATH` | 空。Bark リスナー専用の TLS 秘密鍵ファイルを指定します。`barkTlsCertFilePath` と組で設定する必要があります。 |
+| EventService Publish のオペレーター証明書 | `barkEventPublishOperatorCertificateFingerprints` | `--bark-event-publish-operator-certificate-fingerprints` | `DINGO_BARK_EVENT_PUBLISH_OPERATOR_CERTIFICATE_FINGERPRINTS` | 空のリスト（既定）。`EventService.Publish` と `EventService.PublishBatch` に許可するクライアント証明書のフィンガープリントを指定します。このリストと `barkEventPublishOperatorClientCommonNames` がともに空の場合、匿名の公開を維持します。 |
+| EventService Publish のオペレーター共通名 | `barkEventPublishOperatorClientCommonNames` | `--bark-event-publish-operator-client-common-names` | `DINGO_BARK_EVENT_PUBLISH_OPERATOR_CLIENT_COMMON_NAMES` | 空のリスト（既定）。`EventService.Publish` と `EventService.PublishBatch` に許可するクライアント証明書の共通名を指定します。`barkClientCaFilePath` が検証した証明書で、subject が単一の空でない CN だけで構成され、クライアント認証の EKU を明示的に含む必要があります。このリストと `barkEventPublishOperatorCertificateFingerprints` がともに空の場合、匿名の公開を維持します。 |
 | ブロックダウンロードのプライベートまたは特殊用途アドレス | `barkBlockDownloadAllowPrivateAddresses` | `--bark-block-download-allow-private-addresses` | `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES` | `false`。`true` にすると、Bark のブロックダウンロード先で、名前解決後のプライベートまたは特殊用途アドレスを許可します。オリジン許可リスト、HTTPS 要件、リダイレクト検証、プロキシ無効化は維持されます。ブロックダウンロードにのみ影響し、Bark RPC 通信には影響しません。 |
 
-Bark の各サービスは既定で匿名アクセスを受け付けます。`barkOperatorCertificateFingerprints` に空でないリストを設定すると、DatabaseService は CA が検証した証明書のうち、対応するリストに一致するクライアント証明書だけを受け付けます。`barkLifecycleOperatorCertificateFingerprints` に空でないリストを設定すると、ライフサイクルサービスも同じ規則をそのサービス専用のリストに適用します。一方のサービスのリストは、もう一方のサービスを認可しません。`ArchiveService` と `EventService` は、Bark リスナーが TLS を使用していても匿名アクセスを受け付けます。いずれかのリストを設定する場合は、共有の `tlsCertFilePath`、`tlsKeyFilePath`、`barkClientCaFilePath` を設定します。これらの前提条件が不足している場合、または CA の内容が不正な場合、Dingo は起動に失敗します。フィンガープリントはクライアント証明書の DER バイト列の SHA-256 値で、大文字と小文字を区別せず、コロンを任意で使用できます。形式不正または 32 バイトに対応しない値は起動時に拒否されます。クライアント CA ファイルには、解析可能な PEM `CERTIFICATE` ブロックを少なくとも 1 つ含めます。CA だけでは証明書を認可しません。TLS なしで CA を設定しても呼び出し元を制限せず、Dingo は警告を出してその設定を無視します。`barkLifecycleEnabled` には 0 以外の `barkPort` が必要で、ライフサイクルの証明書固定を有効にしない場合は TLS も任意です。DatabaseService のオペレーター認証情報は独立しており、ライフサイクルアクセスを認可しません。`Restart` は Unix で使用でき、それ以外では未対応操作のエラーを返します。
+各 Bark サービスは、対応する証明書フィンガープリントと共通名のリストがともに空の場合、既定で匿名アクセスを受け付けます。リストに値を設定すると、DatabaseService とライフサイクルサービスは、それぞれのリストに一致するクライアント証明書だけを受け付けます。一方のサービスのリストは、もう一方のサービスを認可しません。共通名による認可には、`barkClientCaFilePath` が検証した証明書、単一の空でない CN だけで構成された subject、クライアント認証の EKU が必要です。`EventService.Publish` と `EventService.PublishBatch` の認可には、`barkEventPublishOperatorCertificateFingerprints` または `barkEventPublishOperatorClientCommonNames` を使用します。その他の `EventService` の読み取り、購読、スキーマ呼び出しと `ArchiveService` は匿名アクセスを受け付けます。いずれかの認可リストを設定する場合は、`barkClientCaFilePath` と、完全な共有または Bark 専用の TLS 証明書と鍵を設定します。Bark 専用の `barkTlsCertFilePath` と `barkTlsKeyFilePath` は、両方を設定した場合に共有の `tlsCertFilePath` と `tlsKeyFilePath` より優先します。前提条件が不足している場合、または CA の内容が不正な場合、Dingo は起動に失敗します。フィンガープリントはクライアント証明書の DER バイト列の SHA-256 値で、大文字と小文字を区別せず、コロンを任意で使用できます。形式不正または 32 バイトに対応しない値は起動時に拒否されます。クライアント CA ファイルには、解析可能な PEM `CERTIFICATE` ブロックを少なくとも 1 つ含めます。CA だけでは証明書を認可しません。TLS なしで CA を設定しても呼び出し元を制限せず、Dingo は警告を出してその設定を無視します。`barkLifecycleEnabled` には 0 以外の `barkPort` が必要で、認可リストを有効にしない場合は TLS も任意です。DatabaseService のオペレーター認証情報は独立しており、ライフサイクルアクセスを認可しません。Bark はサーバーの証明書と秘密鍵のペア、クライアント CA バンドルをファイル変更後の新しいハンドシェイクで再読み込みし、再起動なしで反映します。PEM ファイルの書き込みが失敗または部分的な場合、Dingo は最後に正常に読み込んだ証明書、鍵、CA バンドルを保持します。`Restart` は Unix で使用でき、それ以外では未対応操作のエラーを返します。
 
 <a id="bark-archive-lookup-budgets"></a>
 
@@ -546,9 +576,9 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 | --- | --- | --- | --- | --- |
 | 複数プールのブロック生成 | `blockProducerPools` | — | — | YAML 専用です。省略または空リストの場合、Dingo は既存のトップレベルの単一プール設定を使用します。1 つ以上のエントリを指定すると、Dingo は関連するトップレベルの `shelley*` 鍵と KES 設定を各エントリの設定で置き換えます。 |
 
-各エントリには `shelleyVrfKey`、`shelleyOperationalCertificate`、および KES ソースを 1 つ指定します。KES ソースには、`shelleyKesKey`、`shelleyKesAgentSocket`、`shelleyKesAgentAddress`、`shelleyKesAgentAddresses` のいずれかを使用します。Dingo は `shelleyKesAgentAddress` と `shelleyKesAgentAddresses` の同時指定を拒否します。KES エージェントの追加設定には、`shelleyKesAgentMode`、`shelleyKesAgentClientCertFile`、`shelleyKesAgentClientKeyFile`、`shelleyKesAgentServerSpkiSha256`、`shelleyKesAgentPlaintext`、`shelleyKesAgentProfile` を使用できます。これらのネストしたキーには個別の CLI フラグや環境変数のバインディングがありません。
+各エントリには `shelleyVrfKey`、`shelleyOperationalCertificate`、および KES ソースを 1 つ指定します。KES ソースには、`shelleyKesKey`、`shelleyKesAgentSocket`、`shelleyKesAgentAddress`、`shelleyKesAgentAddresses` のいずれかを使用します。Dingo は `shelleyKesAgentAddress` と `shelleyKesAgentAddresses` の同時指定を拒否します。KES エージェントの追加設定には、`shelleyKesAgentMode`、`shelleyKesAgentClientCertFile`、`shelleyKesAgentClientKeyFile`、`shelleyKesAgentServerSpkiSha256`、`shelleyKesAgentCaFile`、`shelleyKesAgentPlaintext`、`shelleyKesAgentProfile` を使用できます。これらのネストしたキーには個別の CLI フラグや環境変数のバインディングがありません。
 
-リストにエントリを指定する場合、Dingo は関連するトップレベルの `shelleyVrfKey`、`shelleyKesKey`、`shelleyOperationalCertificate`、`shelleyKesAgentSocket`、`shelleyKesAgentMode`、`shelleyKesAgentAddress`、`shelleyKesAgentAddresses`、`shelleyKesAgentClientCertFile`、`shelleyKesAgentClientKeyFile`、`shelleyKesAgentServerSpkiSha256`、`shelleyKesAgentPlaintext`、`shelleyKesAgentProfile` との混在を拒否します。Dingo は運用証明書のパスの重複を拒否します。複数のプールが同じリモート KES リスナーを使用する場合は、各プールに異なる `shelleyKesAgentProfile` を設定します。プロファイルが異なれば、Dingo はリモートアドレスの共有を拒否しません。トップレベルの `shelleyKesAgentSignTimeout` と `shelleyKeyWatchInterval` はすべてのプールに適用されます。
+リストにエントリを指定する場合、Dingo は関連するトップレベルの `shelleyVrfKey`、`shelleyKesKey`、`shelleyOperationalCertificate`、`shelleyKesAgentSocket`、`shelleyKesAgentMode`、`shelleyKesAgentAddress`、`shelleyKesAgentAddresses`、`shelleyKesAgentClientCertFile`、`shelleyKesAgentClientKeyFile`、`shelleyKesAgentServerSpkiSha256`、`shelleyKesAgentCaFile`、`shelleyKesAgentPlaintext`、`shelleyKesAgentProfile` との混在を拒否します。Dingo は運用証明書のパスの重複を拒否します。複数のプールが同じリモート KES リスナーを使用する場合は、各プールに異なる `shelleyKesAgentProfile` を設定します。プロファイルが異なれば、Dingo はリモートアドレスの共有を拒否しません。トップレベルの `shelleyKesAgentSignTimeout` と `shelleyKeyWatchInterval` はすべてのプールに適用されます。
 
 #### リモート KES エージェント
 
@@ -558,14 +588,15 @@ Dingo v0.94.0 は `ForgePrimaryChainTipToleranceSlots` と `forgePrimaryChainTip
 | リモート KES エージェントアドレス一覧 | `shelleyKesAgentAddresses`（トップレベルまたは `blockProducerPools` の各エントリ） | `--shelley-kes-agent-addresses` | `SHELLEY_KES_AGENT_ADDRESSES` | 既定値は空のリストです。順序付きの `host:port` リストを指定します。各要素には空でないホストと `1` から `65535` のポートが必要です。`shelleyKesAgentAddress` と同時には設定できず、ローカルの `shelleyKesKey` または `shelleyKesAgentSocket` とも併用できません。 |
 | リモート KES エージェントプロファイル | `shelleyKesAgentProfile`（トップレベルまたは `blockProducerPools` の各エントリ） | `--shelley-kes-agent-profile` | `SHELLEY_KES_AGENT_PROFILE` | 既定値は空です。リモートアドレスなしでは設定できません。同じリモートリスナーを共有するプールはそれぞれこの値を設定し、異なるプロファイル名を使用します。CLI フラグと環境変数はトップレベル設定に適用します。 |
 | リモート KES エージェントのサーバー鍵ピン | `shelleyKesAgentServerSpkiSha256`（トップレベルまたは `blockProducerPools` の各エントリ） | `--shelley-kes-agent-server-spki-sha256` | `SHELLEY_KES_AGENT_SERVER_SPKI_SHA256` | 既定値は空です。エージェントの TLS 証明書の SubjectPublicKeyInfo の SHA-256 を 16 進数で指定します。この値はエージェントが起動時に `server_spki_sha256` としてログに出力します。Dingo は前後の空白を除去し、ちょうど 64 文字の 16 進数を要求します。設定した場合、Dingo は認証局ではなくこのピンのみでエージェントを認証します。空の場合、Dingo はアドレスのホスト名に対してシステムのルート証明書による標準の x509 検証を行います。Unix では `SSL_CERT_FILE` と `SSL_CERT_DIR` でプライベート CA を指定できます。`shelleyKesAgentPlaintext` とは併用できません。 |
+| リモート KES エージェントのサーバー CA ファイル | `shelleyKesAgentCaFile`（トップレベルまたは `blockProducerPools` の各エントリ） | `--shelley-kes-agent-ca-file` | `SHELLEY_KES_AGENT_CA_FILE` | 既定値は空です。エージェントの TLS 証明書を検証するプライベート CA バンドルのパスを指定します。設定するとシステムのルート証明書の代わりにこの CA バンドルを使用し、サーバー鍵ピンも設定した場合は両方を検証します。CA バンドルが変更されると、Dingo は新しいセッションで再読み込みします。`shelleyKesAgentPlaintext` とは併用できません。 |
 | リモート KES エージェントのクライアント証明書 | `shelleyKesAgentClientCertFile`（トップレベルまたは `blockProducerPools` の各エントリ） | `--shelley-kes-agent-client-cert-file` | `SHELLEY_KES_AGENT_CLIENT_CERT_FILE` | 既定値は空です。リモートエージェントに提示するこのノードの PEM 形式の TLS クライアント証明書のパスです。任意の設定で、`shelleyKesAgentClientKeyFile` と組で設定するか、両方とも空にします。両方を設定すると相互 TLS になるのは、エージェントがクライアント証明書を要求する場合に限ります。要求するかどうかはエージェントが決め、Bursa は `kes_agent.attested_client_ca_file` が設定されている場合にのみ要求します。設定しない場合はクライアント証明書を送信しません。`shelleyKesAgentPlaintext` とは併用できません。 |
 | リモート KES エージェントのクライアント鍵 | `shelleyKesAgentClientKeyFile`（トップレベルまたは `blockProducerPools` の各エントリ） | `--shelley-kes-agent-client-key-file` | `SHELLEY_KES_AGENT_CLIENT_KEY_FILE` | 既定値は空です。リモートエージェントに使用するこのノードの PEM 形式の TLS クライアント鍵のパスです。Dingo はクライアント証明書のないクライアント鍵、および鍵のない証明書を拒否します。 |
-| リモート KES エージェントの平文 TCP | `shelleyKesAgentPlaintext`（トップレベルまたは `blockProducerPools` の各エントリ） | `--shelley-kes-agent-plaintext` | `SHELLEY_KES_AGENT_PLAINTEXT` | 既定値は `false` です。`true` にすると、リモートエージェントとの接続に TLS ではなく平文 TCP を使用します。サービスメッシュのサイドカーなど、別の仕組みが接続を保護する構成向けです。エージェント側の対応する設定は `kes_agent.attested_plaintext` です。サーバー鍵ピンとクライアント証明書には TLS が必要なため、Dingo はこの設定と `shelleyKesAgentServerSpkiSha256`、`shelleyKesAgentClientCertFile`、`shelleyKesAgentClientKeyFile` の併用を拒否します。 |
+| リモート KES エージェントの平文 TCP | `shelleyKesAgentPlaintext`（トップレベルまたは `blockProducerPools` の各エントリ） | `--shelley-kes-agent-plaintext` | `SHELLEY_KES_AGENT_PLAINTEXT` | 既定値は `false` です。`true` にすると、リモートエージェントとの接続に TLS ではなく平文 TCP を使用します。サービスメッシュのサイドカーなど、別の仕組みが接続を保護する構成向けです。エージェント側の対応する設定は `kes_agent.attested_plaintext` です。サーバー鍵ピン、サーバー CA、クライアント証明書、クライアント鍵には TLS が必要なため、Dingo はこの設定と `shelleyKesAgentServerSpkiSha256`、`shelleyKesAgentCaFile`、`shelleyKesAgentClientCertFile`、`shelleyKesAgentClientKeyFile` の併用を拒否します。 |
 | KES エージェントの署名タイムアウト | `shelleyKesAgentSignTimeout`（トップレベルのみ） | `--shelley-kes-agent-sign-timeout` | `SHELLEY_KES_AGENT_SIGN_TIMEOUT` | 既定値は `0` で、クライアントの既定値 `500ms` を使用します。KES エージェントとの sign モードの 1 回の往復を制限します。`1s` 未満の正の期間を指定します。Dingo は負の値または `1s` 以上の値を設定検証時に拒否します。ブロック生成はスロットに合わせたループ上で署名処理を同期的に呼び出すため、タイムアウトは 1 スロット未満にする必要があります。すべてのプールに適用されます。 |
 
 `blockProducerPools` では、`shelleyKesAgentSignTimeout` 以外のこの表の設定を YAML で各プールに設定します。プロファイルを省略できるのは、同じリモートアドレスを他のプールが使用しない場合に限ります。同じアドレスを共有するプールはそれぞれ異なる `shelleyKesAgentProfile` を設定する必要があり、Dingo はプロファイルの欠落または重複を拒否します。
 
-リモートエージェントとの接続は既定で TLS 1.3 を使用します。Dingo はサーバー鍵ピンが設定されていればそのピンで、設定されていなければ標準の x509 検証でエージェントを認証します。アドレス以外のこの表の各設定は、`shelleyKesAgentAddresses` のすべてのアドレスに適用されます。サーバー鍵ピン、クライアント証明書、クライアント鍵、平文 TCP、プロファイルには `shelleyKesAgentAddress` または `shelleyKesAgentAddresses` が必要です。アドレスがない場合、Dingo はこれらの設定を拒否します。
+リモートエージェントとの接続は既定で TLS 1.3 を使用します。Dingo はサーバー鍵ピンが設定されていればそのピンで、`shelleyKesAgentCaFile` が設定されていればその CA バンドルで、どちらも設定されていなければ標準の x509 検証でエージェントを認証します。サーバー鍵ピンと CA バンドルを両方設定した場合は両方の検証に合格する必要があります。CA バンドル、クライアント証明書、クライアント鍵はファイル変更後の新しいセッションで再読み込みします。アドレス以外のこの表の各設定は、`shelleyKesAgentAddresses` のすべてのアドレスに適用されます。サーバー鍵ピン、サーバー CA、クライアント証明書、クライアント鍵、平文 TCP、プロファイルには `shelleyKesAgentAddress` または `shelleyKesAgentAddresses` が必要です。アドレスがない場合、Dingo はこれらの設定を拒否します。
 
 <a id="shelley-kes-agent-socket"></a>
 

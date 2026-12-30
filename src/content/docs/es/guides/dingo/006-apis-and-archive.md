@@ -70,7 +70,7 @@ Conserva la validación de las solicitudes. Dingo comprueba la capacidad antes d
 
 Las rutas de modificación aceptan acceso HTTP sin TLS. Conserva el host de loopback predeterminado salvo que decidas expresamente permitir el acceso externo a estas operaciones.
 
-Este sitio incluye la referencia de configuración completa de v0.103.3 y el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example) correspondiente. Utiliza archivos de configuración de la misma versión que el programa; las opciones de los proveedores pueden cambiar entre versiones.
+Este sitio incluye la referencia de configuración completa de v0.104.0 y el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example) correspondiente. Utiliza archivos de configuración de la misma versión que el programa; las opciones de los proveedores pueden cambiar entre versiones.
 
 ## Acceso seguro a las API
 
@@ -99,7 +99,13 @@ Antes de iniciar el nodo, configura estos ajustes:
 - Establece `barkPort` en un puerto distinto de cero mediante `--bark-port` o `DINGO_BARK_PORT`.
 - Establece `barkHost` para elegir la interfaz de red mediante `--bark-host` o `DINGO_BARK_HOST`. Si queda vacío, Bark escucha en `0.0.0.0`.
 
-El `LifecycleService` está disponible mediante HTTP sin TLS y no requiere certificados de cliente ni listas de operadores para `GetStatus`, `Stop` ni `Restart`. `GetStatus` es de solo lectura. `Stop` y `Restart` son operaciones destructivas: `Stop` solicita una parada ordenada y `Restart` solicita una parada ordenada seguida de un reinicio. `Restart` no está disponible en plataformas que no sean Unix.
+De forma predeterminada, `DatabaseService` y `LifecycleService` aceptan llamadas anónimas. Para exigir mTLS en uno de estos servicios, configura `barkClientCaFilePath` y la lista de huellas SHA-256 correspondiente: `barkOperatorCertificateFingerprints` para `DatabaseService` o `barkLifecycleOperatorCertificateFingerprints` para `LifecycleService`. También puedes usar `barkOperatorClientCommonNames` o `barkLifecycleOperatorClientCommonNames` para autorizar nombres comunes. Las listas de `DatabaseService` y `LifecycleService` son independientes; configurar la lista de un servicio no protege el otro. La CA de cliente por sí sola no autoriza a ningún cliente.
+
+Cuando configures cualquiera de estas listas, Bark requiere el certificado y la clave del servidor, además del archivo de CA de cliente. Bark usa el par dedicado `barkTlsCertFilePath` y `barkTlsKeyFilePath` cuando ambos están configurados; si no, utiliza el par compartido `tlsCertFilePath` y `tlsKeyFilePath`. Para la autorización por nombre común, el cliente debe presentar un certificado que la CA configurada haya verificado, cuyo sujeto contenga únicamente un nombre común no vacío, sin otros atributos, y cuyo uso extendido de clave incluya explícitamente la autenticación de cliente (`clientAuth`).
+
+Para `EventService`, `barkEventPublishOperatorCertificateFingerprints` y `barkEventPublishOperatorClientCommonNames` restringen únicamente `Publish` y `PublishBatch` a los clientes autorizados. Si ambas listas están vacías, esas operaciones aceptan llamadas anónimas. Las lecturas, las suscripciones y las llamadas de esquema de `EventService` permanecen anónimas.
+
+En cada nuevo handshake, Bark vuelve a cargar los pares de claves TLS y los paquetes de certificados de CA de cliente cuando los archivos cambian, sin reiniciar el nodo. Si una recarga falla, Bark conserva el último material válido y continúa utilizándolo.
 
 Las operaciones remotas `Stop` y `Restart` continúan después del plazo de la solicitud hasta que Dingo termina de cerrar el almacenamiento durable. `Restart` solo inicia el reinicio después de completar ese cierre. Configura el supervisor para permitir `shutdownTimeout` más el tiempo que necesita el almacenamiento durable para cerrarse. Dingo registra avisos de progreso mientras el cierre se prolonga y avisos cuando supera el plazo; solo `SIGKILL` puede interrumpir por la fuerza un cierre bloqueado.
 
