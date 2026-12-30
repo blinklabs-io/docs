@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.103.3"
-description: Referencia y ejemplo completo de configuración de Dingo v0.103.3.
+title: "Referencia de configuración de Dingo v0.104.0"
+description: Referencia y ejemplo completo de configuración de Dingo v0.104.0.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.103.3. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.103.3](https://github.com/blinklabs-io/dingo/blob/v0.103.3/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.104.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.104.0](https://github.com/blinklabs-io/dingo/blob/v0.104.0/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -56,7 +56,7 @@ Dingo rechaza los datos del formato envolvente cuando el archivo omite `Version`
 | Servicios y diagnósticos | `bindAddr`, `privateBindAddr`, `relayPort`, `privatePort`, `metricsBindAddr`, `metricsAuthToken`, `metricsPort`, `healthPort`, `debugPort`, `debugBindAddr`, `trustedNtCIdleTimeout`, `debugMutexProfileFraction`, `debugBlockProfileRate`, `tracing`, `tracingEndpoint`, `tracingServiceName`, `tracingSampleRatio`, `tracingAlwaysSamplePools`, `localStateQueryViewMaxLifetime` | Configura los servicios públicos y privados, métricas, sondas de estado, perfiles, trazas y duración de instantáneas LocalStateQuery. |
 | Registro y TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | Selecciona la salida de registros y protege los servicios compatibles de API o Bark. |
 | Almacenamiento y API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | Elige el historial almacenado, proveedores de almacenamiento, orden de transacciones y API de aplicaciones. |
-| Consenso y selección de plugins | `plugins.consensus` | Seleccione el proveedor de consenso utilizado por el nodo. |
+| Consenso, selección y almacén de plugins | `plugins.consensus`, `pluginStore` | Selecciona el proveedor de consenso y gestiona los plugins externos instalados. |
 | Arranque y sincronización | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | Configura el arranque desde instantáneas o génesis, la sincronización y la validación histórica. |
 | Gestión de los pares | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | Establece objetivos de pares, cuotas de origen, políticas de pares entrantes y límites de ofertas de transacciones. |
 | Producción de bloques y reglas del ledger | `blockProducer`, `blockProducerPools`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled` | Configura claves de forjado, umbrales de seguridad y comportamientos opcionales del ledger. |
@@ -81,6 +81,32 @@ El objetivo de `targetNumberOfKnownPeers` cuenta conjuntamente los pares `cold`,
 Dingo registra en el directorio de datos la identidad de base de datos del proveedor seleccionado. Si la identidad almacenada difiere de la del proveedor seleccionado, rechaza el inicio. `tachys` rechaza el arranque si se activa el bootstrap de Genesis o Mithril, el modo Leios, el inicio o la transición Dijkstra, si falta la configuración de génesis de Shelley, si las épocas de Shelley a Babbage no son cero o si `activeSlotsCoeff` no es `1/1`.
 
 Praos es el proveedor predeterminado. Por compatibilidad con las bases de datos Praos existentes, una base de datos no vacía y sin identificar se acepta cuando la identidad seleccionada es `praos/v1`, y Dingo registra esa identidad si la comprobación tiene éxito. Con cualquier otra identidad seleccionada, rechaza una base de datos no vacía y sin identificar; seleccionar Tachys para una base de datos identificada como Praos también falla. Una base de datos vacía puede adoptar la identidad del proveedor seleccionado antes de importar datos de la cadena.
+
+### Almacén de plugins externos
+
+Dingo instala los plugins externos firmados como artefactos OCI y registra en `plugins.lock` la versión exacta que el nodo puede ejecutar. Configura los siguientes ajustes bajo `pluginStore`:
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Directorio del almacén de plugins | `pluginStore.dir` | `--plugin-dir` | `DINGO_PLUGIN_STORE_DIR` | `.dingo-plugins`. Dingo instala cada plugin en `<dir>/<name>/<digest>`. |
+| Archivo de bloqueo | `pluginStore.lockFile` | `--plugin-lock-file` | `DINGO_PLUGIN_STORE_LOCK_FILE` | `<dir>/plugins.lock`. El archivo fija el repositorio, la versión, la plataforma, el resumen firmado, los hashes SHA-256 del ejecutable y de `manifest.json`, y los permisos concedidos. |
+| Permitir plugins de desarrollo | `pluginStore.allowDev` | `--plugin-allow-dev` | `DINGO_PLUGIN_STORE_ALLOW_DEV` | `false`. Debe ser `true` para ejecutar proveedores `file://` o proveedores no bloqueados que definan su propio `command` o `permissions`. |
+| Raíz de confianza de Sigstore | `pluginStore.trust.trustedRoot` | `--plugin-trusted-root` | `DINGO_PLUGIN_STORE_TRUSTED_ROOT` | Utiliza la raíz pública mediante TUF. Configura una ruta local a `trusted_root.json` para verificar firmas sin acceso de red. |
+| Identidades de confianza | `pluginStore.trust.identities` | Solo YAML | — | Lista vacía: acepta la identidad de publicación de Blink Labs para la imagen de plugins firmada en una etiqueta `vX.Y.Z`. Cada entrada define `issuer` y un patrón `subject` que debe coincidir completamente. |
+
+El comando `dingo plugin` administra los plugins y actualiza `plugins.lock`:
+
+| Comando | Función |
+| --- | --- |
+| `dingo plugin install <ref>` | Resuelve y verifica un artefacto OCI firmado, solicita confirmación e instala el plugin. `--yes` omite la confirmación y `--platform os/arch` selecciona otra plataforma. La referencia requiere una etiqueta o un resumen; Dingo no asume `latest`. |
+| `dingo plugin list` | Muestra el estado de los plugins bloqueados y los directorios que el archivo de bloqueo no incluye. |
+| `dingo plugin remove <name>` | Elimina el plugin y su entrada del archivo de bloqueo. |
+| `dingo plugin verify [name]` | Comprueba los archivos instalados frente al archivo de bloqueo. `--online` verifica también el artefacto firmado. Sin nombre, comprueba todos los plugins bloqueados. |
+| `dingo plugin update [name]` | Actualiza a la etiqueta `vX.Y.Z` más alta o a la indicada con `--to <tag>`. Sin nombre, actualiza todos los plugins bloqueados. |
+
+En el inicio y en `dingo plugin verify`, Dingo rechaza un plugin cuando falta su entrada en `plugins.lock`, falta el directorio de la versión, el ejecutable o `manifest.json` no son archivos regulares, los hashes no coinciden o el almacén permite modificaciones inseguras. Dingo detiene el inicio antes de ejecutar el plugin. Un archivo de bloqueo ilegible o no reconocido también provoca un error.
+
+Un proveedor `file://` ejecuta un binario local sin instalación, verificación de firma ni archivo de bloqueo. Dingo solo lo permite cuando `pluginStore.allowDev` está activado mediante YAML, `--plugin-allow-dev` o `DINGO_PLUGIN_STORE_ALLOW_DEV`, y registra una advertencia durante el inicio. Este modo está destinado al desarrollo.
 
 ### Capacidad del mempool
 
