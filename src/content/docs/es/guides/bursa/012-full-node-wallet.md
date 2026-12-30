@@ -76,7 +76,7 @@ La billetera conserva los ajustes configurados mediante su interfaz tras la prim
 
 ## Compilar desde el código fuente
 
-Instala Go `1.26` o posterior y Node `22`. Ejecuta los comandos desde la raíz del repositorio.
+Instala Go `1.26` o posterior y una versión de Node.js que cumpla exactamente el rango `^22.22.2 || ^24.15.0 || >=26.0.0`; las versiones 23 a 25 no están incluidas. Ejecuta los comandos desde la raíz del repositorio.
 
 ### Compilar la billetera sin ventana nativa
 
