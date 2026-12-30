@@ -311,7 +311,7 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
 | 自動管理の Mithril 同期 | `mithril.enabled` | `--mithril-enabled` | `DINGO_MITHRIL_ENABLED` | `false`（無効）。core ストレージでの `serve` では、認証済み Mithril v2 の先端から同期でき、自動管理の Mithril 同期が失敗すると Ouroboros 同期に切り替えます。単発の `dingo mithril sync` コマンドは、この設定に関係なく使用できます。 |
-| Immutable チャンクの保持数 | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | 既定値は `64` です。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで、インポートした出力のチェーンバイトを復元する際にディスク上に保持する Immutable チャンクファイル数を制限します。 |
+| Immutable チャンクの保持数 | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | 既定値は `64` で、`0` も `64` を選択します。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで、インポートした出力のチェーンバイトを復元する際にディスク上に保持する Immutable チャンクファイル数を制限します。 |
 | Immutable チャンクの同時ダウンロード数 | `mithril.downloadWorkers` | `--mithril-download-workers` | `DINGO_MITHRIL_DOWNLOAD_WORKERS` | 既定値は `16` です。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで同時にダウンロードする Immutable チャンク数を設定します。`1` 以上が必要です。 |
 | Mithril アーティファクトのバックエンド | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2`（空の場合も `v2`）。`v1` と v1 CLI パスは拒否されます。v2 は増分 Cardano データベースアーティファクトを使用し、ブートストラップ時に検証済みの付属台帳状態と immutable ダイジェストを要求します。v2 アーティファクトの配置を正とします。 |
 | Mithril の固定ダイジェスト | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | 既定では空です。新規ブートストラップで設定する場合は、v2 Cardano データベースアーティファクトを識別する値が必要です。v1 スナップショットの固定値やダイジェストは拒否されます。 |
