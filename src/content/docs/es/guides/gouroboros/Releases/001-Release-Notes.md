@@ -9,6 +9,10 @@ description: Notas de la versión de gOuroboros
 
 ☑️ La lista siguiente permite ver las notas de la versión completas.
 
+- Versión: v0.234.1 - *[Ver notas de la versión](../v0-234-1)*
+  - Mejoró `DijkstraTransaction.Consumed()` para devolver directamente el slice de entradas de nivel superior en transacciones válidas sin subtransacciones, devolver `nil` cuando el conjunto de entradas está vacío y conservar la concatenación y el orden anteriores cuando existen subtransacciones.
+  - Optimizó `DijkstraTransaction.Produced()` para iterar directamente sobre las salidas de nivel superior y de las subtransacciones, omitir las salidas `nil` y conservar valores consecutivos de `OutputIndex` para cada lista de salidas. También evita un slice filtrado intermedio.
+  - Corrigió `CCVotingRestrictionError` para conservar `VoterId` e incluir `Voter` con el tipo y el hash de la credencial. La validación rellena estos detalles para los IDs de acción nil y los votos de comité prohibidos, lo que permite a los consumidores reconstruir la codificación de `DisallowedVoters`.
 - Versión: v0.234.0 - *[Ver notas de la versión](../v0-234-0)*
   - Mejoró la decodificación de transacciones de Dijkstra al reutilizar los campos del cuerpo decodificados, reduciendo los nuevos escaneos y las asignaciones mientras conserva el rechazo de claves de 32 bits no compatibles.
   - Redujo la sobrecarga de la validación de límites de bloques sin colecciones temporales de testigos; la iteración de un redeemer único de Conway se detiene después del primer elemento aunque un callback cambie el mapa.
