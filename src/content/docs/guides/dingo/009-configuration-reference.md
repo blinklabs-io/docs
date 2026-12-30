@@ -570,31 +570,41 @@ expose it on another interface.
 
 | Setting | YAML key | CLI flag | Environment variable | Default and requirements |
 | --- | --- | --- | --- | --- |
-| Enable lifecycle service | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`. Enabling it requires a nonzero `barkPort`. TLS certificate and key files are optional unless `barkLifecycleOperatorCertificateFingerprints` is nonempty. |
-| Bark client CA bundle | `barkClientCaFilePath` | `--bark-client-ca-file-path` | `DINGO_BARK_CLIENT_CA_FILE_PATH` | Empty by default. Set a PEM bundle containing one or more parseable `CERTIFICATE` blocks. A nonempty fingerprint list for a mounted DatabaseService or LifecycleService also requires this setting and the shared TLS certificate and key settings; the CA verifies certificates but does not authorize them. |
-| Database operator certificates | `barkOperatorCertificateFingerprints` | `--bark-operator-certificate-fingerprints` | `DINGO_BARK_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default, so a mounted DatabaseService accepts anonymous callers. A nonempty list pins the client certificates allowed to call DatabaseService and requires the shared TLS certificate, key, and client CA settings. Values must be SHA-256 fingerprints of client certificate DER bytes. |
-| Lifecycle operator certificates | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default, so a mounted LifecycleService accepts anonymous callers. A nonempty list pins the client certificates allowed to call LifecycleService and requires the shared TLS certificate, key, and client CA settings. Values must be SHA-256 fingerprints of client certificate DER bytes. |
-| TLS certificate file path | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | Empty by default. Shared Bark server certificate path; Bark enables TLS when this setting and `tlsKeyFilePath` are both set. Either nonempty Bark fingerprint list requires a complete pair. |
-| TLS private key file path | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | Empty by default. Shared Bark server private key path paired with `tlsCertFilePath`. Either nonempty Bark fingerprint list requires a complete pair. |
+| Enable lifecycle service | `barkLifecycleEnabled` | `--bark-lifecycle-enabled` | `DINGO_BARK_LIFECYCLE_ENABLED` | `false`. Enabling it requires a nonzero `barkPort`. TLS certificate and key files are optional unless `barkLifecycleOperatorCertificateFingerprints` or `barkLifecycleOperatorClientCommonNames` is nonempty. |
+| Bark client CA bundle | `barkClientCaFilePath` | `--bark-client-ca-file-path` | `DINGO_BARK_CLIENT_CA_FILE_PATH` | Empty by default. Set a PEM bundle containing one or more parseable `CERTIFICATE` blocks. A nonempty fingerprint or common-name list for a mounted DatabaseService or LifecycleService also requires this setting and an effective Bark TLS certificate and key pair; the CA verifies certificates but does not authorize them. |
+| Bark TLS certificate file path | `barkTlsCertFilePath` | `--bark-tls-cert-file-path` | `DINGO_BARK_TLS_CERT_FILE_PATH` | Empty by default. Set with `barkTlsKeyFilePath` to give Bark its own server certificate pair. The dedicated pair overrides `tlsCertFilePath` and `tlsKeyFilePath` for Bark. |
+| Bark TLS private key file path | `barkTlsKeyFilePath` | `--bark-tls-key-file-path` | `DINGO_BARK_TLS_KEY_FILE_PATH` | Empty by default. Set with `barkTlsCertFilePath` to give Bark its own server certificate pair. |
+| Database operator certificates | `barkOperatorCertificateFingerprints` | `--bark-operator-certificate-fingerprints` | `DINGO_BARK_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default, so a mounted DatabaseService accepts anonymous callers. A nonempty list pins the client certificates allowed to call DatabaseService and requires the effective Bark TLS certificate, key, and client CA settings. Values must be SHA-256 fingerprints of client certificate DER bytes. |
+| Lifecycle operator certificates | `barkLifecycleOperatorCertificateFingerprints` | `--bark-lifecycle-operator-certificate-fingerprints` | `DINGO_BARK_LIFECYCLE_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default, so a mounted LifecycleService accepts anonymous callers. A nonempty list pins the client certificates allowed to call LifecycleService and requires the effective Bark TLS certificate, key, and client CA settings. Values must be SHA-256 fingerprints of client certificate DER bytes. |
+| Database operator common names | `barkOperatorClientCommonNames` | `--bark-operator-client-common-names` | `DINGO_BARK_OPERATOR_CLIENT_COMMON_NAMES` | Empty by default. A listed common name authorizes a CA-verified client certificate only when its subject contains that common name alone and its extended key usage explicitly includes client authentication. |
+| Lifecycle operator common names | `barkLifecycleOperatorClientCommonNames` | `--bark-lifecycle-operator-client-common-names` | `DINGO_BARK_LIFECYCLE_OPERATOR_CLIENT_COMMON_NAMES` | Empty by default. A listed common name authorizes a CA-verified client certificate only when its subject contains that common name alone and its extended key usage explicitly includes client authentication. |
+| Event publish operator certificates | `barkEventPublishOperatorCertificateFingerprints` | `--bark-event-publish-operator-certificate-fingerprints` | `DINGO_BARK_EVENT_PUBLISH_OPERATOR_CERTIFICATE_FINGERPRINTS` | Empty by default. A nonempty list restricts `EventService.Publish` and `EventService.PublishBatch` to the listed client certificate fingerprints; subscriptions and schema calls remain anonymous. |
+| Event publish operator common names | `barkEventPublishOperatorClientCommonNames` | `--bark-event-publish-operator-client-common-names` | `DINGO_BARK_EVENT_PUBLISH_OPERATOR_CLIENT_COMMON_NAMES` | Empty by default. A nonempty list restricts `EventService.Publish` and `EventService.PublishBatch` to CA-verified client certificates with the listed CN-only subjects and explicit client-auth EKU; subscriptions and schema calls remain anonymous. |
+| TLS certificate file path | `tlsCertFilePath` | `--tls-cert-file-path` | `TLS_CERT_FILE_PATH` | Empty by default. Shared Bark server certificate path when dedicated Bark TLS paths are unset. Bark enables TLS when this setting and `tlsKeyFilePath` are both set. |
+| TLS private key file path | `tlsKeyFilePath` | `--tls-key-file-path` | `TLS_KEY_FILE_PATH` | Empty by default. Shared Bark server private key path paired with `tlsCertFilePath` when dedicated Bark TLS paths are unset. |
 | Private or special-use addresses for block downloads | `barkBlockDownloadAllowPrivateAddresses` | `--bark-block-download-allow-private-addresses` | `DINGO_BARK_BLOCK_DOWNLOAD_ALLOW_PRIVATE_ADDRESSES` | `false`. When `true`, Dingo permits private or special-use resolved addresses for Bark block-download destinations. Dingo still checks the origin allowlist, requires HTTPS, validates redirects, and disables proxy use. This setting affects block downloads only, not Bark RPC traffic. |
 
-Each nonempty fingerprint list opts its mounted service into client-certificate
-pinning independently. With no fingerprint list, mounted `DatabaseService` and
-`LifecycleService` accept anonymous callers. `ArchiveService` and `EventService`
-remain anonymous, including when Bark uses TLS. When either list is nonempty for
-its mounted service, Bark requires both shared TLS files and
-`barkClientCaFilePath` before startup. The CA bundle must contain at least one
-parseable PEM `CERTIFICATE` block; empty, malformed, or non-certificate bundles
-fail startup. The CA verifies a presented certificate but does not authorize it:
-add the certificate fingerprint to the corresponding list. Fingerprints use the
-SHA-256 digest of the client certificate DER bytes; hexadecimal values accept
-either letter case and optional colons, while malformed or incorrectly sized
-values fail validation. Bark fails startup when a pinned mounted service lacks a
-TLS certificate, TLS key, or client CA bundle, and warns that the client CA is
-ignored when no complete server certificate and key pair enables TLS. Bark
-rejects a call without a client certificate as `Unauthenticated` and rejects a
-verified certificate that the corresponding list does not contain as
-`PermissionDenied`.
+Each nonempty fingerprint or common-name list opts its mounted service into
+client-certificate authorization independently. With no fingerprint or
+common-name list, mounted `DatabaseService` and `LifecycleService` accept
+anonymous callers. `ArchiveService` remains anonymous, and `EventService`
+subscriptions and schema calls remain anonymous. `EventService.Publish` and
+`EventService.PublishBatch` remain anonymous when both event publish lists are
+empty; either list restricts those procedures to the listed client identities.
+When an authorization list is nonempty for its service, Bark requires an
+effective TLS certificate and key pair and `barkClientCaFilePath` before
+startup. Dedicated Bark TLS paths override the shared pair for Bark. The CA
+bundle must contain at least one parseable PEM `CERTIFICATE` block; empty,
+malformed, or non-certificate bundles fail startup. The CA verifies a presented
+certificate but does not authorize it. Common-name authorization additionally
+requires a CA-verified leaf with a CN-only subject and explicit client-auth EKU.
+Fingerprint values use the SHA-256 digest of the client certificate DER bytes;
+hexadecimal values accept either letter case and optional colons, while
+malformed or incorrectly sized values fail validation. Bark reloads server
+keypairs and client CA bundles for new TLS handshakes without a restart. A
+failed or partial PEM reload keeps the last-good material in use. Bark rejects a
+call without a client certificate as `Unauthenticated` and rejects a verified
+certificate that the corresponding list does not contain as `PermissionDenied`.
 DatabaseService credentials remain separate and do not grant LifecycleService
 access. `Restart` is available on Unix platforms; other platforms return an
 unsupported operation error.
