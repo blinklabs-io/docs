@@ -10,6 +10,7 @@ description: gOuroboros Release Notes
 ☑️ Select a version below to view the full release notes.
 
 - Version: v0.234.1 - *[View Release Notes](../v0-234-1)*
+  * Improved Dijkstra transaction input handling by returning top-level inputs directly for valid transactions without subtransactions, returning `nil` for empty input sets, and retaining concatenation and ordering when subtransactions are present. Benchmarks and allocation regression tests verify fewer allocations and bytes for multi-input transactions.
 - Version: v0.234.0 - *[View Release Notes](../v0-234-0)*
   * Improved Dijkstra transaction decoding by reusing decoded body fields, reducing rescans and allocations while preserving rejection of unsupported 32-bit keys.
   * Reduced block limit validation overhead without temporary witness collections; singleton Conway redeemer iteration stops after its first yield even if a callback changes the map.
