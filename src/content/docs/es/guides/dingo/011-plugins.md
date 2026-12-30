@@ -27,7 +27,7 @@ dingo plugin install ghcr.io/blinklabs-io/dingo-plugin-<name>:v0.1.0
 
 | Comando | Función |
 | --- | --- |
-| `dingo plugin install <ref>` | Verifica e instala una versión y la fija en el bloqueo. Use `--yes` para confirmar sin interacción y `--platform os/arch` para elegir otra plataforma. |
+| `dingo plugin install <ref>` | Verifica e instala una versión y la fija en el bloqueo. La opción `--yes` confirma sin interacción y `--platform os/arch` elige otra plataforma. |
 | `dingo plugin list` | Muestra los plugins fijados y si sus archivos coinciden con el bloqueo (`ok`, `mismatch`, `missing`), además de los directorios que el bloqueo no nombra (`unlocked`). |
 | `dingo plugin remove <name>` | Elimina el plugin y su entrada del bloqueo. |
 | `dingo plugin verify [name]` | Comprueba los archivos del disco contra el bloqueo, igual que el nodo al iniciar. `--online` también descarga el resumen fijado, vuelve a verificar su firma y confirma que los archivos instalados pertenecen a esa versión firmada. |
@@ -41,7 +41,7 @@ De forma predeterminada, una instalación acepta únicamente la identidad de fir
 
 La configuración de `pluginStore.trust` permite que una bifurcación acepte su propio flujo de trabajo de versiones. Cada identidad especifica un emisor y un patrón; el sujeto del certificado debe coincidir por completo con ese patrón.
 
-La comprobación de firmas necesita la raíz de confianza de Sigstore. De forma predeterminada, Dingo la obtiene mediante TUF y necesita acceso a la red. Para verificar sin conexión, configure `pluginStore.trust.trustedRoot` con la ruta a un archivo local `trusted_root.json`.
+La comprobación de firmas necesita la raíz de confianza de Sigstore. De forma predeterminada, Dingo la obtiene mediante TUF y necesita acceso a la red. La verificación sin conexión requiere que `pluginStore.trust.trustedRoot` contenga la ruta a un archivo local `trusted_root.json`.
 
 Dingo accede a los registros de forma anónima. Los registros privados no son compatibles.
 
@@ -51,7 +51,7 @@ Dingo accede a los registros de forma anónima. Los registros privados no son co
 
 Los comandos que modifican el archivo mantienen un bloqueo exclusivo en `plugins.lock.guard`, junto a `plugins.lock`, para que dos instalaciones simultáneas no sobrescriban la entrada de la otra.
 
-El nodo solo resuelve el ejecutable de un plugin desde el bloqueo. Al iniciar, y durante `dingo plugin verify`, rechaza un plugin cuando no cumple cualquiera de estas condiciones:
+El nodo solo resuelve el ejecutable de un plugin desde el bloqueo. Al iniciar, y durante `dingo plugin verify`, Dingo rechaza un plugin cuando falla una de estas condiciones:
 
 - El plugin aparece en el bloqueo.
 - Existe `<dir>/<name>/<digest>/` y contiene archivos normales, no enlaces simbólicos.
