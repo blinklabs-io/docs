@@ -106,7 +106,7 @@ Bark は、ノードのライフサイクル操作用にリモートの `Lifecyc
 - `--bark-port` または `DINGO_BARK_PORT` で `barkPort` を 0 以外のポートに設定します。
 - `barkHost` が空の場合はループバックにバインドします。別のインターフェイスで公開するには、`barkHost`、`--bark-host`、`DINGO_BARK_HOST` のいずれかを設定します。
 
-LifecycleService は既定ではすべての RPC を匿名で利用できます。必要に応じて TLS を有効にし、`barkClientCaFilePath` で指定したクライアント CA バンドルによる mTLS を要求できます。`barkLifecycleOperatorCertificateFingerprints` または `barkLifecycleOperatorClientCommonNames` を設定すると、LifecycleService に対応するクライアント証明書の許可リストが有効になります。`barkOperatorCertificateFingerprints` と `barkOperatorClientCommonNames` は DatabaseService 用であり、DatabaseService と LifecycleService の許可リストは別々に管理されます。
+LifecycleService は既定で匿名アクセスを許可します。TLS を有効にして `barkClientCaFilePath` を指定すると、クライアント CA バンドルで検証した証明書と対応する許可リストを使って mTLS を要求できます。`barkLifecycleOperatorCertificateFingerprints` または `barkLifecycleOperatorClientCommonNames` を設定すると、LifecycleService に対応するクライアント証明書の許可リストが有効になります。`barkOperatorCertificateFingerprints` と `barkOperatorClientCommonNames` は DatabaseService 用であり、DatabaseService と LifecycleService の許可リストは別々に管理されます。
 
 TLS には Bark 専用の `barkTlsCertFilePath` と `barkTlsKeyFilePath` のペアを設定できます。専用ペアを設定しない場合、Bark は共有の `tlsCertFilePath` と `tlsKeyFilePath` を使用します。クライアントの共通名による許可では、クライアント CA が検証した証明書のサブジェクトが共通名だけ（`O`、`OU`、その他の属性を含まない）であり、拡張キー使用法にクライアント認証が明示的に含まれている必要があります。
 
