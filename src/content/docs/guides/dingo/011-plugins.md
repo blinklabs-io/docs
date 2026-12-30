@@ -128,7 +128,7 @@ plugins:
 
 Do not set `command` or `permissions` for a locked plugin selection. The lock supplies both values, and Dingo refuses overrides that could bypass the lock. Dingo checks the lock for every plugin selection, regardless of its capability.
 
-Dingo refuses an external provider that sets its own `command` without a lock entry unless `pluginStore.allowDev` enables development behavior.
+Dingo refuses an external provider that sets its own `command` or `permissions` without a lock entry unless `pluginStore.allowDev` enables development behavior.
 
 The plugin manifest declares the maximum permissions a plugin may hold. The lock records the granted permissions, which include all permissions declared by the manifest unless the lock narrows them. A grant beyond the manifest causes startup to fail. Dingo passes the grant to the plugin but does not sandbox the plugin process.
 
