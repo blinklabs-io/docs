@@ -1,8 +1,8 @@
 ---
-title: Dingo v0.103.3 設定リファレンス
-description: Dingo v0.103.3 に対応する完全な設定リファレンスとサンプル。
+title: Dingo v0.104.0 設定リファレンス
+description: Dingo v0.104.0 に対応する完全な設定リファレンスとサンプル。
 ---
-このページは Dingo v0.103.3 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example)にあります。同じファイルは [Dingo v0.103.3 のソース](https://github.com/blinklabs-io/dingo/blob/v0.103.3/dingo.yaml.example)にも含まれます。
+このページは Dingo v0.104.0 の設定を対象とします。説明、既定値、環境変数、コマンドラインフラグ、プロバイダー設定、デプロイ構成を含む完全なフィールドリファレンスは、リリースに対応する [`dingo.yaml.example` ファイル](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example)にあります。同じファイルは [Dingo v0.104.0 のソース](https://github.com/blinklabs-io/dingo/blob/v0.104.0/dingo.yaml.example)にも含まれます。
 
 サンプルでは設定値がすべてコメントアウトされています。Dingo の組み込みの既定値を使用するには、そのままにしてください。既定値を変更する項目だけコメントを解除します。利用可能なフィールドや動作は変わる場合があるため、リリースに対応するサンプルを確認せずに別の Dingo リリースの設定ファイルをコピーしないでください。
 
@@ -78,6 +78,7 @@ Version 2〜5 のエンベロープには、`2`〜`5` の整数値を持つ `Ver
 | ログと TLS | `logging`, `tlsCertFilePath`, `tlsKeyFilePath`, `api.tls` | ログ出力を選択し、対応する API または Bark リスナーを保護します。 |
 | ストレージと API | `storageMode`, `plugins.storage`, `plugins.mempool`, `plugins.api`, `corsAllowedOrigins` | 保存する履歴、ストレージプロバイダー、トランザクションの順序、アプリケーション API を選択します。 |
 | コンセンサスとプラグインの選択 | `plugins.consensus` | ノードで使用するコンセンサスプロバイダーを選択します。 |
+| プラグインストア | `pluginStore`, `pluginStore.trust` | 外部プラグインの保存先、ロック、署名の信頼、開発用プロバイダーを設定します。 |
 | ブートストラップと同期 | `mithril`, `mithril.signer`, `mithril.downloadMaxBytes`, `mithril.server`, `mithril.server.aggregator`, `genesisBootstrap`, `genesisBootstrap.corroborationPeers`, `genesisBootstrap.controlGroups`, `genesisBootstrap.chainSyncJumping`, `intersectTip`, `immutableDbPath`, `chainsync`, `validateHistorical`, `strictUtxoValidation` | スナップショットまたはジェネシスからのブートストラップ、同期、過去のデータの検証、Mithril 署名者を設定します。 |
 | ピア管理 | `targetNumberOfKnownPeers`, `targetNumberOfEstablishedPeers`, `targetNumberOfActivePeers`, `targetNumberOfRootPeers`, `activePeersTopologyQuota`, `activePeersGossipQuota`, `activePeersLedgerQuota`, `inboundWarmTarget`, `inboundHotQuota`, `inboundMinTenure`, `inboundHotScoreThreshold`, `inboundPruneAfter`, `inboundDuplexOnlyForHot`, `inboundCooldown`, `txSubmissionMaxPerSecond` | ピア数の目標、取得元ごとの割り当て、着信ピアのポリシー、ピアごとの TxSubmission オファー受信上限を設定します。 |
 | ブロック生成と台帳ルール | `blockProducer`, `shelley*`, `forge*`, `validateForgedBlock`, `minPoolMargin`, `pledgeLeverage*`, `fullPotRewards*`, `delegatorInactivity*`, `ledgerApplyRowBatchingEnabled`, `ledgerPrefetchAheadEnabled`, `ledgerValidateAheadEnabled`, `ledgerUtxoBlockCacheSize`, `ledgerUtxoMemTableSize` | ブロック生成鍵、安全性のしきい値、オプションの台帳動作、ライブ UTxO セットの Badger ストレージを設定します。 |
@@ -85,6 +86,24 @@ Version 2〜5 のエンベロープには、`2`〜`5` の整数値を持つ `Ver
 | 任意のインデックスと診断 | `midnight`, `midnight.authTokenPolicyId`, `midnight.authTokenAssetName`, `tokenRegistry`, `tokenRegistry.manifestUrl`, `tokenRegistry.trustedManifestKey`, `tokenRegistry.allowRollback`, `koiosParity`, `cache`, `skipRewardLiveStakeBackfillCheck` | 任意のインデックス作成、認証付きレジストリ更新、パリティ診断、キャッシュ、起動時検証を設定します。 |
 
 `targetNumberOfKnownPeers` は、cold、warm、hot の合計ピア数に対する目標です。合計が目標を超えると、Dingo は cold ピアだけを削除し、warm ピアと hot ピアは削除しません。
+
+<a id="plugin-store"></a>
+
+### プラグインストア
+
+外部プラグインは `dingo plugin install` でインストールし、`plugins.lock` で実行するリリースを固定します。署名検証には既定で Sigstore の公開信頼ルートを使用します。`pluginStore.trust.identities` を YAML で指定すると、発行者と証明書の subject パターンで信頼する署名者を変更できます。
+
+| 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と検証、動作 |
+| --- | --- | --- | --- | --- |
+| プラグインストアのディレクトリ | `pluginStore.dir` | `--plugin-dir` | `DINGO_PLUGIN_STORE_DIR` | 既定値は `.dingo-plugins` です。インストールしたプラグインを `<dir>/<name>/<digest>/` に保存します。 |
+| プラグインロックファイル | `pluginStore.lockFile` | `--plugin-lock-file` | `DINGO_PLUGIN_STORE_LOCK_FILE` | 既定値は `<dir>/plugins.lock` です。インストールしたプラグインのリポジトリ、バージョン、プラットフォーム、署名済みインデックスのダイジェスト、実行ファイルと `manifest.json` の SHA-256、許可した権限を記録します。 |
+| 開発用プラグインの許可 | `pluginStore.allowDev` | `--plugin-allow-dev` | `DINGO_PLUGIN_STORE_ALLOW_DEV` | 既定値は `false` です。`true` にすると、署名検証やロックを使わない `file://` プロバイダーと、ロックされていない手動設定の `command` / `permissions` を使用できます。開発用途に限り使用します。 |
+| Sigstore 信頼ルート | `pluginStore.trust.trustedRoot` | `--plugin-trusted-root` | `DINGO_PLUGIN_STORE_TRUSTED_ROOT` | 既定では TUF 経由で public-good の信頼ルートを取得します。ローカルの `trusted_root.json` を指定すると、オフラインで署名を検証できます。空の既定値ではネットワークアクセスが必要です。 |
+| 信頼する署名者 | `pluginStore.trust.identities` | YAML のみ | — | 既定では Blink Labs のリリースワークフローを信頼します。YAML では `issuer` と、証明書の subject 全体に一致する `subject` パターンを指定します。 |
+
+ノードは各プラグインの実行ファイルをロックファイルからのみ解決します。起動時にロックエントリ、`<dir>/<name>/<digest>/` の通常ファイル、実行ファイルと `manifest.json` のハッシュ、ディレクトリの所有者と書き込み権限を検証します。ロックがない、読み取れない、認識できない、ファイルが見つからない、シンボリックリンクがある、ハッシュが一致しない、または安全なパス要件を満たさない場合、Dingo はプラグインを実行せず起動を拒否します。
+
+`file://` プロバイダーと、ロックにない `command` / `permissions` の手動設定は、`pluginStore.allowDev` が `true` の場合に限り使用できます。`file://` プロバイダーはローカル実行ファイルをインストール、署名検証、ロックなしで実行し、起動時に警告を記録します。
 
 ### リスナーと診断
 
