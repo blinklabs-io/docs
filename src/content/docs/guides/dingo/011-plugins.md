@@ -32,7 +32,7 @@ Use `--platform os/arch` to install the build for another platform:
 dingo plugin install ghcr.io/blinklabs-io/dingo-plugin-<name>:v0.1.0 --platform linux/arm64 --yes
 ```
 
-The selected release must publish a build for the requested platform. A plugin installed for another platform does not run on the current host.
+The selected release must publish a build for the requested platform. Dingo cannot run a plugin installed for another platform on the current host.
 
 Dingo accesses registries anonymously. Dingo does not support private registries.
 
@@ -128,7 +128,7 @@ plugins:
 
 Do not set `command` or `permissions` for a locked plugin selection. The lock supplies both values, and Dingo refuses overrides that could bypass the lock. Dingo checks the lock for every plugin selection, regardless of its capability.
 
-An external provider that sets its own `command` but has no lock entry is refused unless `pluginStore.allowDev` enables development behavior.
+Dingo refuses an external provider that sets its own `command` without a lock entry unless `pluginStore.allowDev` enables development behavior.
 
 The plugin manifest declares the maximum permissions a plugin may hold. The lock records the granted permissions, which include all permissions declared by the manifest unless the lock narrows them. A grant beyond the manifest causes startup to fail. Dingo passes the grant to the plugin but does not sandbox the plugin process.
 
@@ -145,7 +145,7 @@ plugins:
       provider: file:///home/me/src/my-plugin/dingo-plugin-myplugin
 ```
 
-A `file://` provider runs a local executable without installation, signature verification, or a lock entry. Dingo enables it only when `pluginStore.allowDev` or `--plugin-allow-dev` is enabled, and Dingo logs a warning at startup. Dingo derives the plugin name from the file name after removing the `dingo-plugin-` prefix. For example, the executable above uses `myplugin` as its name and a backup destination URI uses the `myplugin://bucket/prefix` scheme.
+A `file://` provider runs a local executable without installation, signature verification, or a lock entry. Dingo enables it only when the configuration sets `pluginStore.allowDev` or `--plugin-allow-dev`. Dingo logs a warning at startup and derives the plugin name from the file name after removing the `dingo-plugin-` prefix. For example, the executable above uses `myplugin` as its name and a backup destination URI uses the `myplugin://bucket/prefix` scheme.
 
 Do not enable development providers in production.
 
@@ -158,7 +158,7 @@ The following settings control the plugin store and its trust policy:
 | `pluginStore.dir` | `--plugin-dir` | `DINGO_PLUGIN_STORE_DIR` | `.dingo-plugins` |
 | `pluginStore.lockFile` | `--plugin-lock-file` | `DINGO_PLUGIN_STORE_LOCK_FILE` | `<dir>/plugins.lock` |
 | `pluginStore.allowDev` | `--plugin-allow-dev` | `DINGO_PLUGIN_STORE_ALLOW_DEV` | `false` |
-| `pluginStore.trust.trustedRoot` | `--plugin-trusted-root` | `DINGO_PLUGIN_STORE_TRUSTED_ROOT` | public good root over TUF |
-| `pluginStore.trust.identities` | YAML only | — | Blink Labs release workflow |
+| `pluginStore.trust.trustedRoot` | `--plugin-trusted-root` | `DINGO_PLUGIN_STORE_TRUSTED_ROOT` | public-good root over TUF |
+| `pluginStore.trust.identities` | YAML only |  | Blink Labs release workflow |
 
 The `pluginStore.trust.identities` setting has no command line flag or environment variable. See `dingo.yaml.example` for the complete YAML block.
