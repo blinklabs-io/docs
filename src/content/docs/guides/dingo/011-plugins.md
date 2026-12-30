@@ -89,7 +89,7 @@ By default, Dingo accepts only the Blink Labs release signing identity:
 - Tag: `vX.Y.Z`
 - Certificate issuer: GitHub Actions OIDC
 
-Before version `1.0`, Dingo does not support third party signers. Configure `pluginStore.trust` to accept a different release workflow, such as one used by a fork. Each configured identity specifies an issuer and a pattern that the certificate subject must match in full.
+Configure `pluginStore.trust` to accept a different release workflow, such as one used by a fork. Each configured identity specifies an issuer and a pattern that the certificate subject must match in full.
 
 Signature checks require the Sigstore trusted root. Dingo fetches the public good root over TUF by default, which requires network access. Set `pluginStore.trust.trustedRoot` to a local `trusted_root.json` file for offline signature verification.
 

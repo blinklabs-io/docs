@@ -37,7 +37,7 @@ dingo plugin install ghcr.io/blinklabs-io/dingo-plugin-<name>:v0.1.0
 
 ## Política de confianza
 
-De forma predeterminada, una instalación acepta únicamente la identidad de firma de versiones de Blink Labs: GitHub Actions ejecuta el flujo de trabajo `release.yml` de `blinklabs-io/dingo-plugins` sobre una etiqueta `vX.Y.Z` y su emisor OIDC certifica la identidad. Antes de `1.0`, Dingo no admite firmantes de terceros.
+De forma predeterminada, una instalación acepta únicamente la identidad de firma de versiones de Blink Labs: GitHub Actions ejecuta el flujo de trabajo `release.yml` de `blinklabs-io/dingo-plugins` sobre una etiqueta `vX.Y.Z` y su emisor OIDC certifica la identidad.
 
 La configuración de `pluginStore.trust` permite que una bifurcación acepte su propio flujo de trabajo de versiones. Cada identidad especifica un emisor y un patrón; el sujeto del certificado debe coincidir por completo con ese patrón.
 

@@ -35,7 +35,7 @@ dingo plugin install ghcr.io/blinklabs-io/dingo-plugin-<name>:v0.1.0
 
 ## 信頼ポリシー
 
-デフォルトでは、インストール時にBlink Labsのリリース署名アイデンティティだけを受け入れます。対象は、GitHub ActionsのOIDC発行者によって証明された、`vX.Y.Z`タグ上で実行される`blinklabs-io/dingo-plugins`の`release.yml`ワークフローです。1.0より前は第三者の署名者をサポートしません。
+デフォルトでは、インストール時にBlink Labsのリリース署名アイデンティティだけを受け入れます。対象は、GitHub ActionsのOIDC発行者によって証明された、`vX.Y.Z`タグ上で実行される`blinklabs-io/dingo-plugins`の`release.yml`ワークフローです。
 
 ポリシーは`pluginStore.trust`で設定できます。これにより、フォークで独自のリリースワークフローを受け入れられます。各アイデンティティには発行者と、証明書のサブジェクトが全体一致する必要があるパターンを指定します。
 
