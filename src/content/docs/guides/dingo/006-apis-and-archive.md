@@ -103,8 +103,8 @@ that limit unlimited. A positive value enables the corresponding global or
 per-client limit. When requests reach an enabled limit, Dingo returns HTTP
 `429` with `Retry-After: 1`.
 
-The complete v0.103.3 configuration reference and release-matched
-[`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example) are
+The complete v0.104.0 configuration reference and release-matched
+[`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example) are
 available on this site. Use configuration files with their matching release;
 provider options can change between versions.
 
@@ -157,9 +157,35 @@ Before starting the node, configure these settings as needed:
 - Set `barkPort` to a nonzero port with `--bark-port` or
   `DINGO_BARK_PORT`.
 
-LifecycleService accepts `GetStatus`, `Stop`, and `Restart` over plaintext HTTP
-without client certificates or operator allowlists. `Restart` is unsupported on
-non-Unix platforms.
+LifecycleService accepts `GetStatus`, `Stop`, and `Restart` anonymously by
+default. To require mutual TLS, set `barkClientCaFilePath` and configure a
+LifecycleService fingerprint or common-name allowlist with
+`barkLifecycleOperatorCertificateFingerprints` or
+`barkLifecycleOperatorClientCommonNames`. The client CA verifies the incoming
+certificate, and the service-specific allowlist authorizes it. DatabaseService
+and LifecycleService use separate authorization lists; access configured for
+one service does not authorize the other. `Restart` is unsupported on non-Unix
+platforms.
+
+Common-name grants require the configured client CA to verify a certificate
+whose subject contains only the listed common name and whose extended key usage
+explicitly includes client authentication.
+
+Set `barkTlsCertFilePath` and `barkTlsKeyFilePath` together to give Bark its
+own TLS certificate and key. When those settings are unset, Bark uses the
+shared `tlsCertFilePath` and `tlsKeyFilePath` pair. Client authorization
+requires a complete server certificate/key pair and a client CA bundle.
+
+EventService `Publish` and `PublishBatch` have separate authorization lists:
+`barkEventPublishOperatorCertificateFingerprints` and
+`barkEventPublishOperatorClientCommonNames`. When either list is configured,
+those operations require a matching client certificate. EventService reads,
+subscriptions, and schema calls remain outside this restriction.
+
+Bark reloads its server keypair and client CA bundle when the files change, and
+new TLS handshakes use the reloaded material without restarting Dingo. If a
+reload fails or a file is only partially written, Dingo keeps the last-good
+certificate, key, or CA bundle in use.
 
 Remote `Stop` and `Restart` may outlast the request deadline while Dingo closes
 durable storage. Dingo starts a restart only after shutdown completes.
