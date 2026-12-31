@@ -9,6 +9,10 @@ description: Notas de la versión de gOuroboros
 
 ☑️ La lista siguiente permite ver las notas de la versión completas.
 
+- Versión: v0.234.3 - *[Ver notas de la versión](../v0-234-3)*
+  - Mejoró la decodificación y la clasificación de transacciones de Dijkstra, redujo el crecimiento de asignaciones para scripts nativos y agilizó el manejo de direcciones de conexión formateadas.
+- Versión: v0.234.2 - *[Ver notas de la versión](../v0-234-2)*
+  - Alineó la codificación de los parámetros de protocolo anteriores a Conway con el nodo de referencia, reforzó la validación de Plutus V4 al rechazar entradas de gasto y de referencia superpuestas, redujo la sobrecarga de asignaciones en las rutas compartidas de codificación CBOR y mantuvo la compatibilidad con las codificaciones de parámetros heredadas.
 - Versión: v0.234.1 - *[Ver notas de la versión](../v0-234-1)*
   - Redujo las asignaciones al decodificar bloques de Dijkstra mediante punteros temporales y dimensionó el slice devuelto según la cantidad de transacciones decodificadas.
   - Mejoró `DijkstraTransaction.Consumed()` para devolver directamente el slice de entradas de nivel superior en transacciones válidas sin subtransacciones, devolver `nil` cuando el conjunto de entradas está vacío y conservar la concatenación y el orden anteriores cuando existen subtransacciones.
