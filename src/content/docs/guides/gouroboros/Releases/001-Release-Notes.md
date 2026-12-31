@@ -9,6 +9,8 @@ description: gOuroboros Release Notes
 
 ☑️ Select a version below to view the full release notes.
 
+- Version: v0.234.3 - *[View Release Notes](../v0-234-3)*
+  * Improved Dijkstra transaction decoding and type detection, reduced native script allocation growth, and streamlined formatted connection address handling.
 - Version: v0.234.2 - *[View Release Notes](../v0-234-2)*
   * Aligned pre-Conway protocol-parameter encoding with the reference node, strengthened Plutus V4 validation for overlapping inputs, and streamlined shared CBOR encoding paths while preserving compatibility with legacy parameter encodings.
 - Version: v0.234.1 - *[View Release Notes](../v0-234-1)*
