@@ -40,7 +40,6 @@ are organized by what you want to do.
   — understand the tradeoffs of reading indexed governance metadata.
 - [Use Dingo with Cardano CLI](/guides/dingo/004-using-dingo-with-cardano-cli/)
   — query a running node over node-to-client.
-- [English library API compatibility reference for embedders](/guides/dingo/development-guides/012-library-api-compatibility/).
 
 ## I contribute to Dingo
 
