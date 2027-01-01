@@ -1,9 +1,9 @@
 ---
-title: "Referencia de configuración de Dingo v0.104.0"
-description: Referencia y ejemplo completo de configuración de Dingo v0.104.0.
+title: "Referencia de configuración de Dingo v0.104.1"
+description: Referencia y ejemplo completo de configuración de Dingo v0.104.1.
 ---
 
-Esta página describe la configuración incluida en Dingo v0.104.0. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.104.0](https://github.com/blinklabs-io/dingo/blob/v0.104.0/dingo.yaml.example).
+Esta página describe la configuración incluida en Dingo v0.104.1. La referencia completa de campos, descripciones, valores predeterminados, variables de entorno, opciones CLI, ajustes de proveedores y patrones de despliegue está en el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.1/dingo.yaml.example) de esa versión. También puedes consultarlo en el [código de Dingo v0.104.1](https://github.com/blinklabs-io/dingo/blob/v0.104.1/dingo.yaml.example).
 
 El ejemplo no contiene ajustes activos. Deja los valores comentados para utilizar los valores predeterminados de Dingo; descomenta un ajuste únicamente cuando quieras sustituir su valor predeterminado. No copies la configuración de otra versión sin revisar el ejemplo correspondiente, porque los campos y su comportamiento pueden cambiar.
 
@@ -272,11 +272,15 @@ El agente de usuario HTTP saliente compartido no tiene clave YAML ni opción CLI
 | Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
 | --- | --- | --- | --- | --- |
 | Sincronización Mithril gestionada | `mithril.enabled` | `--mithril-enabled` | `DINGO_MITHRIL_ENABLED` | `false`, desactivada. En `serve` con almacenamiento core puede sincronizar desde una punta certificada de Mithril v2 y recurrir a Ouroboros si falla. El comando independiente `dingo mithril sync` funciona independientemente de este ajuste. |
-| Ventana de fragmentos inmutables | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | `64` de forma predeterminada; `0` también selecciona `64`. Limita el número de archivos de fragmentos inmutables que Dingo conserva en disco mientras lee archivos certificados para restaurar los bytes de las salidas importadas durante la sincronización Mithril gestionada, la puesta al día de `dingo mithril sync` y la reimportación del estado del ledger. |
-| Descargas simultáneas de fragmentos inmutables | `mithril.downloadWorkers` | `--mithril-download-workers` | `DINGO_MITHRIL_DOWNLOAD_WORKERS` | `16` de forma predeterminada. Establece el número de descargas simultáneas de fragmentos inmutables durante la sincronización Mithril gestionada, la puesta al día de `dingo mithril sync` y la reimportación del estado del ledger. El valor debe ser al menos `1`. |
+| Ventana de fragmentos inmutables | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | `64` de forma predeterminada; `0` también selecciona `64`. Limita el número de archivos de fragmentos inmutables que Dingo conserva en disco mientras lee archivos certificados para restaurar los bytes de las salidas importadas durante la sincronización Mithril gestionada, la puesta al día de `dingo mithril sync` y la reimportación del estado del ledger. Con Mithril gestionada por el nodo, debe ser al menos igual que `mithril.batchChunks`. |
+| Descargas simultáneas de fragmentos inmutables | `mithril.downloadWorkers` | `--mithril-download-workers` | `DINGO_MITHRIL_DOWNLOAD_WORKERS` | `16` de forma predeterminada. Establece el número de descargas simultáneas de fragmentos inmutables durante la sincronización Mithril gestionada, la puesta al día de `dingo mithril sync` y la reimportación del estado del ledger. Con Mithril gestionada por el nodo, debe ser al menos `1`. |
 | Limpieza después de cargar Mithril | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true`. Después de que Dingo confirma de forma duradera cada lote de bloques, retira los fragmentos extraídos anteriores y conserva como ancla el fragmento que contiene el bloque comprometido más reciente. Si la sincronización se interrumpe, Dingo reanuda desde el primer fragmento conservado mediante el marcador interno `mithril_immutable_retired_below`; este marcador solo sirve para reanudar y no requiere edición manual. |
 | Backend de artefactos Mithril | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2`; un valor vacío también selecciona `v2`. Dingo rechaza `v1` y sus rutas CLI. El backend v2 utiliza artefactos incrementales de bases de datos Cardano y requiere estado auxiliar del ledger y resúmenes de inmutables verificados durante el arranque. La estructura v2 es la referencia autoritativa. |
 | Resumen fijado de Mithril | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | Vacío de forma predeterminada. Si se configura para un arranque nuevo, debe identificar un artefacto v2 de base de datos Cardano. Dingo rechaza las fijaciones y resúmenes de instantáneas v1. |
+
+Cuando el nodo utiliza Mithril gestionada por el nodo, Dingo comprueba estos ajustes durante el arranque: `mithril.batchChunks` debe ser al menos `1`; `mithril.windowChunks` debe ser al menos igual que `mithril.batchChunks`; `mithril.downloadWorkers` debe ser al menos `1`; y `mithril.checkInterval` y `mithril.retryBackoff` deben ser positivos. Dingo rechaza el arranque cuando alguno de estos valores no cumple su regla.
+
+Con Mithril gestionada por el nodo, Dingo también rechaza el arranque si `historyExpiry.enabled` está activado junto con un `IndexerDB` en modo de almacenamiento `api`.
 
 Las importaciones de estados del ledger admiten Conway y las eras posteriores, además de instantáneas de Babbage que no tengan una actualización de parámetros de protocolo pendiente ni recompensas instantáneas o delegaciones de génesis pendientes, cuyo contenido pre-Conway sea legible y cuyos delegados de génesis registrados coincidan con el génesis de Shelley cuando esté disponible la configuración del nodo. Dingo rechaza los estados pre-Conway que no cumplen estas condiciones antes de realizar cualquier escritura parcial y devuelve `ErrPreConwaySnapshotUnsupported`. Para el procedimiento de reproducción de un estado rechazado durante un arranque nuevo de Mithril, consulta la guía de arranque y mantenimiento de datos.
 
@@ -333,6 +337,14 @@ Los ajustes de `mithril.server` controlan `dingo mithril snapshot create` y `din
 ### Validación del almacenamiento de metadatos SQLite
 
 Cuando `plugins.storage.metadata.provider` es `sqlite`, o se omite y Dingo utiliza `sqlite` de forma predeterminada, la raíz `databasePath` no puede estar vacía. Dingo rechaza el inicio si está vacía en cualquiera de esos casos.
+
+| Configuración | Clave YAML | Opción CLI | Variable de entorno | Valor predeterminado y comportamiento |
+| --- | --- | --- | --- | --- |
+| Caché de escritura de metadatos SQLite | `plugins.storage.metadata.config.writeCacheSizeMb` | — | `DINGO_PLUGINS_STORAGE_METADATA_CONFIG_WRITE_CACHE_SIZE_MB` | `128 MiB` en almacenamiento `core`. En el almacén API completo, el valor predeterminado es la memoria del host dividida entre `16`, limitada entre `256 MiB` y `2048 MiB`. El perfil parcial `datum_index` de IndexerDB conserva `256 MiB`, aunque se abra en modo API. |
+
+Si se omite `writeCacheSizeMb` o se establece en `0`, Dingo utiliza el valor predeterminado correspondiente. Un valor explícito sustituye ese valor predeterminado.
+
+En Linux, Dingo calcula la memoria del host con la menor de la memoria física y el límite de memoria de cgroup, incluidos los límites de los cgroups antecesores. Utiliza el límite `memory.max` de cgroup v2 o `memory.limit_in_bytes` de cgroup v1. En plataformas distintas de Linux o cuando no puede determinar la memoria, Dingo utiliza el mínimo de `256 MiB` para el almacén API completo.
 
 ### TLS de los metadatos SQL
 
