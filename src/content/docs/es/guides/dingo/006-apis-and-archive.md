@@ -84,18 +84,6 @@ La autenticación se aplica a todas las rutas del servicio, incluidas las compro
 
 También puedes situar las API detrás de un proxy inverso o una pasarela de API. Elige un único lugar para terminar TLS y autenticar las solicitudes, y ajusta la política del servicio de Dingo a esa implementación.
 
-### Comportamiento de Ogmios
-
-`acquireLedgerState` rechaza el punto `origin` con el código `2000` y el mensaje `Target point is too old.` incluso cuando la cadena todavía se encuentra dentro de la ventana de bloques `k` de `cardano-node`. `cardano-node` acepta `origin` mientras la cadena conserva como máximo `k` bloques.
-
-Para los puntos distintos de `origin`, Dingo puede adquirir estados hasta el límite del historial que conserva el libro mayor, incluso cuando el punto es más antiguo que la ventana de bloques `k`. Si el punto antiguo ya no existe en el historial conservado, Dingo devuelve `Target doesn't or no longer exist.`.
-
-Al enviar una transacción cuyas entradas ya están todas gastadas, Ogmios devuelve el código `3173` sin datos cuando el libro mayor está en la era Dijkstra. En las eras anteriores, devuelve el código `3997` con el mensaje en `data.error`.
-
-Dingo coloca la etiqueta del software en `protocol.softwareTag` y añade `leios.blockBodyContainsLeiosCert` en las respuestas JSON de bloques Dijkstra cuyos encabezados contienen campos Leios. Cuando el encabezado contiene un anuncio Leios, Dingo también incluye `leios.ebReferencesAnnouncement` con `hash` y `size.bytes`. Para un encabezado sin campos Leios, Dingo conserva la estructura de protocolo de estilo Babbage y omite el objeto `leios`.
-
-Dingo identifica correctamente las transacciones Dijkstra que no contienen campos exclusivos de esa era. También mantiene la lectura de las transacciones de cada bloque dentro de los límites de los datos de su fragmento correspondiente.
-
 ## Tráfico de archivo de Bark
 
 Bark es un protocolo de archivo entre nodos Dingo, independiente de las API de aplicaciones. Un nodo de archivo puede servir bloques históricos desde almacenamiento de objetos compatible con URL firmadas. Un nodo con caducidad del historial puede recurrir a un archivo Bark cuando caduquen sus archivos de bloques locales antiguos; consulta [Arranque y mantenimiento de datos](/es/guides/dingo/007-bootstrap-and-data-maintenance/).
