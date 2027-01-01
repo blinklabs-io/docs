@@ -394,17 +394,17 @@ The shared outbound HTTP user agent has no YAML key or CLI flag.
 | Setting | YAML key | CLI flag | Environment variable | Default and behavior |
 | --- | --- | --- | --- | --- |
 | Managed Mithril synchronization | `mithril.enabled` | `--mithril-enabled` | `DINGO_MITHRIL_ENABLED` | `false` (off). In `serve` with core storage, Dingo can synchronize from a certified Mithril v2 tip and falls back to Ouroboros synchronization when managed Mithril synchronization fails. The one-shot `dingo mithril sync` command works regardless of this setting. |
-| Mithril batch size | `mithril.batchChunks` | `--mithril-batch-chunks` | `DINGO_MITHRIL_BATCH_CHUNKS` | For node-managed Mithril, the value must be at least `1`. |
+| Mithril batch size | `mithril.batchChunks` | `--mithril-batch-chunks` | `DINGO_MITHRIL_BATCH_CHUNKS` | For node-managed Mithril, set the value to at least `1`. |
 | Immutable chunk window | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | `64` by default; `0` also selects `64`. Limits the number of immutable chunk files that Dingo keeps on disk while it reads certified files to restore imported output bytes during node-managed Mithril synchronization, when `dingo mithril sync` catches up, and during ledger-state re-import. |
 | Concurrent immutable chunk downloads | `mithril.downloadWorkers` | `--mithril-download-workers` | `DINGO_MITHRIL_DOWNLOAD_WORKERS` | `16` by default. Sets the number of concurrent immutable chunk downloads for node-managed Mithril synchronization, when `dingo mithril sync` catches up, and during ledger-state re-import. The value must be at least `1`. |
-| Mithril check interval | `mithril.checkInterval` | `--mithril-check-interval` | `DINGO_MITHRIL_CHECK_INTERVAL` | For node-managed Mithril, the duration must be positive. |
-| Mithril retry backoff | `mithril.retryBackoff` | `--mithril-retry-backoff` | `DINGO_MITHRIL_RETRY_BACKOFF` | For node-managed Mithril, the duration must be positive. |
+| Mithril check interval | `mithril.checkInterval` | `--mithril-check-interval` | `DINGO_MITHRIL_CHECK_INTERVAL` | For node-managed Mithril, set a positive duration. |
+| Mithril retry backoff | `mithril.retryBackoff` | `--mithril-retry-backoff` | `DINGO_MITHRIL_RETRY_BACKOFF` | For node-managed Mithril, set a positive duration. |
 | Mithril artifact backend | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2` (empty also selects `v2`). Dingo rejects `v1` and v1 CLI paths. The v2 backend uses incremental Cardano database artifacts, requires verified ancillary ledger state and immutable digests during bootstrap, and treats the v2 artifact layout as authoritative. |
 | Mithril pinned digest | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | Empty by default. When configuration sets this value for a fresh bootstrap, the value must identify a v2 Cardano database artifact. Dingo rejects v1 snapshot pins and digests. |
 | Cleanup after Mithril load | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true` by default. When enabled, Dingo retires extracted immutable chunks incrementally after committing their blocks. If a load stops before completion, Dingo reads the internal `mithril_immutable_retired_below` resume marker and starts the next run after the chunks it already retired. |
 
-When node-managed Mithril is enabled and its catch-up factory is configured, Dingo
-validates `mithril.batchChunks`, `mithril.windowChunks`,
+When configuration enables node-managed Mithril and supplies its catch-up factory,
+Dingo validates `mithril.batchChunks`, `mithril.windowChunks`,
 `mithril.downloadWorkers`, `mithril.checkInterval`, and
 `mithril.retryBackoff` at startup. `mithril.windowChunks` must be at least
 `mithril.batchChunks`. Dingo rejects startup when this node-managed Mithril
@@ -469,7 +469,7 @@ case.
 
 The SQLite metadata provider uses `plugins.storage.metadata.config.writeCacheSizeMb`
 to set the write cache size in MiB. An explicit value overrides the automatic
-default. When the setting is omitted, Dingo uses these defaults:
+default. When configuration omits this setting, Dingo uses these defaults:
 
 | Storage configuration | Default write cache |
 | --- | --- |
