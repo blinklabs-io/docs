@@ -163,7 +163,7 @@ ordinary ledger-state imports. A fresh Mithril bootstrap can use the replay
 fallback described above after this refusal. Dingo continues to refuse Byron
 snapshots.
 
-For Dijkstra snapshots, Mithril import preserves the pool registration and retirement history in force at the snapshot epoch boundary. After import, `POOLREAP` refunds use the reward account from the pool registration that was effective during the ended epoch, and `SNAP-frozen` mark auto-votes use the reward account from before `POOLUPDATE`. A re-registration made during the ending epoch does not replace either account prematurely.
+For Dijkstra snapshots, Mithril import preserves the pool registration and retirement history in force at the snapshot epoch boundary. After import, `POOLREAP` refunds use the reward account from the pool registration effective during the ended epoch, and `SNAP-frozen` mark auto-votes use the reward account in force before `POOLUPDATE`. A re-registration from the ending epoch does not replace either account prematurely.
 
 ## Snapshot, restore, and truncate
 
