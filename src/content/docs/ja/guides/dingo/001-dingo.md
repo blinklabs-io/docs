@@ -25,7 +25,7 @@ DingoはBlink LabsがGoで実装したCardanoノードです。目的に合っ�
 - [Blockfrost APIクライアントの構築（英語）](/guides/dingo/development-guides/009-build-blockfrost-client/) — Dingoの互換APIにアプリケーションを接続します。
 - [UTxO RPCを使うウォレットフロントエンドの構築（英語）](/guides/dingo/development-guides/010-build-utxorpc-frontend/) — UTxOの照会とトランザクション送信を行います。
 - [ガバナンスダッシュボードの構築（英語）](/guides/dingo/development-guides/011-build-governance-dashboard/) — インデックス済みメタデータの選択肢と制約を確認します。
-- [ライブラリAPI互換性（英語）](/guides/dingo/development-guides/012-library-api-compatibility/) — Dingoを組み込む際のライブラリAPI互換性を確認します。
+- [ライブラリAPI互換性（英語）](/guides/dingo/development-guides/012-library-api-compatibility/) — Dingoを組み込むアプリケーション向けのライブラリAPI互換性を確認します。
 - [Cardano CLIでDingoを使う](/ja/guides/dingo/004-using-dingo-with-cardano-cli/) — node-to-client接続でノードを照会します。
 
 ## Dingoに貢献する
