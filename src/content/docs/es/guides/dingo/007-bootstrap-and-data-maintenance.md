@@ -45,7 +45,7 @@ El arranque con Mithril v2 solo acepta ubicaciones de artefactos y redirecciones
 
 Antes de la extracción, Dingo verifica el manifiesto auxiliar firmado, sus rutas permitidas y sus resúmenes criptográficos. Los archivos inmutables no proporcionan árboles del ledger sin autenticar; Dingo solo restaura el estado del ledger desde el archivo auxiliar firmado.
 
-En la era Dijkstra, la importación de Mithril reconstruye los parámetros de los pools vigentes al comienzo de la época y coloca los retiros asociados en el límite inmediatamente anterior a esa época. Como resultado, Dingo acredita los reembolsos de depósitos de `POOLREAP` en la cuenta de recompensas vigente durante la época que terminó, aunque el pool registre otra cuenta durante esa época. Cuando `SNAP` congela una marca, Dingo calcula los votos automáticos con la cuenta de recompensas vigente antes de la actualización de pools.
+En la era Dijkstra, la importación de Mithril conserva los parámetros de los pools vigentes al comienzo de la época y sitúa el historial de retiros en el límite inmediatamente anterior a esa época. Como resultado, Dingo acredita los reembolsos de depósitos de `POOLREAP` en la cuenta de recompensas vigente durante la época que terminó, aunque el pool registre otra cuenta durante esa época. Cuando `SNAP` congela una marca, Dingo calcula los votos automáticos con la cuenta de recompensas vigente antes de la actualización de pools.
 
 ## Cargar una ImmutableDB local o remota
 
