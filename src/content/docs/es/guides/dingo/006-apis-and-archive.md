@@ -70,7 +70,7 @@ Conserva la validación de las solicitudes. Dingo comprueba la capacidad antes d
 
 Las rutas de modificación aceptan acceso HTTP sin TLS. Conserva el host de loopback predeterminado salvo que decidas expresamente permitir el acceso externo a estas operaciones.
 
-Este sitio incluye la referencia de configuración completa de v0.104.0 y el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example) correspondiente. Utiliza archivos de configuración de la misma versión que el programa; las opciones de los proveedores pueden cambiar entre versiones.
+Este sitio incluye la referencia de configuración completa de v0.104.1 y el archivo [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.1/dingo.yaml.example) correspondiente. Utiliza archivos de configuración de la misma versión que el programa; las opciones de los proveedores pueden cambiar entre versiones.
 
 ## Acceso seguro a las API
 
@@ -83,6 +83,18 @@ Cuando actives la autenticación por token, envía `Authorization: Bearer <token
 La autenticación se aplica a todas las rutas del servicio, incluidas las comprobaciones de estado. Configura las sondas para enviar el token o utiliza una comprobación TCP si no pueden adjuntar credenciales. Dingo rechaza al inicio los pares de certificado y clave TLS incompletos y no registra el contenido de tokens ni claves.
 
 También puedes situar las API detrás de un proxy inverso o una pasarela de API. Elige un único lugar para terminar TLS y autenticar las solicitudes, y ajusta la política del servicio de Dingo a esa implementación.
+
+### Comportamiento de Ogmios
+
+`acquireLedgerState` rechaza el punto `origin` con el código `2000` y el mensaje `Target point is too old.` incluso cuando la cadena todavía se encuentra dentro de la ventana de bloques `k` de `cardano-node`. `cardano-node` acepta `origin` mientras la cadena conserva como máximo `k` bloques.
+
+Para los puntos distintos de `origin`, Dingo puede adquirir estados hasta el límite del historial que conserva el libro mayor, incluso cuando el punto es más antiguo que la ventana de bloques `k`. Si el punto antiguo ya no existe en el historial conservado, Dingo devuelve `Target doesn't or no longer exist.`.
+
+Al enviar una transacción cuyas entradas ya están todas gastadas, Ogmios devuelve el código `3173` sin datos cuando el libro mayor está en la era Dijkstra. En las eras anteriores, devuelve el código `3997` con el mensaje en `data.error`.
+
+En las respuestas JSON de bloques Dijkstra, un encabezado que contiene campos Leios coloca la etiqueta del software en `protocol.softwareTag` y añade `leios.blockBodyContainsLeiosCert`. Cuando el encabezado contiene un anuncio Leios, la respuesta también incluye `leios.ebReferencesAnnouncement` con `hash` y `size.bytes`. Un encabezado sin campos Leios conserva la estructura de protocolo de estilo Babbage y omite el objeto `leios`.
+
+La decodificación de transacciones Dijkstra identifica correctamente las transacciones que no contienen campos exclusivos de Dijkstra y limita la decodificación de las transacciones de cada bloque a los datos de su fragmento correspondiente.
 
 ## Tráfico de archivo de Bark
 
