@@ -407,8 +407,8 @@ When configuration enables node-managed Mithril and supplies its catch-up factor
 Dingo validates `mithril.batchChunks`, `mithril.windowChunks`,
 `mithril.downloadWorkers`, `mithril.checkInterval`, and
 `mithril.retryBackoff` at startup. `mithril.windowChunks` must be at least
-`mithril.batchChunks`. Dingo rejects startup when this node-managed Mithril
-configuration enables history expiry together with IndexerDB/API storage.
+`mithril.batchChunks`. Dingo rejects startup when configuration enables history
+expiry and uses IndexerDB/API storage with node-managed Mithril.
 
 ### Mithril signer
 
@@ -471,18 +471,17 @@ The SQLite metadata provider uses `plugins.storage.metadata.config.writeCacheSiz
 to set the write cache size in MiB. An explicit value overrides the automatic
 default. When configuration omits this setting, Dingo uses these defaults:
 
-| Storage configuration | Default write cache |
+| Storage configuration | Default `writeCacheSizeMb` |
 | --- | --- |
 | Core storage | `128 MiB` |
-| Full API store | Host memory divided by `16`, clamped to `256–2048 MiB` |
+| Full API store | Detected host memory divided by `16`, clamped to `256–2048 MiB` |
 | API `datum_index` partial profile | `256 MiB` |
 
-On Linux, Dingo bases the full API default on the smaller of physical memory and
-the applicable cgroup memory limit. When Dingo cannot determine host memory or
-runs on a non-Linux platform, it uses the `256 MiB` minimum. Configure the value
-through the generic plugin environment variable
-`DINGO_PLUGINS_STORAGE_METADATA_CONFIG_WRITECACHESIZEMB` when an environment
-override is required.
+On Linux, Dingo uses the smaller of physical memory and the applicable cgroup
+memory limit to determine the full API default. When Dingo cannot determine host
+memory or runs on a non-Linux platform, it uses the `256 MiB` minimum. Set an
+environment override with the generic plugin variable
+`DINGO_PLUGINS_STORAGE_METADATA_CONFIG_WRITECACHESIZEMB`.
 
 ### SQL metadata TLS
 
