@@ -94,7 +94,7 @@ Al enviar una transacción cuyas entradas ya están todas gastadas, Ogmios devue
 
 En las respuestas JSON de bloques Dijkstra, un encabezado que contiene campos Leios coloca la etiqueta del software en `protocol.softwareTag` y añade `leios.blockBodyContainsLeiosCert`. Cuando el encabezado contiene un anuncio Leios, la respuesta también incluye `leios.ebReferencesAnnouncement` con `hash` y `size.bytes`. Un encabezado sin campos Leios conserva la estructura de protocolo de estilo Babbage y omite el objeto `leios`.
 
-La decodificación de transacciones Dijkstra identifica correctamente las transacciones que no contienen campos exclusivos de Dijkstra y limita la decodificación de las transacciones de cada bloque a los datos de su fragmento correspondiente.
+La decodificación de transacciones Dijkstra identifica correctamente las transacciones que no contienen campos exclusivos de Dijkstra. Dingo mantiene la lectura de las transacciones de cada bloque dentro de los límites de los datos de su fragmento correspondiente.
 
 ## Tráfico de archivo de Bark
 
