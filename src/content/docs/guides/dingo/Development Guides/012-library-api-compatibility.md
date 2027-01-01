@@ -59,7 +59,7 @@ When node-managed Mithril is enabled and a catch-up factory is configured, Dingo
 - `checkInterval` must be positive.
 - `retryBackoff` must be positive.
 
-Dingo rejects startup when history expiry is enabled together with node-managed Mithril and `api` storage uses an IndexerDB. This combination cannot replay the required history.
+Dingo rejects this combination before startup: history expiry cannot run with node-managed Mithril when `api` storage uses an IndexerDB because the node must replay the required history.
 
 ## LeiosNotify enqueue API
 
@@ -80,7 +80,7 @@ func (o *Ouroboros) EnqueueLeiosPrototypeVoteFromPeer(
 
 `relayUntil` controls the latest time at which Dingo sends the vote to a peer. A zero `time.Time` sets no deadline. Dingo still limits a queued vote to a 30-second queue age, so a nonzero deadline can shorten the queue lifetime but cannot extend it.
 
-The previous method forms without `relayUntil` are not compatible with the current API. Callers that used those forms must add the argument; pass `time.Time{}` when the integration has no relay limit.
+The current API requires `relayUntil`. Callers of the previous method forms must add the argument; pass `time.Time{}` when the integration has no relay limit.
 
 ### Delivery behavior
 
