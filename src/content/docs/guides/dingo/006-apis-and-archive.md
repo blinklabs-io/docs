@@ -103,10 +103,57 @@ that limit unlimited. A positive value enables the corresponding global or
 per-client limit. When requests reach an enabled limit, Dingo returns HTTP
 `429` with `Retry-After: 1`.
 
-The complete v0.104.0 configuration reference and release-matched
-[`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example) are
+The complete v0.104.1 configuration reference and release-matched
+[`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.1/dingo.yaml.example) are
 available on this site. Use configuration files with their matching release;
 provider options can change between versions.
+
+## Ogmios API compatibility
+
+### Ledger state acquisition
+
+`acquireLedgerState` refuses the `origin` point with error code `2000` and the
+message `Target point is too old.` This refusal applies even while the chain
+remains within cardano-node's `k`-block window, where cardano-node accepts
+`origin`.
+
+Dingo can acquire non-`origin` points as far back as its retained history,
+including points older than the `k`-block window. When an old point does not
+exist in the retained chain history, Dingo returns `Target doesn't or no longer
+exist.` rather than cardano-node's `Target point is too old.`
+
+### Transaction submission failures
+
+When `submitTransaction` rejects a transaction because all inputs have already
+been spent, the ledger era determines the response:
+
+| Ledger era | Error code | Response data |
+| --- | ---: | --- |
+| Dijkstra | `3173` | No `data` field |
+| Earlier eras, including Conway | `3997` | Includes `data.error` |
+
+Dingo selects this behavior from the ledger era, not the transaction decoding
+era.
+
+### Dijkstra block JSON
+
+For a Dijkstra header with Leios fields, the Ogmios JSON response uses the
+following fields:
+
+| JSON field | Content |
+| --- | --- |
+| `protocol.version.major` | Protocol major version |
+| `protocol.softwareTag` | Producer software tag |
+| `leios.blockBodyContainsLeiosCert` | Whether the block body contains a Leios certificate |
+| `leios.ebReferencesAnnouncement.hash` | Optional endorser-block announcement hash |
+| `leios.ebReferencesAnnouncement.size.bytes` | Optional endorser-block announcement size in bytes |
+
+The `leios.ebReferencesAnnouncement` object appears only when the header
+includes an endorser-block announcement. A Dijkstra header without Leios fields
+keeps the Babbage-style `protocol` shape and omits the `leios` object.
+
+Dijkstra transaction decoding correctly recognizes transactions without
+Dijkstra-only body fields and bounds decoding for each transaction chunk.
 
 ## Secure API access
 
