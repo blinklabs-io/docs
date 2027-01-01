@@ -118,9 +118,10 @@ remains within cardano-node's `k`-block window, where cardano-node accepts
 `origin`.
 
 Dingo can acquire non-`origin` points as far back as its retained history,
-including points older than the `k`-block window. When an old point does not
-exist in the retained chain history, Dingo returns `Target doesn't or no longer
-exist.` rather than cardano-node's `Target point is too old.`
+including points older than the `k`-block window. When an old point falls
+outside Dingo's retained history, Dingo returns `Target doesn't or no longer
+exist.` Cardano-node returns `Target point is too old.` for the corresponding
+request.
 
 ### Transaction submission failures
 
