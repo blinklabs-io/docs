@@ -92,9 +92,9 @@ Para los puntos distintos de `origin`, Dingo puede adquirir estados hasta el lí
 
 Al enviar una transacción cuyas entradas ya están todas gastadas, Ogmios devuelve el código `3173` sin datos cuando el libro mayor está en la era Dijkstra. En las eras anteriores, devuelve el código `3997` con el mensaje en `data.error`.
 
-En las respuestas JSON de bloques Dijkstra, un encabezado que contiene campos Leios coloca la etiqueta del software en `protocol.softwareTag` y añade `leios.blockBodyContainsLeiosCert`. Cuando el encabezado contiene un anuncio Leios, la respuesta también incluye `leios.ebReferencesAnnouncement` con `hash` y `size.bytes`. Un encabezado sin campos Leios conserva la estructura de protocolo de estilo Babbage y omite el objeto `leios`.
+Dingo coloca la etiqueta del software en `protocol.softwareTag` y añade `leios.blockBodyContainsLeiosCert` en las respuestas JSON de bloques Dijkstra cuyos encabezados contienen campos Leios. Cuando el encabezado contiene un anuncio Leios, Dingo también incluye `leios.ebReferencesAnnouncement` con `hash` y `size.bytes`. Para un encabezado sin campos Leios, Dingo conserva la estructura de protocolo de estilo Babbage y omite el objeto `leios`.
 
-La decodificación de transacciones Dijkstra identifica correctamente las transacciones que no contienen campos exclusivos de Dijkstra. Dingo mantiene la lectura de las transacciones de cada bloque dentro de los límites de los datos de su fragmento correspondiente.
+Dingo identifica correctamente las transacciones Dijkstra que no contienen campos exclusivos de esa era. También mantiene la lectura de las transacciones de cada bloque dentro de los límites de los datos de su fragmento correspondiente.
 
 ## Tráfico de archivo de Bark
 
