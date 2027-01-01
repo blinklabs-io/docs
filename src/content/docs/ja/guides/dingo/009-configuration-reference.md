@@ -314,16 +314,16 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | 設定 | YAML キー | CLI フラグ | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- | --- |
 | 自動管理の Mithril 同期 | `mithril.enabled` | `--mithril-enabled` | `DINGO_MITHRIL_ENABLED` | `false`（無効）。core ストレージでの `serve` では、認証済み Mithril v2 の先端から同期でき、自動管理の Mithril 同期が失敗すると Ouroboros 同期に切り替えます。単発の `dingo mithril sync` コマンドは、この設定に関係なく使用できます。 |
-| Immutable チャンクの一括処理数 | `mithril.batchChunks` | `--mithril-batch-chunks` | `DINGO_MITHRIL_BATCH_CHUNKS` | ノード管理の Mithril 同期では `1` 以上が必要です。 |
-| Immutable チャンクの保持数 | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | 既定値は `64` で、`0` も `64` を選択します。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで、インポートした出力のチェーンバイトを復元する際にディスク上に保持する Immutable チャンクファイル数を制限します。 |
-| Immutable チャンクの同時ダウンロード数 | `mithril.downloadWorkers` | `--mithril-download-workers` | `DINGO_MITHRIL_DOWNLOAD_WORKERS` | 既定値は `16` です。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで同時にダウンロードする Immutable チャンク数を設定します。`1` 以上が必要です。 |
+| Immutable チャンクの一括処理数 | `mithril.batchChunks` | `--mithril-batch-chunks` | `DINGO_MITHRIL_BATCH_CHUNKS` | ノード管理の Mithril 同期で一括処理するチャンク数を指定します。`1` 以上が必要です。 |
+| Immutable チャンクの保持数 | `mithril.windowChunks` | `--mithril-window-chunks` | `DINGO_MITHRIL_WINDOW_CHUNKS` | 既定値は `64` で、`0` も `64` を選択します。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで、インポートした出力のチェーンバイトを復元する際にディスク上に保持する Immutable チャンクファイル数を制限します。ノード管理の Mithril 同期では `mithril.batchChunks` 以上が必要です。 |
+| Immutable チャンクの同時ダウンロード数 | `mithril.downloadWorkers` | `--mithril-download-workers` | `DINGO_MITHRIL_DOWNLOAD_WORKERS` | 既定値は `16` です。ノード管理の Mithril 同期、`dingo mithril sync` の追いつき処理、台帳状態の再インポートで同時にダウンロードする Immutable チャンク数を設定します。ノード管理の Mithril 同期では `1` 以上が必要です。 |
 | Mithril のチェック間隔 | `mithril.checkInterval` | `--mithril-check-interval` | `DINGO_MITHRIL_CHECK_INTERVAL` | ノード管理の Mithril 同期では正の期間が必要です。 |
 | Mithril の再試行バックオフ | `mithril.retryBackoff` | `--mithril-retry-backoff` | `DINGO_MITHRIL_RETRY_BACKOFF` | ノード管理の Mithril 同期では正の期間が必要です。 |
 | Mithril アーティファクトのバックエンド | `mithril.backend` | `--mithril-backend` | `DINGO_MITHRIL_BACKEND` | `v2`（空の場合も `v2`）。`v1` と v1 CLI パスは拒否されます。v2 は増分 Cardano データベースアーティファクトを使用し、ブートストラップ時に検証済みの付属台帳状態と immutable ダイジェストを要求します。v2 アーティファクトの配置を正とします。 |
 | Mithril の固定ダイジェスト | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | 既定では空です。新規ブートストラップで設定する場合は、v2 Cardano データベースアーティファクトを識別する値が必要です。v1 スナップショットの固定値やダイジェストは拒否されます。 |
 | ロード後の Mithril チャンククリーンアップ | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true`（有効）。Dingo はブロックを blob ストアに永続的にコミットした後、抽出済み ImmutableDB チャンクのうち、保持する再開アンカーより前のチャンクを削除します。同期が中断すると、Dingo は内部の `mithril_immutable_retired_below` マーカーを使い、削除済みチャンクを再取得せずに保持された境界から再開します。このマーカーは内部の再開専用で、設定変更には使用しません。 |
 
-`mithril.enabled` が `true` でノード管理の Mithril 同期を使用する場合、Dingo は起動時に `mithril.batchChunks` が `1` 以上、`mithril.windowChunks` が `mithril.batchChunks` 以上、`mithril.downloadWorkers` が `1` 以上であることを検証します。また、`mithril.checkInterval` と `mithril.retryBackoff` には正の期間が必要です。履歴期限切れ（`historyExpiry.enabled: true`）と IndexerDB を使用する API ストレージは併用できず、この組み合わせは起動時に拒否されます。
+`mithril.enabled` が `true` でノード管理の Mithril 同期を使用する場合、Dingo は表の制約を起動時に検証します。履歴期限切れ（`historyExpiry.enabled: true`）と IndexerDB を使用する API ストレージは併用できず、この組み合わせは起動時に拒否されます。
 
 <a id="mithril-signer-configuration"></a>
 
@@ -387,7 +387,7 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 
 `plugins.storage.metadata.provider` が `sqlite` の場合、または省略して既定の `sqlite` が使用される場合、ルートの `databasePath` を空でない値に設定します。いずれの場合も `databasePath` が空なら起動を拒否します。
 
-SQLite メタデータプロバイダーの設定は、汎用プラグイン環境変数 `DINGO_PLUGINS_<CAPABILITY>_CONFIG_<FIELD>` でも指定できます。
+SQLite メタデータプロバイダーの設定は、YAML または汎用プラグイン環境変数で指定できます。
 
 | 設定 | プロバイダーの YAML キー | 環境変数 | 既定値と動作 |
 | --- | --- | --- | --- |
