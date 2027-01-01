@@ -24,7 +24,7 @@ The installation workflow performs these operations:
 4. Display the plugin, signer, capabilities, and requested permissions. Confirm the installation before it continues.
 5. Install the plugin under `<dir>/<name>/<digest>/` and record it in `plugins.lock`. Remove earlier releases of the same plugin.
 
-For a `vX.Y.Z` tag, the signed manifest must name the same version. Dingo rejects a tag and manifest version mismatch before installation. Dingo does not apply this tag/version check to digest references or tags that do not use the `vX.Y.Z` format, such as `latest`.
+For a `vX.Y.Z` tag, the signed manifest must name the same version. Dingo rejects a mismatch between the tag and manifest version before installation. Dingo does not apply this tag/version check to digest references or tags that do not use the `vX.Y.Z` format, such as `latest`.
 
 Use `--yes` to approve the displayed permissions without an interactive prompt. Non interactive installations require this flag.
 
@@ -77,7 +77,7 @@ dingo plugin update [name]
 dingo plugin update [name] --to <tag>
 ```
 
-With a name, the command updates that plugin. Without a name, it updates every locked plugin. Without `--to`, Dingo does not offer a candidate older than the installed strict `vX.Y.Z` version and selects the highest eligible `vX.Y.Z` tag. If the installed version does not use the strict `vX.Y.Z` format, Dingo cannot order it automatically and refuses the update. Use `--to <tag>` to select a specific tag, including an older release to intentionally downgrade.
+With a name, the command updates that plugin. Without a name, it updates every locked plugin. Without `--to`, Dingo does not offer a candidate with a version older than the installed version when that version uses the strict `vX.Y.Z` format. Dingo selects the highest eligible `vX.Y.Z` tag. If the installed version does not use the strict `vX.Y.Z` format, Dingo cannot order it automatically and refuses the update. Use `--to <tag>` to select a specific tag, including an older release to intentionally downgrade.
 
 The new release must have a signature from a trusted identity. When an update requests permissions beyond the permissions already granted, the command displays the expanded request and requires approval again. Otherwise, the new release receives the permissions it declares within the earlier grant.
 
