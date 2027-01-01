@@ -124,8 +124,8 @@ exist.` rather than cardano-node's `Target point is too old.`
 
 ### Transaction submission failures
 
-When `submitTransaction` rejects a transaction because all inputs have already
-been spent, the ledger era determines the response:
+When `submitTransaction` rejects a transaction because another transaction
+already spent all inputs, the ledger era determines the response:
 
 | Ledger era | Error code | Response data |
 | --- | ---: | --- |
