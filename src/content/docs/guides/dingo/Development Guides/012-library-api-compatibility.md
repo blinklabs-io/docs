@@ -7,7 +7,7 @@ description: Configure public Mithril APIs and use the current LeiosNotify enque
 
 ## Overview
 
-This reference covers the public APIs for embedding node managed Mithril and the current `LeiosNotify` vote enqueue contract. It focuses on configuration, method signatures, and timing rules that affect an integration at compile time or runtime.
+This reference covers the public APIs for embedding node-managed Mithril and the current `LeiosNotify` vote enqueue contract. It focuses on configuration, method signatures, and timing rules that affect an integration at compile time or runtime.
 
 ## Public Mithril API
 
@@ -15,19 +15,19 @@ The root `github.com/blinklabs-io/dingo` package exposes the Mithril configurati
 
 | API | Purpose |
 | --- | --- |
-| `dingo.MithrilConfig` | Public configuration type for Mithril, including node managed catch up settings. |
-| `dingo.DefaultMithrilConfig()` | Returns the default Mithril configuration. Set `Enabled` to `true` to enable node managed catch up. |
+| `dingo.MithrilConfig` | Public configuration type for Mithril, including node-managed catch-up settings. |
+| `dingo.DefaultMithrilConfig()` | Returns the default Mithril configuration. Set `Enabled` to `true` to enable node-managed catch-up. |
 | `dingo.WithMithrilConfig(cfg)` | Adds a `MithrilConfig` value to a `dingo.Config`. |
 | `(*dingo.Config).Mithril()` | Returns the configured `MithrilConfig` value. |
 
-Node managed factories are available from `github.com/blinklabs-io/dingo/mithril/nodemithril`:
+The `github.com/blinklabs-io/dingo/mithril/nodemithril` package provides node-managed factories:
 
-- `nodemithril.New` creates the node managed Mithril catch up implementation.
+- `nodemithril.New` creates the node-managed Mithril catch-up implementation.
 - `nodemithril.NewReimporter` creates the ledger reimport implementation.
 
 ### Configuration example
 
-Start with `dingo.DefaultMithrilConfig()` so the required operational values remain populated, enable Mithril, and provide the public factories:
+Start with `dingo.DefaultMithrilConfig()` so the required operational values remain populated, enable Mithril, and provide the public node-managed catch-up factories:
 
 ```go
 package main
@@ -51,7 +51,7 @@ func nodeConfig() dingo.Config {
 
 ### Startup validation
 
-When node managed Mithril is enabled and a catch up factory is configured, Dingo validates these values before startup:
+When node-managed Mithril is enabled and a catch-up factory is configured, Dingo validates these values before startup:
 
 - `batchChunks` must be at least `1`.
 - `windowChunks` must be at least `batchChunks`.
@@ -59,7 +59,7 @@ When node managed Mithril is enabled and a catch up factory is configured, Dingo
 - `checkInterval` must be positive.
 - `retryBackoff` must be positive.
 
-Dingo rejects startup when history expiry is enabled together with node managed Mithril and `api` storage uses an IndexerDB. This combination cannot replay the required history.
+Dingo rejects startup when history expiry is enabled together with node-managed Mithril and `api` storage uses an IndexerDB. This combination cannot replay the required history.
 
 ## LeiosNotify enqueue API
 
@@ -78,13 +78,13 @@ func (o *Ouroboros) EnqueueLeiosPrototypeVoteFromPeer(
 )
 ```
 
-`relayUntil` controls the latest time at which Dingo sends the vote to a peer. A zero `time.Time` sets no deadline. Dingo still limits a queued vote to its fixed queue age, so a nonzero deadline can shorten the queue lifetime but cannot extend it.
+`relayUntil` controls the latest time at which Dingo sends the vote to a peer. A zero `time.Time` sets no deadline. Dingo still limits a queued vote to a 30-second queue age, so a nonzero deadline can shorten the queue lifetime but cannot extend it.
 
 The previous method forms without `relayUntil` are not compatible with the current API. Callers that used those forms must add the argument; pass `time.Time{}` when the integration has no relay limit.
 
 ### Delivery behavior
 
-- Dingo holds an accepted peer vote that arrives within the two second tolerance before its vote window opens. Dingo releases the vote when the window opens.
+- Dingo holds an accepted peer vote that arrives within the two-second tolerance before its vote window opens. Dingo releases the vote when the window opens.
 - A vote that arrives later than the relay cutoff can remain stored and counted, but Dingo does not relay it after the cutoff.
 - Dingo batches up to `16` queued votes in one notification message.
 - Dingo deduplicates outbound votes per connection, slot, and committee seat. A connection does not receive a second vote for the same seat in the same slot after a rollback, header invalidation, or queue eviction.
