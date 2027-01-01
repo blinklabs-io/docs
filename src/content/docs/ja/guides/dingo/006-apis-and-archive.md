@@ -74,7 +74,25 @@ Blockfrost の pool-list ルートには、変更リクエストとは別に任�
 
 外部からの変更アクセスを意図的に公開する場合は、ネットワーク層のアクセス制御を設定してください。意図しない公開を避けるため、既定のループバックホストを維持してください。
 
-このサイトでは、完全な v0.104.0 設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example) を参照できます。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
+このサイトでは、完全な v0.104.1 設定リファレンスと、リリースに対応する [`dingo.yaml.example`](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.1/dingo.yaml.example) を参照できます。プロバイダーのオプションはバージョンによって変わるため、設定ファイルは対応するリリースと組み合わせて使用してください。
+
+### Ogmios API の互換性
+
+#### 台帳状態の取得
+
+`acquireLedgerState` は `origin` を指定すると、チェーンが k-block ウィンドウ内にある場合でも拒否し、エラーコード `2000` とメッセージ `Target point is too old.` を返します。cardano-node はチェーンが k ブロック以下の間 `origin` を受け付けますが、Dingo は受け付けません。
+
+`origin` 以外のポイントでは、Dingo は台帳に保持された履歴の範囲まで取得できます。この範囲は k-block ウィンドウより古い場合があります。指定した古いポイントがチェーン上に存在しない場合、Dingo は `Target doesn't or no longer exist.` を返します。
+
+#### トランザクションの送信
+
+`submitTransaction` で、すべての入力がすでに使用済みの場合、台帳の era に応じて失敗応答が変わります。Dijkstra ではエラーコード `3173` をデータなしで返します。以前の era ではコード `3997` を返し、`data.error` にエラーメッセージを含めます。
+
+#### Dijkstra の JSON とデコード
+
+Dijkstra のブロックヘッダーに Leios フィールドがある場合、Ogmios JSON は `protocol.version.major` と `protocol.softwareTag` を返し、`leios.blockBodyContainsLeiosCert` を含む `leios` オブジェクトを返します。アナウンスメントがある場合は、`leios.ebReferencesAnnouncement.hash` と `leios.ebReferencesAnnouncement.size.bytes` も返します。
+
+Dijkstra のブロックヘッダーに Leios フィールドがない場合、Ogmios JSON は従来の Babbage 形式の `protocol` を維持し、`leios` を返しません。Dijkstra 固有のボディフィールドを持たないトランザクションも正しく識別し、ブロック内のトランザクションをチャンクごとの範囲に収めてデコードします。
 
 <a id="secure-api-access"></a>
 
