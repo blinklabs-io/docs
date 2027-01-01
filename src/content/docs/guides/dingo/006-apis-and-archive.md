@@ -108,54 +108,6 @@ The complete v0.104.1 configuration reference and release-matched
 available on this site. Use configuration files with their matching release;
 provider options can change between versions.
 
-## Ogmios API compatibility
-
-### Ledger state acquisition
-
-`acquireLedgerState` refuses the `origin` point with error code `2000` and the
-message `Target point is too old.` This refusal applies even while the chain
-remains within cardano-node's `k`-block window, where cardano-node accepts
-`origin`.
-
-Dingo can acquire non-`origin` points as far back as its retained history,
-including points older than the `k`-block window. When an old point falls
-outside Dingo's retained history, Dingo returns `Target doesn't or no longer
-exist.` Cardano-node returns `Target point is too old.` for the corresponding
-request.
-
-### Transaction submission failures
-
-When `submitTransaction` rejects a transaction because another transaction
-already spent all inputs, the ledger era determines the response:
-
-| Ledger era | Error code | Response data |
-| --- | ---: | --- |
-| Dijkstra | `3173` | No `data` field |
-| Earlier eras, including Conway | `3997` | Includes `data.error` |
-
-Dingo selects this behavior from the ledger era, not the transaction decoding
-era.
-
-### Dijkstra block JSON
-
-For a Dijkstra header with Leios fields, the Ogmios JSON response uses the
-following fields:
-
-| JSON field | Content |
-| --- | --- |
-| `protocol.version.major` | Protocol major version |
-| `protocol.softwareTag` | Producer software tag |
-| `leios.blockBodyContainsLeiosCert` | Whether the block body contains a Leios certificate |
-| `leios.ebReferencesAnnouncement.hash` | Optional endorser-block announcement hash |
-| `leios.ebReferencesAnnouncement.size.bytes` | Optional endorser-block announcement size in bytes |
-
-The `leios.ebReferencesAnnouncement` object appears only when the header
-includes an endorser-block announcement. A Dijkstra header without Leios fields
-keeps the Babbage-style `protocol` shape and omits the `leios` object.
-
-Dijkstra transaction decoding correctly recognizes transactions without
-Dijkstra-only body fields and bounds decoding for each transaction chunk.
-
 ## Secure API access
 
 The shared API bind address applies to the selected API providers, including
