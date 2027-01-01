@@ -44,7 +44,7 @@ dingo mithril serve --config ./dingo.yaml
 
 作成や配信の前に `mithril.server.artifactStore` を設定します。`mithril.server.publicBaseUrl` には、認証情報、パス、クエリ、フラグメントを含まない有効な絶対オリジンを指定し、スキームには `http://` または `https://` を使用します。配信ポートは `mithril.server.port` です。サーバーはアーティファクトの読み取りを公開し、クライアントは HTTP Range リクエストでダウンロードできます。
 
-公開オブジェクトストアへのアーカイブリクエストのリダイレクトには `mithril.server.redirectBaseUrl`、共有 Dingo 証明書による HTTPS の有効化には `mithril.server.tlsEnabled`、最新のスナップショットの保持数には `mithril.server.keepSnapshots` を使用します。Dingo が署名を収集してスナップショットを認証する必要がある場合は、任意の `mithril.server.aggregator` 設定を有効にします。署名者の登録と登録の終了は匿名で実行できるため、オペレーター用のトークンを構成する必要はありません。`server` と `aggregator` の全設定は、[`mithril` の設定リファレンス](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.103.3/dingo.yaml.example)を参照してください。
+公開オブジェクトストアへのアーカイブリクエストのリダイレクトには `mithril.server.redirectBaseUrl`、共有 Dingo 証明書による HTTPS の有効化には `mithril.server.tlsEnabled`、最新のスナップショットの保持数には `mithril.server.keepSnapshots` を使用します。Dingo が署名を収集してスナップショットを認証する必要がある場合は、任意の `mithril.server.aggregator` 設定を有効にします。署名者の登録と登録の終了は匿名で実行できるため、オペレーター用のトークンを構成する必要はありません。`server` と `aggregator` の全設定は、[`mithril` の設定リファレンス](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.1/dingo.yaml.example)を参照してください。
 
 Shelley から Babbage までの Cardano 台帳状態から Mithril スナップショットを作成する場合、完全なスナップショット解析がその状態を受け付けなくても、Dingo は台帳状態から epoch だけを抽出して作成を続行します。epoch を表す CBOR が null または undefined の場合は無効で、epoch 0 として扱わず、epoch の解析とスナップショット作成に失敗します。Byron の状態や読み取れない状態は引き続き拒否します。
 
@@ -78,8 +78,6 @@ NNNNN.secondary
 ### 台帳状態のインポート検証
 
 インポートした台帳状態を永続化する前に、先端ハッシュと nonce の幅、証明書とステークスナップショット、プール分布とガバナンス状態、プロトコルパラメーター、手数料ポット間の関係などのコンセンサス入力を検証します。クリーンな Babbage スナップショットは、保留中のプロトコルパラメーター更新、保留中の即時報酬または genesis 委任の影響がなく、Conway 前の内容を読み取れる場合にインポートできます。ノード設定がある場合は、記録された genesis delegates が設定済みの Shelley genesis と一致する必要があります。Conway 以降のスナップショットもインポートできます。これらの条件を満たさない Conway 前の状態に対しては、Dingo が解析中に `ErrPreConwaySnapshotUnsupported` を返し、台帳または UTxO の一部を書き込む前に拒否します。通常の `dingo load` による台帳状態インポートは、適格な Babbage スナップショットと Conway 以降のスナップショットを受け付けます。
-
-`Dijkstra` の Mithril インポートでは、スナップショットが示す epoch の境界で有効なプール登録と退役履歴を、その時点の履歴として台帳状態に保持します。`POOLREAP` のデポジット返還では、Dingo は終了した epoch で有効だった報酬アカウントを返還先に選びます。`SNAP` で凍結されたマークの報酬アカウント自動投票では、Dingo は `POOLUPDATE` 前の終了した epoch の報酬アカウントを使って投票を確定します。epoch の途中でプールを再登録した場合も、このタイミングに基づいて計算します。
 
 <a id="snapshot-restore-and-truncate"></a>
 
