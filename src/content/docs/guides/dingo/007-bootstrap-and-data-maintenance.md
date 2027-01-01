@@ -65,7 +65,7 @@ certificate, and `mithril.server.keepSnapshots` to retain a defined number of
 newest snapshots. Enable the optional `mithril.server.aggregator` settings when Dingo
 must collect signatures and certify snapshots. The registration and closure
 endpoints accept anonymous requests. Dingo accepts the legacy
-  `operatorTokenFile` setting but ignores it. See the [`mithril` configuration reference](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example)
+  `operatorTokenFile` setting but ignores it. See the [`mithril` configuration reference](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.1/dingo.yaml.example)
 for the complete `server` and `aggregator` settings.
 
 Mithril v2 bootstrap accepts artifact locations and redirects only from the configured
@@ -161,7 +161,9 @@ snapshots during parsing with `ErrPreConwaySnapshotUnsupported`, before it
 writes partial ledger or UTxO state. This rule applies to `dingo load` and other
 ordinary ledger-state imports. A fresh Mithril bootstrap can use the replay
 fallback described above after this refusal. Dingo continues to refuse Byron
-snapshots.
+  snapshots.
+
+For Dijkstra snapshots, Mithril import preserves the pool registration and retirement history in force at the snapshot epoch boundary. After import, `POOLREAP` refunds use the reward account from the pool registration that was effective during the ended epoch, and `SNAP` frozen mark auto-votes use the reward account from before `POOLUPDATE`. A re-registration made during the ending epoch does not replace either account prematurely.
 
 ## Snapshot, restore, and truncate
 
@@ -216,9 +218,9 @@ retaining ledger indexes and metadata. Reads for those blocks then need a
 configured [Bark archive](/guides/dingo/006-apis-and-archive/) or return an
 expired-history error. An archive service uses an object storage provider that
 can issue signed download URLs. Configure expiry frequency, archive storage,
-  and download host allowlists in the Dingo v0.104.0 release
-[example configuration](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.0/dingo.yaml.example). Use this example
-only with Dingo v0.104.0; configuration options can change between versions.
+  and download host allowlists in the Dingo v0.104.1 release
+[example configuration](https://raw.githubusercontent.com/blinklabs-io/dingo/v0.104.1/dingo.yaml.example). Use this example
+only with Dingo v0.104.1; configuration options can change between versions.
 
 Configure the compressed download limit for each Mithril object with `mithril.downloadMaxBytes` in `dingo.yaml`, `--mithril-download-max-bytes` on the command line, or `DINGO_MITHRIL_DOWNLOAD_MAX_BYTES` in the environment. Set the value to `0` to use the built-in limits. The `v1` limit is `512 GiB`; `v2` uses `1 GiB` for immutable archives, `256 MiB` for the digest list, and `64 GiB` for ancillary data. A positive byte value replaces the built-in limit for each downloaded object. A negative value is invalid and causes configuration validation to fail.
 
