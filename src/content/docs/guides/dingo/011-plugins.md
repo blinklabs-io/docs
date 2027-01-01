@@ -24,6 +24,8 @@ The installation workflow performs these operations:
 4. Display the plugin, signer, capabilities, and requested permissions. Confirm the installation before it continues.
 5. Install the plugin under `<dir>/<name>/<digest>/` and record it in `plugins.lock`. Remove earlier releases of the same plugin.
 
+For a `vX.Y.Z` tag, the signed manifest must name the same version. Dingo rejects a tag and manifest version mismatch before installation. Digest references and non semver tags, such as `latest`, bypass this tag/version check.
+
 Use `--yes` to approve the displayed permissions without an interactive prompt. Non interactive installations require this flag.
 
 Use `--platform os/arch` to install the build for another platform:
@@ -75,7 +77,7 @@ dingo plugin update [name]
 dingo plugin update [name] --to <tag>
 ```
 
-With a name, the command updates that plugin. Without a name, it updates every locked plugin. By default, the command selects the highest tag that follows the `vX.Y.Z` format. Use `--to <tag>` to select a specific tag instead.
+With a name, the command updates that plugin. Without a name, it updates every locked plugin. Without `--to`, the command selects the highest `vX.Y.Z` tag that is not older than the installed strict `vX.Y.Z` version. If the installed version does not use the strict `vX.Y.Z` format, Dingo cannot order it automatically and refuses the update. Use `--to <tag>` to select a specific tag, including an older release for an intentional downgrade.
 
 The new release must have a signature from a trusted identity. When an update requests permissions beyond the permissions already granted, the command displays the expanded request and requires approval again. Otherwise, the new release receives the permissions it declares within the earlier grant.
 
