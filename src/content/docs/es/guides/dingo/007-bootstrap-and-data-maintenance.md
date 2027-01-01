@@ -45,8 +45,6 @@ El arranque con Mithril v2 solo acepta ubicaciones de artefactos y redirecciones
 
 Antes de la extracción, Dingo verifica el manifiesto auxiliar firmado, sus rutas permitidas y sus resúmenes criptográficos. Los archivos inmutables no proporcionan árboles del ledger sin autenticar; Dingo solo restaura el estado del ledger desde el archivo auxiliar firmado.
 
-En la era Dijkstra, la importación de Mithril conserva los parámetros de los pools vigentes al comienzo de la época y sitúa el historial de retiros en el límite inmediatamente anterior a esa época. Como resultado, Dingo acredita los reembolsos de depósitos de `POOLREAP` en la cuenta de recompensas vigente durante la época que terminó, aunque el pool registre otra cuenta durante esa época. Cuando `SNAP` congela una marca, Dingo calcula los votos automáticos con la cuenta de recompensas vigente antes de la actualización de pools.
-
 ## Cargar una ImmutableDB local o remota
 
 `dingo load` acepta un directorio ImmutableDB local o una raíz ImmutableDB remota. Configura `immutableDbPath` o `DINGO_IMMUTABLE_DB_PATH`, o pasa el origen como argumento posicional de `dingo load`. Para datos locales, usa una ruta de directorio local. Para un origen remoto, usa una URL `https://`; Dingo solo acepta `http://` para destinos de loopback y rechaza los demás orígenes HTTP. Dingo rechaza los destinos HTTPS privados o de uso especial en la URL inicial, tras cada redirección y en cada respuesta DNS obtenida al conectarse. No utiliza los ajustes de proxy HTTP del entorno para el tráfico de importación remota.
