@@ -323,7 +323,9 @@ pool-list の受け入れ制限は、active pool を返す `GET /api/v0/pools` �
 | Mithril の固定ダイジェスト | `mithril.pinnedDigest` | `--mithril-pinned-digest` | `DINGO_MITHRIL_PINNED_DIGEST` | 既定では空です。新規ブートストラップで設定する場合は、v2 Cardano データベースアーティファクトを識別する値が必要です。v1 スナップショットの固定値やダイジェストは拒否されます。 |
 | ロード後の Mithril チャンククリーンアップ | `mithril.cleanupAfterLoad` | `--mithril-cleanup-after-load` | `DINGO_MITHRIL_CLEANUP` | `true`（有効）。Dingo はブロックを blob ストアに永続的にコミットした後、抽出済み ImmutableDB チャンクのうち、保持する再開アンカーより前のチャンクを削除します。同期が中断すると、Dingo は内部の `mithril_immutable_retired_below` マーカーを使い、削除済みチャンクを再取得せずに保持された境界から再開します。このマーカーは内部の再開専用で、設定変更には使用しません。 |
 
-`mithril.enabled` が `true` でノード管理の Mithril 同期を使用する場合、Dingo は表の制約を起動時に検証します。履歴期限切れ（`historyExpiry.enabled: true`）と IndexerDB を使用する API ストレージは併用できず、この組み合わせは起動時に拒否されます。
+`mithril.enabled` が `true` でノード管理の Mithril 同期を使用する場合、Dingo は表の制約を起動時に検証します。
+
+**警告:** 履歴期限切れ（`historyExpiry.enabled: true`）と IndexerDB を使用する API ストレージは併用できません。この組み合わせは起動時に拒否されます。
 
 <a id="mithril-signer-configuration"></a>
 
